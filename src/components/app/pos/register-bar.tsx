@@ -75,7 +75,7 @@ function CloseShiftForm() {
     <form action={action} className="space-y-4">
       <FormMessage state={state} />
       <Field label="Cash in the drawer now (₱)" hint="Count all the cash, including the starting cash. The expected amount is shown after you close.">
-        <input name="countedCash" inputMode="decimal" required autoFocus placeholder="0.00" className={`${inputClass} tnum text-[22px]`} />
+        <input name="countedCash" inputMode="decimal" data-kind="decimal" required autoFocus placeholder="0.00" className={`${inputClass} tnum text-[22px]`} />
       </Field>
       <SubmitButton className="w-full">Close shift</SubmitButton>
     </form>

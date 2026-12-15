@@ -51,8 +51,8 @@ export function OnlineSettingsForm({ slug, origin, canOrder, canEdit, s }: { slu
               <Toggle name="delivery" label="Delivery" defaultChecked={s.delivery} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Delivery fee (₱)"><input name="deliveryFee" inputMode="decimal" defaultValue={pesoText(s.deliveryFee)} className={inputClass} /></Field>
-              <Field label="Minimum order (₱)"><input name="minOrder" inputMode="decimal" defaultValue={pesoText(s.minOrder)} className={inputClass} /></Field>
+              <Field label="Delivery fee (₱)"><input name="deliveryFee" inputMode="decimal" data-kind="decimal" defaultValue={pesoText(s.deliveryFee)} className={inputClass} /></Field>
+              <Field label="Minimum order (₱)"><input name="minOrder" inputMode="decimal" data-kind="decimal" defaultValue={pesoText(s.minOrder)} className={inputClass} /></Field>
             </div>
             <Field label="Message on your page" hint="Shown at the top. Hours, delivery areas, anything customers should know."><input name="note" maxLength={200} defaultValue={s.note} className={inputClass} /></Field>
             <FormMessage state={state} />

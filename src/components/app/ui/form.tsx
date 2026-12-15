@@ -1,43 +1,14 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { buttonClass, type ButtonSize, type ButtonVariant } from "./button";
 import { Banner } from "./feedback";
 
 export const inputClass =
   "mt-1.5 block h-12 w-full rounded-xl border border-line bg-white px-3.5 text-[16px] text-ink outline-none transition placeholder:text-subtle focus:border-pandan-600 focus:ring-4 focus:ring-pandan-600/10 disabled:bg-mist";
 
-const selectBase =
-  "block w-full cursor-pointer appearance-none rounded-xl border border-line bg-white text-ink outline-none transition hover:border-pandan-600/40 focus:border-pandan-600 focus:ring-4 focus:ring-pandan-600/10 disabled:cursor-not-allowed disabled:bg-mist";
-
-/**
- * The one dropdown used everywhere. It is a real <select>, so phones open their own easy picker,
- * but it looks the same on every screen: same height, border, focus ring and chevron as the text inputs.
- *  - default: full-width, sits under a <Field> label
- *  - inline: no top margin, for rows and toolbars
- *  - compact: shorter, for tables
- */
-export function Select({
-  inline,
-  compact,
-  wrapperClassName = "",
-  className = "",
-  children,
-  ...props
-}: React.SelectHTMLAttributes<HTMLSelectElement> & { inline?: boolean; compact?: boolean; wrapperClassName?: string }) {
-  return (
-    <div className={`relative ${inline ? "" : "mt-1.5"} ${wrapperClassName}`}>
-      <select
-        {...props}
-        className={`${selectBase} ${compact ? "h-11 pl-3 pr-9 text-[14px]" : "h-12 pl-3.5 pr-10 text-[16px]"} ${className}`}
-      >
-        {children}
-      </select>
-      <ChevronDown aria-hidden className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted ${compact ? "right-3 size-4" : "right-3.5 size-[18px]"}`} />
-    </div>
-  );
-}
+export { Select } from "./select";
 
 export function Field({
   label,

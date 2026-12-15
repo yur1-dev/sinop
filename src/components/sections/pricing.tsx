@@ -52,10 +52,10 @@ export function Pricing() {
             return (
               <article
                 key={p.id}
-                className={`relative flex flex-col rounded-2xl border p-7 ${
+                className={`ticks relative flex flex-col rounded-md border p-7 ${p.featured ? "ticks-light" : ""} ${
                   p.featured
                     ? "border-ink bg-ink text-white shadow-[0_40px_80px_-40px_rgba(14,17,22,0.6)]"
-                    : "border-line bg-white"
+                    : "border-ink/15 bg-white"
                 }`}
               >
                 {p.featured && (

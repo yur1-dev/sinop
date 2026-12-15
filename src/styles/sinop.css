@@ -198,3 +198,51 @@ details > summary::-webkit-details-marker {
     animation: none;
   }
 }
+
+/* A field that failed validation (set by FormEnhancer). Plain CSS so it beats the utility focus colours. */
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+/* ---- Technical-editorial marketing style: hairlines, corner ticks, mono annotations ---- */
+.ticks {
+  position: relative;
+  --tick: var(--color-ink);
+}
+.ticks::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tick), var(--tick)) top left / 11px 1px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) top left / 1px 11px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) top right / 11px 1px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) top right / 1px 11px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom left / 11px 1px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom left / 1px 11px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 11px 1px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 1px 11px no-repeat;
+}
+.ticks-light {
+  --tick: rgba(255, 255, 255, 0.7);
+}
+.dot-grid {
+  background-image: radial-gradient(rgba(14, 17, 22, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}

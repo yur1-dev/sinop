@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@/styles/sinop.css";
 import { siteConfig } from "@/lib/site-config";
 import { fontVariables } from "@/lib/fonts";
+import { FormEnhancer } from "@/components/app/ui/form-enhancer";
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -52,7 +53,10 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         {/* Enables scroll-reveal styles only when JS runs, so content is never hidden without it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body className="min-h-dvh bg-paper font-sans text-ink">{children}</body>
+      <body className="min-h-dvh bg-paper font-sans text-ink">
+        {children}
+        <FormEnhancer />
+      </body>
     </html>
   );
 }

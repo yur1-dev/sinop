@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, ChevronDown, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { Select } from "@/components/app/ui/select";
 import { btnClass } from "@/components/ui/primitives";
 
 type State = { status: "idle" | "sending" | "done" | "error"; error?: string };
@@ -55,20 +56,14 @@ export function DemoForm() {
         </label>
         <label className="block text-[14px] font-medium">
           Type of business
-          <span className="relative mt-2 block">
-            <select name="businessType" required defaultValue="" className={`${field} !mt-0 cursor-pointer appearance-none pr-11`}>
-            <option value="" disabled>
-              Choose one
-            </option>
+          <Select name="businessType" required defaultValue="" placeholder="Choose one" wrapperClassName="mt-2">
             <option value="cafe">Café / coffee shop</option>
             <option value="restaurant">Restaurant / carinderia</option>
             <option value="kiosk">Milk tea / food kiosk</option>
             <option value="bakery">Bakery</option>
             <option value="retail">Retail store</option>
             <option value="other">Other</option>
-          </select>
-            <ChevronDown aria-hidden className="pointer-events-none absolute right-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" />
-          </span>
+          </Select>
         </label>
         <label className="block text-[14px] font-medium">
           City / town
@@ -84,15 +79,12 @@ export function DemoForm() {
         </label>
         <label className="block text-[14px] font-medium sm:col-span-2">
           Interested in
-          <span className="relative mt-2 block">
-            <select name="interest" defaultValue="founding" className={`${field} !mt-0 cursor-pointer appearance-none pr-11`}>
+          <Select name="interest" defaultValue="founding" wrapperClassName="mt-2">
             <option value="founding">Founding 20 offer (POS + website, ₱999/mo)</option>
             <option value="pos">POS only</option>
             <option value="bundle">POS + website bundle</option>
             <option value="website">Website & Google listing only</option>
-          </select>
-            <ChevronDown aria-hidden className="pointer-events-none absolute right-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" />
-          </span>
+          </Select>
         </label>
         <label className="block text-[14px] font-medium sm:col-span-2">
           Anything we should know? <span className="text-subtle">(optional)</span>

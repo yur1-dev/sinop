@@ -189,7 +189,7 @@ function Checkout({ shop, lines, subtotal, onQty, onDone }: { shop: Shop; lines:
         </label>
         <label className="block text-[14px] font-medium">
           Mobile number
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" placeholder="0917 123 4567" maxLength={20} className={inputClass} />
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} required data-kind="phone" inputMode="tel" autoComplete="tel" placeholder="0917 123 4567" maxLength={20} className={inputClass} />
         </label>
         {fulfilment === "delivery" && (
           <>

@@ -8,6 +8,7 @@ import { Button } from "@/components/app/ui/button";
 const pinProps = {
   type: "password",
   inputMode: "numeric" as const,
+  "data-kind": "pin",
   pattern: "\\d{4,6}",
   minLength: 4,
   maxLength: 6,

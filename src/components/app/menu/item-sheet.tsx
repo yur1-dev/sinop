@@ -118,7 +118,7 @@ export function ItemSheet({
             <input
               name="price"
               required
-              inputMode="decimal"
+              inputMode="decimal" data-kind="decimal"
               pattern="[0-9,]*(\.[0-9]{1,2})?"
               placeholder="120"
               defaultValue={f?.price ?? (item ? toPesoInput(item.price) : "")}

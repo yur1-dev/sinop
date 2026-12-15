@@ -3,7 +3,8 @@ import { limitsFor } from "@/server/plans";
 import { db, oid, type ItemDoc } from "@/server/models";
 import { getStock } from "@/server/inventory";
 import { StockManager, type RecipeItem } from "@/components/app/stock/stock-manager";
-import { Banner } from "@/components/app/ui/feedback";
+import { LockedFeature } from "@/components/app/ui/locked-feature";
+import { Boxes } from "lucide-react";
 
 export const metadata = { title: "Stock" };
 export const dynamic = "force-dynamic";
@@ -14,9 +15,23 @@ export default async function StockPage() {
     return (
       <div className="space-y-6">
         <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em]">Stock</h1>
-        <Banner status="info" title="Inventory is on the Growth plan">
-          Track ingredients and products, set what each item uses, and get low-stock warnings. Message Sinop to upgrade.
-        </Banner>
+        <LockedFeature
+          title="Inventory and recipe costing"
+          intro="Know what you have, what each item uses, and when to reorder, without counting shelves at midnight."
+          Icon={Boxes}
+          points={[
+            "Set a recipe once. Every sale takes the ingredients off by itself.",
+            "Low-stock warnings before you run out.",
+            "Real cost and margin for every item you sell.",
+          ]}
+          sampleTitle="Stock"
+          sample={[
+            { a: "Espresso beans", b: "2.4 kg on hand · warn at 1 kg", tag: "OK" },
+            { a: "Fresh milk", b: "1.2 L on hand · warn at 3 L", tag: "Low", tone: "warn" },
+            { a: "Caramel syrup", b: "6 bottles on hand", tag: "OK" },
+            { a: "Cups, 16 oz", b: "140 pcs on hand", tag: "OK" },
+          ]}
+        />
       </div>
     );
   }

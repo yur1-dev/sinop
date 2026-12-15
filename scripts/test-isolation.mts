@@ -326,6 +326,17 @@ const foreign = await m.Item.create({ businessId: B._id, name: "Secret B", price
 const menuA = await getMenu(String(A._id));
 const settings = { enabled: true, accepting: true, pickup: true, delivery: true, deliveryFee: 4000, minOrder: 10000, note: "" };
 const raw = (over: any = {}) => ({ slug: "kape-a", fulfilment: "pickup", payMethod: "cash", website: "", customer: { name: "Juan", phone: "0917 123 4567", address: "", landmark: "", note: "" }, lines: [{ itemId: String(plain._id), qty: 2, choiceIds: [] }], ...over });
+await t("input rules: typing filters junk, PH phone numbers validated", async () => {
+  const r = await import("../src/lib/input-rules");
+  assert.equal(r.sanitize("phone", "+639564651113ddd"), "+639564651113");
+  assert.equal(r.sanitize("phone", "09+17"), "0917");
+  assert.equal(r.sanitize("pin", "12a34567"), "123456");
+  assert.equal(r.sanitize("decimal", "12.345.6"), "12.34");
+  for (const ok of ["09171234567", "0917 123 4567", "+63 917 123 4567", "9171234567", "(02) 8123 4567", "8123 4567"]) assert.equal(r.isValidPhPhone(ok), true, ok);
+  for (const bad of ["123", "0917123456", "+6391", "abc", "+63917123456789"]) assert.equal(r.isValidPhPhone(bad), false, bad);
+  assert.equal(r.validate("pin", "123"), "A PIN is 4 to 6 digits.");
+  assert.equal(r.validate("tin", "123-456-789-000"), null);
+});
 await t("phone formats normalize; junk rejected", () => {
   assert.equal(normalizePhone("+63 917 123 4567"), "09171234567");
   assert.equal(normalizePhone("639171234567"), "09171234567");

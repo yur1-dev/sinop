@@ -45,8 +45,8 @@ function AddStock() {
         <Field label="Unit">
           <Select name="unit" defaultValue="pcs">{["pcs", "g", "kg", "ml", "L"].map((u) => <option key={u}>{u}</option>)}</Select>
         </Field>
-        <Field label="On hand now"><input name="qty" inputMode="decimal" defaultValue="0" className={inputClass} /></Field>
-        <Field label="Warn me at"><input name="lowAt" inputMode="decimal" defaultValue="0" className={inputClass} /></Field>
+        <Field label="On hand now"><input name="qty" inputMode="decimal" data-kind="decimal" defaultValue="0" className={inputClass} /></Field>
+        <Field label="Warn me at"><input name="lowAt" inputMode="decimal" data-kind="decimal" defaultValue="0" className={inputClass} /></Field>
         <SubmitButton><Plus className="size-4" /> Add</SubmitButton>
         <div className="sm:col-span-2 lg:col-span-5"><FormMessage state={state} /></div>
       </form>
@@ -87,7 +87,7 @@ function StockRowView({ s, canEdit }: { s: StockRow; canEdit: boolean }) {
           {mode === "edit" && <label className="text-[13px] font-medium">Name<input value={name} onChange={(e) => setName(e.target.value)} className={`${inputClass} w-48`} /></label>}
           <label className="text-[13px] font-medium">
             {mode === "restock" ? `Add (${s.unit})` : mode === "waste" ? `Remove (${s.unit})` : mode === "count" ? `Counted now (${s.unit})` : "Warn me at"}
-            <input value={val} onChange={(e) => setVal(e.target.value)} inputMode="decimal" className={`${inputClass} w-32`} autoFocus />
+            <input value={val} onChange={(e) => setVal(e.target.value)} inputMode="decimal" data-kind="decimal" className={`${inputClass} w-32`} autoFocus />
           </label>
           <Button disabled={pending || val === ""} onClick={submit}>Save</Button>
           <Button variant="ghost" onClick={() => { setMode(""); setVal(""); setError(""); }}>Cancel</Button>
@@ -124,11 +124,11 @@ function RecipeEditor({ item, stock, canEdit }: { item: RecipeItem; stock: Stock
         <div className="mt-2 space-y-2">
           {rows.map((r, i) => (
             <div key={i} className="flex items-center gap-2">
-              <Select inline wrapperClassName="min-w-0 flex-1" value={r.stockId} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, stockId: e.target.value } : x)))} aria-label="Stock item">
+              <Select inline wrapperClassName="min-w-0 flex-1" value={r.stockId} onValueChange={(v) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, stockId: v } : x)))} aria-label="Stock item">
                 <option value="">Choose…</option>
                 {stock.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.unit})</option>)}
               </Select>
-              <input value={r.qty} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} inputMode="decimal" aria-label="Amount used" className={`${inputClass} mt-0 w-24`} />
+              <input value={r.qty} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} inputMode="decimal" data-kind="decimal" aria-label="Amount used" className={`${inputClass} mt-0 w-24`} />
               <button type="button" aria-label="Remove line" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} className="inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-mist"><Trash2 className="size-4" /></button>
             </div>
           ))}

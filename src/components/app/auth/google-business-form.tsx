@@ -34,7 +34,7 @@ export function GoogleBusinessForm({ email, name }: { email: string; name: strin
         <input name="name" defaultValue={state.fields?.name ?? name} required maxLength={80} autoComplete="name" className={inputClass} />
       </Field>
       <Field label="Business phone" hint="Optional. Shows on receipts and your online menu.">
-        <input name="phone" defaultValue={state.fields?.phone} type="tel" maxLength={30} autoComplete="tel" inputMode="tel" className={inputClass} placeholder="09XX XXX XXXX" />
+        <input name="phone" data-kind="phone" defaultValue={state.fields?.phone} type="tel" maxLength={20} autoComplete="tel" inputMode="tel" className={inputClass} placeholder="09XX XXX XXXX" />
       </Field>
       <SubmitButton className="w-full">Create my business</SubmitButton>
       <p className="text-center text-[13px] text-muted">

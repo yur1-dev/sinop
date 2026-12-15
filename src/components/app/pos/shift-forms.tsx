@@ -10,7 +10,7 @@ export function OpenShiftForm() {
     <form action={action} className="space-y-4 text-left">
       <FormMessage state={state} />
       <Field label="Starting cash in the drawer (₱)" hint="Type 0 if the drawer is empty.">
-        <input name="openingCash" inputMode="decimal" required autoFocus defaultValue="0" className={`${inputClass} tnum text-[22px]`} />
+        <input name="openingCash" inputMode="decimal" data-kind="decimal" required autoFocus defaultValue="0" className={`${inputClass} tnum text-[22px]`} />
       </Field>
       <SubmitButton className="w-full">Open shift</SubmitButton>
     </form>

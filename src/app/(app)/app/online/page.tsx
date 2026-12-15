@@ -3,7 +3,8 @@ import { limitsFor } from "@/server/plans";
 import { db, oid, type OnlineOrderDoc } from "@/server/models";
 import { siteConfig } from "@/lib/site-config";
 import { OnlineSettingsForm, OrderInbox, type InboxOrder } from "@/components/app/online/online-parts";
-import { Banner } from "@/components/app/ui/feedback";
+import { LockedFeature } from "@/components/app/ui/locked-feature";
+import { Globe } from "lucide-react";
 
 export const metadata = { title: "Online orders" };
 export const dynamic = "force-dynamic";
@@ -43,9 +44,13 @@ export default async function OnlinePage() {
       {can ? (
         <OrderInbox open={open.map(view)} recent={recent.map(view)} canEdit={u.business.status === "active"} />
       ) : (
-        <Banner status="info" title="Customers can see your menu on Starter">
-          Taking orders online, with tracking and delivery fee, is on the Growth plan.
-        </Banner>
+        <LockedFeature
+          compact
+          title="Taking orders online"
+          intro="Customers can already see your menu on Starter. Orders with tracking, pickup and delivery come with Growth."
+          Icon={Globe}
+          points={["Orders land on your phone with a sound, ready to accept.", "Customers follow their order on a tracking page.", "Set your own delivery fee and minimum order."]}
+        />
       )}
     </div>
   );

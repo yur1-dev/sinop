@@ -23,14 +23,14 @@ export function VoucherManager({ rows, canEdit }: { rows: VoucherRow[]; canEdit:
           <form action={action} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Code" hint="Letters and numbers. Cashiers type this."><input name="code" required maxLength={20} autoCapitalize="characters" className={`${inputClass} uppercase`} placeholder="WELCOME10" /></Field>
             <Field label="Type">
-              <Select name="kind" value={kind} onChange={(e) => setKind(e.target.value as "percent" | "amount")}>
+              <Select name="kind" value={kind} onValueChange={(v) => setKind(v as "percent" | "amount")}>
                 <option value="percent">Percent off</option>
                 <option value="amount">Peso amount off</option>
               </Select>
             </Field>
-            <Field label={kind === "percent" ? "Percent (1 to 100)" : "Amount off (₱)"}><input name="value" required inputMode="decimal" className={inputClass} placeholder={kind === "percent" ? "10" : "50"} /></Field>
-            <Field label="Minimum spend (₱)" hint="0 = none"><input name="minSpend" inputMode="decimal" defaultValue="0" className={inputClass} /></Field>
-            <Field label="Max uses" hint="0 = unlimited"><input name="maxUses" inputMode="numeric" defaultValue="0" className={inputClass} /></Field>
+            <Field label={kind === "percent" ? "Percent (1 to 100)" : "Amount off (₱)"}><input name="value" required inputMode="decimal" data-kind="decimal" className={inputClass} placeholder={kind === "percent" ? "10" : "50"} /></Field>
+            <Field label="Minimum spend (₱)" hint="0 = none"><input name="minSpend" inputMode="decimal" data-kind="decimal" defaultValue="0" className={inputClass} /></Field>
+            <Field label="Max uses" hint="0 = unlimited"><input name="maxUses" data-kind="digits" inputMode="numeric" defaultValue="0" className={inputClass} /></Field>
             <Field label="Last day (optional)"><input name="expires" type="date" className={inputClass} /></Field>
             <div className="sm:col-span-2 lg:col-span-3 space-y-3"><FormMessage state={state} /><SubmitButton>Create voucher</SubmitButton></div>
           </form>

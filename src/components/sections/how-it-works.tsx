@@ -36,8 +36,8 @@ export function HowItWorks() {
         <ol className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
             <Reveal as="li" key={s.n} delay={i * 100}>
-              <div className="h-full rounded-2xl border border-white/[0.08] bg-white/[0.03] p-7">
-                <span className="font-mono text-[12px] tracking-[0.08em] text-mint">{s.n}</span>
+              <div className="ticks ticks-light h-full rounded-md border border-white/[0.12] bg-white/[0.03] p-7">
+                <div className="flex items-center gap-3"><span className="font-mono text-[12px] tracking-[0.08em] text-mint">STEP {s.n}</span><span aria-hidden className="h-px flex-1 bg-white/15" /></div>
                 <h3 className="mt-8 font-display text-[24px] font-semibold tracking-[-0.02em]">{s.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-white/65">{s.body}</p>
               </div>

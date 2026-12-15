@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { isValidPhPhone } from "@/lib/input-rules";
 import { GSIGNUP_COOKIE } from "../google";
 import { createBusinessWithOwner, getPendingGoogle } from "../onboarding";
 import { db } from "../models";
@@ -51,7 +52,7 @@ export async function completeGoogleSignup(_prev: ActionState, form: FormData): 
     const phone = str(form.get("phone"), 30);
     if (businessName.length < 2) throw new UserError("Enter your business name.");
     if (name.length < 2) throw new UserError("Enter your name.");
-    if (phone && !/^[0-9+()\-\s]{7,30}$/.test(phone)) throw new UserError("That phone number doesn't look right.");
+    if (phone && !isValidPhPhone(phone)) throw new UserError("Enter a Philippine number, like 0917 123 4567.");
 
     const ip = await clientIp();
     if (await isLocked(`signup:${ip}`, 5)) throw new UserError("Too many sign-ups from this network. Try again in an hour.");
