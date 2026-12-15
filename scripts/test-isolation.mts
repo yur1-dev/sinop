@@ -531,6 +531,120 @@ await t("push tokens are per business and the token is unique", async () => {
   assert.equal(await m.PushToken.countDocuments({ businessId: A._id }), 0);
 });
 
+console.log("Google sign-in");
+const gc = await import(`${ROOT}/google-claims.ts`);
+const gg = await import(`${ROOT}/google.ts`);
+const ob = await import(`${ROOT}/onboarding.ts`);
+const CID = "test-client.apps.googleusercontent.com";
+const good = (o: Record<string, unknown> = {}) => ({ iss: "https://accounts.google.com", aud: CID, exp: Math.floor(Date.now() / 1000) + 3600, sub: "1100000000000000001", email: "Maria@Gmail.com", email_verified: true, name: "Maria <b>Santos</b>", ...o });
+const codeOf = (fn: () => unknown) => { try { fn(); return "none"; } catch (e: any) { return e.code ?? e.message; } };
+await t("google claims: a good token is accepted, email lower-cased, name cleaned", () => {
+  const p = gc.readGoogleClaims(good(), CID);
+  assert.equal(p.email, "maria@gmail.com");
+  assert.equal(p.sub, "1100000000000000001");
+  assert.equal(p.name, "Maria bSantos/b");
+});
+await t("google claims: wrong app, expired, wrong issuer, no sub are all refused", () => {
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ aud: "someone-else" }), CID)), "bad_token");
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ exp: 1000 }), CID)), "bad_token");
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ iss: "https://evil.example" }), CID)), "bad_token");
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ sub: "" }), CID)), "bad_token");
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ email: "" }), CID)), "bad_token");
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ iss: "accounts.google.com" }), CID)), "none");
+});
+await t("google claims: an unverified email is refused (nobody can claim an address they don't own)", () => {
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ email_verified: false }), CID)), "unverified_email");
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ email_verified: "true" }), CID)), "unverified_email");
+  assert.equal(codeOf(() => gc.readGoogleClaims(good({ email_verified: undefined }), CID)), "unverified_email");
+});
+await t("google jwt payload decoding rejects junk", () => {
+  assert.equal(codeOf(() => gc.decodeJwtPayload("nope")), "bad_token");
+  assert.equal(codeOf(() => gc.decodeJwtPayload("a.b.c")), "bad_token");
+  const jwt = "x." + Buffer.from(JSON.stringify({ sub: "1" })).toString("base64url") + ".y";
+  assert.equal(gc.decodeJwtPayload(jwt).sub, "1");
+});
+await t("google auth url carries state, PKCE challenge, fixed redirect and scopes", async () => {
+  process.env.GOOGLE_CLIENT_ID = CID; process.env.GOOGLE_CLIENT_SECRET = "s3cret"; delete process.env.SINOP_APP_URL;
+  assert.equal(gg.googleConfigured(), true);
+  const { state, verifier } = gg.newOAuthState();
+  assert.ok(state.length >= 30 && verifier.length >= 43);
+  const u = new URL(gg.authorizationUrl("http://localhost:3006", state, verifier));
+  assert.equal(u.origin + u.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
+  assert.equal(u.searchParams.get("state"), state);
+  assert.equal(u.searchParams.get("redirect_uri"), "http://localhost:3006/api/auth/google/callback");
+  assert.equal(u.searchParams.get("code_challenge_method"), "S256");
+  assert.equal(u.searchParams.get("code_challenge"), (await import("node:crypto")).createHash("sha256").update(verifier).digest("base64url"));
+  assert.equal(u.searchParams.get("scope"), "openid email profile");
+  assert.ok(!u.toString().includes("s3cret"), "secret must never be in the browser URL");
+});
+await t("google code exchange sends the PKCE verifier + secret, and checks the token it gets back", async () => {
+  const real = globalThis.fetch;
+  let sent: URLSearchParams | null = null;
+  const jwt = (c: object) => "h." + Buffer.from(JSON.stringify(c)).toString("base64url") + ".s";
+  try {
+    globalThis.fetch = (async (_u: any, init: any) => { sent = new URLSearchParams(String(init.body)); return new Response(JSON.stringify({ id_token: jwt(good()) }), { status: 200 }); }) as any;
+    const p = await gg.profileFromCode("http://localhost:3006", "the-code", "the-verifier");
+    assert.equal(p.email, "maria@gmail.com");
+    assert.equal(sent!.get("code_verifier"), "the-verifier");
+    assert.equal(sent!.get("client_secret"), "s3cret");
+    assert.equal(sent!.get("grant_type"), "authorization_code");
+    globalThis.fetch = (async () => new Response(JSON.stringify({ id_token: jwt(good({ aud: "other-app" })) }), { status: 200 })) as any;
+    await assert.rejects(gg.profileFromCode("http://localhost:3006", "c", "v"));
+    globalThis.fetch = (async () => new Response("{}", { status: 400 })) as any;
+    await assert.rejects(gg.profileFromCode("http://localhost:3006", "c", "v"), /token exchange failed/);
+  } finally { globalThis.fetch = real; }
+});
+let gToken = "";
+await t("google: a brand-new person is parked for 30 minutes and nothing else is created", async () => {
+  const profile = gc.readGoogleClaims(good({ sub: "2200000000000000002", email: "new@owner.ph" }), CID);
+  const out = await ob.resolveGoogleProfile(profile);
+  assert.equal(out.kind, "new");
+  gToken = out.token;
+  assert.equal((await ob.getPendingGoogle(gToken))?.email, "new@owner.ph");
+  assert.equal(await ob.getPendingGoogle("not-a-token"), null);
+  assert.equal(await ob.getPendingGoogle(undefined), null);
+  assert.equal(await m.User.exists({ email: "new@owner.ph" }), null);
+  assert.equal(await m.Business.exists({ name: "Sari-Sari Plus" }), null);
+});
+await t("google: finishing sign-up creates the business, owner (no password) and defaults", async () => {
+  const { business, user } = await ob.createBusinessWithOwner({ businessName: "Sari-Sari Plus", type: "retail", phone: "0917 000 1111", owner: { email: "new@owner.ph", name: "Maria", googleSub: "2200000000000000002" } });
+  assert.equal(user.role, "owner");
+  assert.equal(await m.Branch.countDocuments({ businessId: business._id }), 1);
+  assert.equal(await m.Register.countDocuments({ businessId: business._id }), 1);
+  assert.equal(business.profile.phone, "0917 000 1111");
+  const stored = await m.User.findById(user._id).select("+passwordHash").lean();
+  assert.ok(!stored.passwordHash);
+});
+await t("google: signing in again with the same Google account logs in (no second business)", async () => {
+  const out = await ob.resolveGoogleProfile({ sub: "2200000000000000002", email: "new@owner.ph", name: "Maria" });
+  assert.equal(out.kind, "login");
+  assert.equal(await m.Business.countDocuments({ name: "Sari-Sari Plus" }), 1);
+});
+await t("google: a password account with the same verified email gets Google linked to it", async () => {
+  const { user } = await ob.createBusinessWithOwner({ businessName: "Old Pw Shop", type: "other", owner: { email: "pw@owner.ph", name: "Pw", passwordHash: "hash" } });
+  const out = await ob.resolveGoogleProfile({ sub: "3300000000000000003", email: "pw@owner.ph", name: "Pw" });
+  assert.equal(out.kind, "login");
+  assert.equal(String(out.user._id), String(user._id));
+  assert.equal((await m.User.findById(user._id).lean()).googleSub, "3300000000000000003");
+  assert.equal(await m.Business.countDocuments({ name: "Old Pw Shop" }), 1);
+});
+await t("google: an email already tied to a DIFFERENT Google account is refused, not taken over", async () => {
+  const out = await ob.resolveGoogleProfile({ sub: "9900000000000000009", email: "pw@owner.ph", name: "Intruder" });
+  assert.equal(out.kind, "conflict");
+  assert.equal((await m.User.findOne({ email: "pw@owner.ph" }).lean()).googleSub, "3300000000000000003");
+});
+await t("google: one Google account can only ever belong to one user", async () => {
+  await assert.rejects(m.User.create({ email: "dup@owner.ph", name: "D", businessId: A._id, googleSub: "3300000000000000003" }), /duplicate key/);
+});
+await t("a failed business creation leaves nothing behind", async () => {
+  await assert.rejects(ob.createBusinessWithOwner({ businessName: "Ghost Cafe", type: "cafe", owner: { email: "pw@owner.ph", name: "X" } }), /already has a Sinop account/);
+  assert.equal(await m.Business.countDocuments({ name: "Ghost Cafe" }), 0);
+});
+await t("an expired Google sign-up is not accepted", async () => {
+  await m.GoogleSignup.updateMany({}, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+  assert.equal(await ob.getPendingGoogle(gToken), null);
+});
+
 const conn = await sinopConnection();
 await conn.dropDatabase();
 await conn.close();

@@ -29,6 +29,15 @@
         "set MONGODB_URI=mongodb://127.0.0.1:27017&& set SINOP_DB_NAME=sinop_dev&& set SINOP_HQ_EMAILS=hq@test.local&& npx next start -p 3007"
       ],
       "port": 3007
+    },
+    {
+      "name": "sinop-local-google",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set MONGODB_URI=mongodb://127.0.0.1:27017&& set SINOP_DB_NAME=sinop_dev&& set GOOGLE_CLIENT_ID=local-test.apps.googleusercontent.com&& set GOOGLE_CLIENT_SECRET=local-test-secret&& npx next dev -p 3006"
+      ],
+      "port": 3006
     }
   ]
 }

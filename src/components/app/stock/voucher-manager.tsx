@@ -6,7 +6,7 @@ import { createVoucher, deleteVoucher, setVoucherActive } from "@/server/actions
 import { peso } from "@/lib/money";
 import { Button } from "@/components/app/ui/button";
 import { EmptyState, StatusBadge } from "@/components/app/ui/feedback";
-import { Field, FormMessage, Panel, SubmitButton, inputClass } from "@/components/app/ui/form";
+import { Field, FormMessage, Panel, Select, SubmitButton, inputClass } from "@/components/app/ui/form";
 
 export type VoucherRow = { id: string; code: string; kind: "percent" | "amount"; value: number; minSpend: number; maxUses: number; uses: number; active: boolean; expiresAt: string | null; expired: boolean };
 const day = (iso: string) => new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric" }).format(new Date(iso));
@@ -23,10 +23,10 @@ export function VoucherManager({ rows, canEdit }: { rows: VoucherRow[]; canEdit:
           <form action={action} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Code" hint="Letters and numbers. Cashiers type this."><input name="code" required maxLength={20} autoCapitalize="characters" className={`${inputClass} uppercase`} placeholder="WELCOME10" /></Field>
             <Field label="Type">
-              <select name="kind" value={kind} onChange={(e) => setKind(e.target.value as "percent" | "amount")} className={inputClass}>
+              <Select name="kind" value={kind} onChange={(e) => setKind(e.target.value as "percent" | "amount")}>
                 <option value="percent">Percent off</option>
                 <option value="amount">Peso amount off</option>
-              </select>
+              </Select>
             </Field>
             <Field label={kind === "percent" ? "Percent (1 to 100)" : "Amount off (₱)"}><input name="value" required inputMode="decimal" className={inputClass} placeholder={kind === "percent" ? "10" : "50"} /></Field>
             <Field label="Minimum spend (₱)" hint="0 = none"><input name="minSpend" inputMode="decimal" defaultValue="0" className={inputClass} /></Field>

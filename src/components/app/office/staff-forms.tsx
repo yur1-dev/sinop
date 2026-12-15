@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createStaff, resetStaffPin, setStaffActive } from "@/server/actions/staff";
-import { Field, FormMessage, inputClass, SubmitButton } from "@/components/app/ui/form";
+import { Field, FormMessage, inputClass, Select, SubmitButton } from "@/components/app/ui/form";
 import { Button } from "@/components/app/ui/button";
 
 const pinProps = {
@@ -29,10 +29,10 @@ export function AddStaffForm() {
           <input name="name" defaultValue={state.fields?.name} required maxLength={40} className={inputClass} />
         </Field>
         <Field label="Role">
-          <select name="role" key={state.fields?.role} defaultValue={state.fields?.role || "cashier"} className={inputClass}>
+          <Select name="role" key={state.fields?.role} defaultValue={state.fields?.role || "cashier"}>
             <option value="cashier">Cashier</option>
             <option value="manager">Manager</option>
-          </select>
+          </Select>
         </Field>
         <Field label="PIN" hint="4 to 6 digits. Not 1234 or 0000.">
           <input name="pin" {...pinProps} className={inputClass} />

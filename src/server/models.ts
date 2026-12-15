@@ -75,7 +75,10 @@ const BusinessSchema = new Schema(
 const UserSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
-    passwordHash: { type: String, required: true, select: false },
+    // Owners who sign in with Google have no password.
+    passwordHash: { type: String, select: false },
+    /** Google's permanent account id (the "sub" claim). Never match people by email alone. */
+    googleSub: { type: String, unique: true, sparse: true, maxlength: 64 },
     name: { type: String, required: true, trim: true, maxlength: 80 },
     businessId: { type: ObjectId, ref: "Business", required: true, index: true },
     role: { type: String, enum: ["owner", "manager"], default: "owner" },
@@ -83,6 +86,19 @@ const UserSchema = new Schema(
   },
   { timestamps: true },
 );
+
+/** A person who signed in with Google but hasn't set up their business yet. Lives 30 minutes; nothing else is created until they finish. */
+const GoogleSignupSchema = new Schema(
+  {
+    tokenHash: { type: String, required: true, unique: true },
+    sub: { type: String, required: true, maxlength: 64 },
+    email: { type: String, required: true, lowercase: true, maxlength: 254 },
+    name: { type: String, default: "", maxlength: 120 },
+    expiresAt: { type: Date, required: true },
+  },
+  { timestamps: true },
+);
+GoogleSignupSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const SessionSchema = new Schema(
   {
@@ -421,7 +437,8 @@ export type OnlineOrderDoc = {
   subtotal: number; fee: number; total: number; payMethod: "cash" | "gcash" | "maya";
   history: { status: string; at: Date; by: string }[]; cancelReason: string; saleOrderId: Id | null; createdAt: Date; updatedAt: Date;
 };
-export type UserDoc = { _id: Id; email: string; passwordHash: string; name: string; businessId: Id; role: "owner" | "manager"; lastLoginAt?: Date; createdAt: Date };
+export type GoogleSignupDoc = { _id: Id; tokenHash: string; sub: string; email: string; name: string; expiresAt: Date };
+export type UserDoc = { _id: Id; email: string; passwordHash?: string; googleSub?: string; name: string; businessId: Id; role: "owner" | "manager"; lastLoginAt?: Date; createdAt: Date };
 export type StaffDoc = { _id: Id; businessId: Id; name: string; role: "cashier" | "manager"; pinHash: string; active: boolean; createdAt: Date };
 export type BranchDoc = { _id: Id; businessId: Id; name: string; address: string };
 export type RegisterDoc = { _id: Id; businessId: Id; branchId: Id; name: string; deviceTokenHash: string | null; pairedAt: Date | null; lastSeenAt: Date | null; createdAt: Date };
@@ -474,6 +491,7 @@ export async function db() {
   return {
     Business: model<BusinessDoc>(conn, "Business", BusinessSchema),
     User: model<UserDoc>(conn, "User", UserSchema),
+    GoogleSignup: model<GoogleSignupDoc>(conn, "GoogleSignup", GoogleSignupSchema),
     Session: model<Record<string, unknown>>(conn, "Session", SessionSchema),
     LoginAttempt: model<{ key: string; count: number; expiresAt: Date }>(conn, "LoginAttempt", LoginAttemptSchema),
     Staff: model<StaffDoc>(conn, "Staff", StaffSchema),

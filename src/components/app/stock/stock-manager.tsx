@@ -7,7 +7,7 @@ import { addStockItem, archiveStockItem, moveStock, saveRecipe, updateStockItem 
 import type { StockRow } from "@/server/inventory";
 import { Button } from "@/components/app/ui/button";
 import { Banner, EmptyState, StatusBadge } from "@/components/app/ui/feedback";
-import { Field, FormMessage, Panel, SubmitButton, inputClass } from "@/components/app/ui/form";
+import { Field, FormMessage, Panel, Select, SubmitButton, inputClass } from "@/components/app/ui/form";
 
 export type RecipeItem = { id: string; name: string; recipe: { stockId: string; qty: number }[] };
 const q2 = (n: number) => String(Math.round(n * 100) / 100);
@@ -43,7 +43,7 @@ function AddStock() {
       <form action={action} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
         <Field label="Name"><input name="name" required maxLength={60} defaultValue={state.fields?.name} className={inputClass} placeholder="Milk" /></Field>
         <Field label="Unit">
-          <select name="unit" defaultValue="pcs" className={inputClass}>{["pcs", "g", "kg", "ml", "L"].map((u) => <option key={u}>{u}</option>)}</select>
+          <Select name="unit" defaultValue="pcs">{["pcs", "g", "kg", "ml", "L"].map((u) => <option key={u}>{u}</option>)}</Select>
         </Field>
         <Field label="On hand now"><input name="qty" inputMode="decimal" defaultValue="0" className={inputClass} /></Field>
         <Field label="Warn me at"><input name="lowAt" inputMode="decimal" defaultValue="0" className={inputClass} /></Field>
@@ -124,10 +124,10 @@ function RecipeEditor({ item, stock, canEdit }: { item: RecipeItem; stock: Stock
         <div className="mt-2 space-y-2">
           {rows.map((r, i) => (
             <div key={i} className="flex items-center gap-2">
-              <select value={r.stockId} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, stockId: e.target.value } : x)))} className={`${inputClass} mt-0 min-w-0 flex-1`} aria-label="Stock item">
+              <Select inline wrapperClassName="min-w-0 flex-1" value={r.stockId} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, stockId: e.target.value } : x)))} aria-label="Stock item">
                 <option value="">Choose…</option>
                 {stock.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.unit})</option>)}
-              </select>
+              </Select>
               <input value={r.qty} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} inputMode="decimal" aria-label="Amount used" className={`${inputClass} mt-0 w-24`} />
               <button type="button" aria-label="Remove line" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} className="inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-mist"><Trash2 className="size-4" /></button>
             </div>

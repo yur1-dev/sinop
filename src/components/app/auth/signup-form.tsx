@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signup } from "@/server/actions/auth";
-import { Field, FormMessage, inputClass, SubmitButton } from "@/components/app/ui/form";
+import { GoogleButton } from "@/components/app/auth/google-button";
+import { Field, FormMessage, inputClass, Select, SubmitButton } from "@/components/app/ui/form";
 
-export function SignupForm() {
+export function SignupForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const [state, action] = useActionState(signup, {});
   return (
     <form action={action} className="space-y-5">
@@ -14,18 +15,19 @@ export function SignupForm() {
         <p className="mt-1 text-[14px] text-muted">Starter is free forever: 1 register, 2 staff, 50 items.</p>
       </div>
       <FormMessage state={state} />
+      {googleEnabled && <GoogleButton label="Sign up with Google" />}
       <Field label="Business name">
         <input name="businessName" defaultValue={state.fields?.businessName} required maxLength={80} autoComplete="organization" className={inputClass} />
       </Field>
       <Field label="Type of business">
-        <select name="type" key={state.fields?.type} defaultValue={state.fields?.type || "cafe"} className={inputClass}>
+        <Select name="type" key={state.fields?.type} defaultValue={state.fields?.type || "cafe"}>
           <option value="cafe">Café / coffee shop</option>
           <option value="restaurant">Restaurant / carinderia</option>
           <option value="kiosk">Milk tea / food kiosk</option>
           <option value="bakery">Bakery</option>
           <option value="retail">Retail store</option>
           <option value="other">Other</option>
-        </select>
+        </Select>
       </Field>
       <Field label="Your name">
         <input name="name" defaultValue={state.fields?.name} required maxLength={80} autoComplete="name" className={inputClass} />
