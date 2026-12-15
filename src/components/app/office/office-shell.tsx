@@ -3,12 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Home, LayoutGrid, LogOut, MonitorSmartphone, Settings, UtensilsCrossed, Users } from "lucide-react";
+import { Boxes, Building2, Home, LayoutGrid, LogOut, MonitorSmartphone, BarChart3, Globe, History, MoreHorizontal, Settings, Ticket, UtensilsCrossed, Users } from "lucide-react";
 import { logout } from "@/server/actions/auth";
+
+/** The five links that matter most on a phone. Everything else is under More. */
+const PRIMARY = ["/app", "/app/menu", "/app/online", "/app/reports"];
 
 const NAV = [
   { href: "/app", label: "Home", Icon: Home },
   { href: "/app/menu", label: "Menu", Icon: UtensilsCrossed },
+  { href: "/app/online", label: "Online", Icon: Globe },
+  { href: "/app/reports", label: "Reports", Icon: BarChart3 },
+  { href: "/app/stock", label: "Stock", Icon: Boxes },
+  { href: "/app/vouchers", label: "Vouchers", Icon: Ticket },
+  { href: "/app/activity", label: "Activity", Icon: History },
   { href: "/app/staff", label: "Staff", Icon: Users },
   { href: "/app/registers", label: "Registers", Icon: MonitorSmartphone },
   { href: "/app/settings", label: "Settings", Icon: Settings },
@@ -33,6 +41,7 @@ export function OfficeShell({
 }) {
   const path = usePathname();
   const items = isHq ? [...NAV, { href: "/hq", label: "HQ", Icon: Building2 }] : NAV;
+  const isMore = (p: string) => p === "/app/more" || (p.startsWith("/app") && !PRIMARY.some((h) => (h === "/app" ? p === "/app" : p.startsWith(h))));
   const isOn = (href: string) => (href === "/app" ? path === "/app" : path.startsWith(href));
 
   return (
@@ -41,7 +50,7 @@ export function OfficeShell({
         <Link href="/app" aria-label="Home" className="mb-6 inline-flex size-12 items-center justify-center">
           <Image src="/brand/icon-light.svg" alt="" width={40} height={40} className="rounded-[10px]" />
         </Link>
-        <nav aria-label="Back office" className="flex flex-1 flex-col gap-1">
+        <nav aria-label="Back office" className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {items.map(({ href, label, Icon }) => (
             <Link
               key={href}
@@ -93,13 +102,13 @@ export function OfficeShell({
         aria-label="Back office"
         className="no-scrollbar fixed inset-x-0 bottom-0 z-40 flex h-[76px] items-stretch overflow-x-auto border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       >
-        {[...items, { href: "/pos", label: "Register", Icon: LayoutGrid }].map(({ href, label, Icon }) => (
+        {[...items.filter((i) => PRIMARY.includes(i.href)), { href: "/pos", label: "Register", Icon: LayoutGrid }, { href: "/app/more", label: "More", Icon: MoreHorizontal }].map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
-            aria-current={href !== "/pos" && isOn(href) ? "page" : undefined}
-            className={`flex min-w-[72px] flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
-              href !== "/pos" && isOn(href) ? "text-ink" : "text-muted"
+            aria-current={href !== "/pos" && (href === "/app/more" ? isMore(path) : isOn(href)) ? "page" : undefined}
+            className={`flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+              href !== "/pos" && (href === "/app/more" ? isMore(path) : isOn(href)) ? "text-ink" : "text-muted"
             }`}
           >
             <Icon className="size-5" aria-hidden />

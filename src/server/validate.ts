@@ -76,3 +76,17 @@ export function pesos(v: FormDataEntryValue | null, max = 100_000): number | nul
 }
 
 export const SWATCHES = ["#E8F7F2", "#FDF1DC", "#FDE8E8", "#E7EEFC", "#EFEBFD", "#F5F7F6", "#FFF6CC", "#E6F4EA"];
+
+export type CallResult<T> = ({ ok: true } & T) | { ok: false; error: string };
+
+/** Like safeAction, for Server Actions called with an object instead of a form. */
+export async function safeCall<T extends object>(fn: () => Promise<T>): Promise<CallResult<T>> {
+  try {
+    return { ok: true, ...(await fn()) };
+  } catch (err) {
+    if (err && typeof err === "object" && "digest" in err && String((err as { digest: unknown }).digest).startsWith("NEXT_")) throw err;
+    if (err instanceof UserError) return { ok: false, error: err.message };
+    console.error("[action]", err);
+    return { ok: false, error: "Something went wrong. Please try again." };
+  }
+}

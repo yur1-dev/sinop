@@ -31,6 +31,10 @@ export function MenuTile({
         style={{ background: `radial-gradient(circle at 50% 62%, ${item.swatch} 0 33%, #f5f7f6 34%)` }}
         aria-hidden
       >
+        {item.imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={item.imageUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+        )}
         {inCart > 0 && (
           <span className="tnum absolute right-1.5 top-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-pandan-600 px-1.5 text-[12px] font-bold text-white">
             {inCart}

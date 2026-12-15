@@ -4,14 +4,31 @@
     {
       "name": "dev",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["next", "dev", "-p", "3005"],
+      "runtimeArgs": [
+        "next",
+        "dev",
+        "-p",
+        "3005"
+      ],
       "port": 3005
     },
     {
       "name": "sinop-local",
       "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "set MONGODB_URI=mongodb://127.0.0.1:27017&& set SINOP_DB_NAME=sinop_dev&& set SINOP_HQ_EMAILS=hq@test.local&& npx next dev -p 3006"],
+      "runtimeArgs": [
+        "/c",
+        "set MONGODB_URI=mongodb://127.0.0.1:27017&& set SINOP_DB_NAME=sinop_dev&& set SINOP_HQ_EMAILS=hq@test.local&& npx next dev -p 3006"
+      ],
       "port": 3006
+    },
+    {
+      "name": "sinop-local-prod",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set MONGODB_URI=mongodb://127.0.0.1:27017&& set SINOP_DB_NAME=sinop_dev&& set SINOP_HQ_EMAILS=hq@test.local&& npx next start -p 3007"
+      ],
+      "port": 3007
     }
   ]
 }

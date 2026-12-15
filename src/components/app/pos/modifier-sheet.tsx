@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { MenuItem, OptionChoice } from "@/types/pos";
+import type { MenuItem, OptionChoice, OptionGroup } from "@/types/pos";
 import { OPTION_GROUPS } from "@/lib/demo-data";
 import { peso } from "@/lib/money";
 import { Sheet } from "@/components/app/ui/sheet";
@@ -13,22 +13,33 @@ export function ModifierSheet({
   item,
   onClose,
   onAdd,
+  groups,
 }: {
   item: MenuItem | null;
   onClose: () => void;
   onAdd: (item: MenuItem, choices: OptionChoice[], qty: number) => void;
+  /** Option groups by id. Defaults to the demo data. */
+  groups?: Record<string, OptionGroup>;
 }) {
   return (
     <Sheet open={!!item} onClose={onClose} title={item?.name ?? ""} subtitle={item ? peso(item.price) : undefined}>
-      {item && <ModifierBody key={item.id} item={item} onAdd={onAdd} />}
+      {item && <ModifierBody key={item.id} item={item} onAdd={onAdd} all={groups ?? OPTION_GROUPS} />}
     </Sheet>
   );
 }
 
-function ModifierBody({ item, onAdd }: { item: MenuItem; onAdd: (item: MenuItem, choices: OptionChoice[], qty: number) => void }) {
-  const groups = (item.optionGroups ?? []).map((id) => OPTION_GROUPS[id]);
+function ModifierBody({
+  item,
+  onAdd,
+  all,
+}: {
+  item: MenuItem;
+  onAdd: (item: MenuItem, choices: OptionChoice[], qty: number) => void;
+  all: Record<string, OptionGroup>;
+}) {
+  const groups = (item.optionGroups ?? []).map((id) => all[id]).filter(Boolean);
   const [picked, setPicked] = useState<Record<string, string[]>>(() =>
-    Object.fromEntries(groups.map((g) => [g.id, g.required && g.type === "single" ? [g.choices[0].id] : []])),
+    Object.fromEntries(groups.map((g) => [g.id, g.required && g.type === "single" && g.choices[0] ? [g.choices[0].id] : []])),
   );
   const [qty, setQty] = useState(1);
 
@@ -40,7 +51,7 @@ function ModifierBody({ item, onAdd }: { item: MenuItem; onAdd: (item: MenuItem,
   const missing = groups.filter((g) => g.required && !(picked[g.id]?.length));
 
   function toggle(gid: string, cid: string) {
-    const g = OPTION_GROUPS[gid];
+    const g = all[gid];
     setPicked((p) => {
       const cur = p[gid] ?? [];
       if (g.type === "single") return { ...p, [gid]: cur[0] === cid && !g.required ? [] : [cid] };
