@@ -21,6 +21,7 @@ const OptionGroupSchema = new Schema(
 
 const MenuItemSchema = new Schema(
   {
+    tenantId: { type: Schema.Types.ObjectId, ref: "Tenant", required: true },
     name: { type: String, required: true },
     description: { type: String, default: "" },
     price: { type: Number, required: true },
@@ -33,5 +34,8 @@ const MenuItemSchema = new Schema(
   },
   { timestamps: true },
 );
+
+// speeds up "get this tenant's menu, grouped by category" queries
+MenuItemSchema.index({ tenantId: 1, category: 1 });
 
 export const MenuItem = models.MenuItem || model("MenuItem", MenuItemSchema);

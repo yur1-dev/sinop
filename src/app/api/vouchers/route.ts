@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Redemption from "@/models/Redemption";
+import Tenant from "@/models/Tenant";
 
 const MAX_PER_DAY = 5;
 
@@ -17,15 +18,29 @@ function generateCode(type: string): string {
   return `${prefix}-${suffix}`;
 }
 
-export async function GET() {
+async function resolveTenant(slug: string | null) {
+  if (!slug) return null;
+  return Tenant.findOne({ slug });
+}
+
+export async function GET(req: NextRequest) {
   await connectDB();
+  const slug = req.nextUrl.searchParams.get("t");
+  const tenant = await resolveTenant(slug);
+  if (!tenant) {
+    return NextResponse.json(
+      { error: "Could not determine which business this is for." },
+      { status: 400 },
+    );
+  }
+  const tenantId = tenant._id;
   const today = getToday();
   const [drinkCount, foodCount, todayRedemptions, allRedemptions] =
     await Promise.all([
-      Redemption.countDocuments({ type: "drink", date: today }),
-      Redemption.countDocuments({ type: "food", date: today }),
-      Redemption.find({ date: today }).sort({ redeemedAt: -1 }),
-      Redemption.find({ date: today }).sort({ redeemedAt: -1 }),
+      Redemption.countDocuments({ tenantId, type: "drink", date: today }),
+      Redemption.countDocuments({ tenantId, type: "food", date: today }),
+      Redemption.find({ tenantId, date: today }).sort({ redeemedAt: -1 }),
+      Redemption.find({ tenantId, date: today }).sort({ redeemedAt: -1 }),
     ]);
   return NextResponse.json({
     drinkRemaining: MAX_PER_DAY - drinkCount,
@@ -39,7 +54,15 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   await connectDB();
-  const { type, customerName } = await req.json();
+  const { type, customerName, tenantSlug } = await req.json();
+  const tenant = await resolveTenant(tenantSlug);
+  if (!tenant) {
+    return NextResponse.json(
+      { error: "Could not determine which business this is for." },
+      { status: 400 },
+    );
+  }
+  const tenantId = tenant._id;
   const today = getToday();
 
   if (!type || !["drink", "food"].includes(type)) {
@@ -60,6 +83,7 @@ export async function POST(req: NextRequest) {
 
   // Check by name + type (allows same person to claim one drink AND one food)
   const alreadyClaimed = await Redemption.findOne({
+    tenantId,
     date: today,
     type,
     customerName: { $regex: new RegExp(`^${normalizedName}$`, "i") },
@@ -74,7 +98,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const count = await Redemption.countDocuments({ type, date: today });
+  const count = await Redemption.countDocuments({
+    tenantId,
+    type,
+    date: today,
+  });
   if (count >= MAX_PER_DAY) {
     return NextResponse.json(
       {
@@ -86,6 +114,7 @@ export async function POST(req: NextRequest) {
 
   const code = generateCode(type);
   const redemption = await Redemption.create({
+    tenantId,
     type,
     date: today,
     customerName: customerName.trim(),

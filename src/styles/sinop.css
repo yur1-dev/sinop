@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/* Sinop brand tokens — mirrors brand/tokens.css */
+@theme inline {
+  --color-ink: #0e1116;
+  --color-ink-2: #2a313b;
+  --color-muted: #5b6470;
+  --color-subtle: #8a929c;
+  --color-line: #e4e8e6;
+  --color-mist: #f5f7f6;
+  --color-paper: #ffffff;
+  --color-pandan-50: #e8f7f2;
+  --color-pandan-100: #c9eee2;
+  --color-pandan-300: #7fd6bb;
+  --color-pandan-500: #14a383;
+  --color-pandan-600: #0f7a65;
+  --color-pandan-700: #0b5f4f;
+  --color-pandan-900: #06352c;
+  --color-mint: #5ee6c3;
+  --color-calamansi: #d8f36a;
+  --color-sinag: #f2865e;
+  --color-ube: #6e5ae6;
+  --color-warning: #e8a13a;
+  --color-danger: #e5484d;
+  --color-night: #0a0e13;
+  --color-night-2: #11161d;
+  --color-night-3: #1a212b;
+
+  /* Chart series — fixed order, validated (dataviz validator, Dec 2026).
+     1 Cash · 2 GCash · 3 Maya. Light on #fff, dark on night-2. Never cycle. */
+  --color-series-1: #14a383;
+  --color-series-2: #6e5ae6;
+  --color-series-3: #e0682f;
+  --color-series-1-dark: #1fae8c;
+  --color-series-2-dark: #8b7bee;
+  --color-series-3-dark: #e0682f;
+
+  /* POS touch sizes: 44 min (WCAG), 56 primary actions, 72 menu tiles/keypad */
+  --spacing-touch: 44px;
+  --spacing-touch-lg: 56px;
+  --spacing-touch-xl: 72px;
+
+  --font-display: var(--font-isans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-iserif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #cfd5d2 transparent;
+  }
+  body {
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cfd5d2;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::selection {
+    background: var(--color-calamansi);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pandan-600);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@utility tnum {
+  font-feature-settings: "tnum", "cv11";
+}
+
+@utility bg-umaga {
+  background: linear-gradient(160deg, #e9fbf5 0%, #f4f9e3 45%, #ffffff 100%);
+}
+
+@utility bg-gabi {
+  background:
+    radial-gradient(60% 50% at 70% 20%, rgba(94, 230, 195, 0.18), transparent 70%),
+    radial-gradient(40% 40% at 10% 90%, rgba(110, 90, 230, 0.14), transparent 70%),
+    #0a0e13;
+}
+
+@utility hairline-grid {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+
+/* Live dot */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-mint);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: live-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes live-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Scroll reveal (see components/ui/reveal.tsx) */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Sheet / dialog motion */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* FAQ details marker */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .live-dot::after {
+    animation: none;
+  }
+}

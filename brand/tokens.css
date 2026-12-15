@@ -1,0 +1,83 @@
+/* Sinop brand tokens — source of truth for web, POS and decks.
+   Fonts (Google): Instrument Sans (display), Instrument Serif (accent italic),
+   Inter (UI/body, tabular numbers), JetBrains Mono (labels, receipts). */
+
+:root {
+  /* Neutrals */
+  --ink: #0e1116;
+  --ink-2: #2a313b;
+  --muted: #5b6470;
+  --subtle: #8a929c;
+  --line: #e4e8e6;
+  --mist: #f5f7f6;
+  --paper: #ffffff;
+
+  /* Brand */
+  --pandan-50: #e8f7f2;
+  --pandan-100: #c9eee2;
+  --pandan-300: #7fd6bb;
+  --pandan-500: #14a383;
+  --pandan-600: #0f7a65; /* primary — buttons, links, focus */
+  --pandan-700: #0b5f4f;
+  --pandan-900: #06352c;
+  --mint: #5ee6c3; /* accent on dark, live dot, gradients */
+  --calamansi: #d8f36a; /* highlight chip — max 1 per screen */
+  --sinag: #f2865e; /* warm accent — illustrations, attention */
+  --ube: #6e5ae6; /* secondary data series */
+
+  /* Status */
+  --success: #0f7a65;
+  --warning: #e8a13a;
+  --danger: #e5484d;
+  --info: #3b6fe0;
+
+  /* Chart series — fixed order (1 Cash, 2 GCash, 3 Maya), validated for CVD + contrast */
+  --series-1: #14a383;
+  --series-2: #6e5ae6;
+  --series-3: #e0682f;
+  --series-1-dark: #1fae8c;
+  --series-2-dark: #8b7bee;
+  --series-3-dark: #e0682f;
+
+  /* Night (dark mode / owner app / deck) */
+  --night: #0a0e13;
+  --night-2: #11161d;
+  --night-line: rgba(255, 255, 255, 0.08);
+  --night-text: #e9eef2;
+  --night-muted: #8b95a1;
+
+  /* Gradients */
+  --grad-umaga: linear-gradient(160deg, #e9fbf5 0%, #f4f9e3 45%, #ffffff 100%);
+  --grad-gabi: radial-gradient(60% 50% at 70% 20%, rgba(94, 230, 195, 0.18), transparent 70%),
+    radial-gradient(40% 40% at 10% 90%, rgba(110, 90, 230, 0.14), transparent 70%), #0a0e13;
+
+  /* Type */
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Type scale (fluid display, fixed UI) */
+  --text-hero: clamp(2.75rem, 6vw + 1rem, 6rem);
+  --text-h1: clamp(2.25rem, 3.5vw + 1rem, 4rem);
+  --text-h2: clamp(1.75rem, 2vw + 1rem, 2.75rem);
+  --text-h3: 1.375rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
+
+  /* Radius, spacing, shadow, motion */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --space: 4px; /* 4-pt grid */
+  --shadow-sm: 0 1px 2px rgba(14, 17, 22, 0.06);
+  --shadow-md: 0 8px 24px -8px rgba(14, 17, 22, 0.12);
+  --shadow-lg: 0 24px 60px -20px rgba(14, 17, 22, 0.18);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur: 280ms;
+  --dur-slow: 600ms;
+}

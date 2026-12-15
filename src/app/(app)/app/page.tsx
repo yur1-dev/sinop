@@ -1,0 +1,96 @@
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Circle } from "lucide-react";
+import { requireUser } from "@/server/guards";
+import { db, oid } from "@/server/models";
+import { fmtLimit, limitsFor } from "@/server/plans";
+import { countActiveItems } from "@/server/menu";
+import { Panel } from "@/components/app/ui/form";
+import { buttonClass } from "@/components/app/ui/button";
+
+export const metadata = { title: "Home" };
+
+function Usage({ label, used, max }: { label: string; used: number; max: number }) {
+  const pct = Number.isFinite(max) ? Math.min(100, Math.round((used / max) * 100)) : 8;
+  const full = Number.isFinite(max) && used >= max;
+  return (
+    <div>
+      <div className="flex items-baseline justify-between text-[14px]">
+        <span className="font-medium">{label}</span>
+        <span className="tnum text-muted">
+          {used} / {fmtLimit(max)}
+        </span>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-mist" role="progressbar" aria-label={label} aria-valuenow={used} aria-valuemax={Number.isFinite(max) ? max : undefined}>
+        <div className={`h-full rounded-full ${full ? "bg-warning" : "bg-pandan-500"}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export default async function OfficeHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+  const u = await requireUser();
+  const { welcome } = await searchParams;
+  const { Staff, Register, Business } = await db();
+  const bid = oid(u.businessId);
+  const [staff, registers, paired, biz, items] = await Promise.all([
+    Staff.countDocuments({ businessId: bid, active: true }),
+    Register.countDocuments({ businessId: bid }),
+    Register.countDocuments({ businessId: bid, pairedAt: { $ne: null } }),
+    Business.findById(bid).lean(),
+    countActiveItems(u.businessId),
+  ]);
+  const limits = limitsFor(u.business.plan);
+
+  const steps = [
+    { done: !!biz?.profile?.address, label: "Add your business details (for receipts)", href: "/app/settings" },
+    { done: staff > 0, label: "Add your cashiers and their PINs", href: "/app/staff" },
+    { done: paired > 0, label: "Turn your tablet into a register", href: "/app/registers" },
+    { done: items > 0, label: "Add your menu or products", href: "/app/menu" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-[clamp(1.6rem,2vw+1rem,2.2rem)] font-semibold tracking-[-0.03em]">
+          {welcome ? `Welcome to Sinop, ${u.name.split(" ")[0]}.` : `Magandang araw, ${u.name.split(" ")[0]}.`}
+        </h1>
+        <p className="mt-1 text-[15px] text-muted">Here&apos;s what&apos;s left to get {u.business.name} selling.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <Panel title="Get set up">
+          <ol className="divide-y divide-line">
+            {steps.map((s) => (
+              <li key={s.label} className="flex min-h-14 items-center gap-3 py-2">
+                {s.done ? (
+                  <CheckCircle2 className="size-5 shrink-0 text-pandan-600" aria-label="Done" />
+                ) : (
+                  <Circle className="size-5 shrink-0 text-subtle" aria-label="Not done" />
+                )}
+                <span className={`flex-1 text-[15px] ${s.done ? "text-muted line-through" : ""}`}>{s.label}</span>
+                {s.href && !s.done && (
+                  <Link href={s.href} className={buttonClass("ghost", "md")} aria-label={s.label}>
+                    <ArrowRight className="size-4" />
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </Panel>
+
+        <Panel title={`${limits.label} plan`} intro={u.business.plan === "starter" ? "Free forever." : `Billed ${u.business.billingPeriod}.`}>
+          <div className="space-y-5">
+            <Usage label="Registers" used={registers} max={limits.registers} />
+            <Usage label="Staff" used={staff} max={limits.staff} />
+            <Usage label="Items" used={items} max={limits.items} />
+          </div>
+          {u.business.plan === "starter" && (
+            <p className="mt-6 rounded-xl bg-pandan-50 px-4 py-3 text-[14px] text-pandan-700">
+              Need inventory, online ordering or more staff? Growth is ₱799/mo or ₱249/week. Message us to upgrade.
+            </p>
+          )}
+        </Panel>
+      </div>
+    </div>
+  );
+}

@@ -6,29 +6,52 @@ const STAFF_ROUTES = ["/api/posts", "/api/daily-close"];
 const PROTECTED_WRITES = ["/api/menu", "/api/orders"];
 const WRITE_METHODS = ["POST", "PATCH", "PUT", "DELETE"];
 
+// Attaches the verified session's tenantId/role/displayName onto the
+// outgoing request as headers, so route handlers can read
+// req.headers.get("x-tenant-id") instead of re-verifying the cookie
+// themselves. Only call this once a session has actually been verified.
+function withSessionHeaders(
+  req: NextRequest,
+  session: { role: string; tenantId: string; displayName: string },
+) {
+  const headers = new Headers(req.headers);
+  for (const h of TRUSTED_HEADERS) headers.delete(h);
+  headers.set("x-tenant-id", session.tenantId);
+  headers.set("x-role", session.role);
+  headers.set("x-display-name", session.displayName);
+  return NextResponse.next({ request: { headers } });
+}
+
+// Security: these headers are only ever set by THIS middleware after verifying a
+// session. Strip any copy a client sends, or anyone could pose as another business.
+const TRUSTED_HEADERS = ["x-tenant-id", "x-role", "x-display-name"];
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const clean = new Headers(req.headers);
+  for (const h of TRUSTED_HEADERS) clean.delete(h);
+  const pass = () => NextResponse.next({ request: { headers: clean } });
   const method = req.method;
 
-  if (pathname === "/api/accounts/login") return NextResponse.next();
-  if (pathname === "/api/auth/logout") return NextResponse.next();
+  if (pathname === "/api/accounts/login") return pass();
+  if (pathname === "/api/auth/logout") return pass();
   if (pathname === "/api/shop-status" && method === "GET")
-    return NextResponse.next();
-  if (pathname === "/api/menu" && method === "GET") return NextResponse.next();
+    return pass();
+  if (pathname === "/api/menu" && method === "GET") return pass();
   if (pathname === "/api/orders" && method === "GET")
-    return NextResponse.next();
+    return pass();
   if (pathname === "/api/orders" && method === "POST")
-    return NextResponse.next();
+    return pass();
   if (pathname.match(/\/api\/orders\/[^/]+\/location/))
-    return NextResponse.next();
+    return pass();
   if (pathname.match(/\/api\/orders\/[^/]+$/) && method === "GET")
-    return NextResponse.next();
-  if (pathname.startsWith("/api/vouchers")) return NextResponse.next();
+    return pass();
+  if (pathname.startsWith("/api/vouchers")) return pass();
   if (pathname.startsWith("/api/posts") && method === "GET")
-    return NextResponse.next();
+    return pass();
   if (pathname.startsWith("/api/bulletin") && method === "GET")
-    return NextResponse.next();
-  if (pathname.startsWith("/api/orders/stream")) return NextResponse.next();
+    return pass();
+  if (pathname.startsWith("/api/orders/stream")) return pass();
 
   const token = req.cookies.get("3s_session")?.value;
   const session = token ? await verifySession(token) : null;
@@ -38,7 +61,7 @@ export async function middleware(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (session.role !== "admin")
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    return NextResponse.next();
+    return withSessionHeaders(req, session);
   }
 
   if (pathname === "/api/shop-status" && method === "POST") {
@@ -46,13 +69,13 @@ export async function middleware(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (session.role !== "admin")
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    return NextResponse.next();
+    return withSessionHeaders(req, session);
   }
 
   if (STAFF_ROUTES.some((p) => pathname.startsWith(p))) {
     if (!session)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    return NextResponse.next();
+    return withSessionHeaders(req, session);
   }
 
   if (
@@ -61,10 +84,15 @@ export async function middleware(req: NextRequest) {
   ) {
     if (!session)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    return NextResponse.next();
+    return withSessionHeaders(req, session);
   }
 
-  return NextResponse.next();
+  // Not a route with an explicit auth requirement above, but if the
+  // request happens to carry a valid session anyway, forward the
+  // headers so the route can still use tenantId if it wants to.
+  if (session) return withSessionHeaders(req, session);
+
+  return pass();
 }
 
 export const config = {

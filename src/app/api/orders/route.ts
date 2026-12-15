@@ -6,6 +6,7 @@ import { notifyClients } from "@/lib/sse";
 import Redemption from "@/models/Redemption";
 import { Setting } from "@/lib/models/Setting";
 import { verifySession } from "@/lib/auth";
+import { resolveTenantId } from "@/lib/tenant";
 
 async function requireStaffSession(req: NextRequest) {
   const token = req.cookies.get("3s_session")?.value;
@@ -38,11 +39,26 @@ export async function GET(req: NextRequest) {
   await connectDB();
 
   if (orderNumber) {
-    const order = await Order.findOne({ orderNumber });
+    // orderNumber is only unique WITHIN a tenant now, so a bare lookup
+    // needs the tenant slug (?t=) too, or it could match another
+    // business's order with the same number.
+    const slug = searchParams.get("t");
+    const tenantId = await resolveTenantId(req, slug);
+    if (!tenantId) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+    const order = await Order.findOne({ orderNumber, tenantId });
     if (!order) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
     return NextResponse.json([order]);
+  }
+
+  // Staff-only path from here — session was already verified above, so
+  // the tenant comes from the session header.
+  const tenantId = await resolveTenantId(req);
+  if (!tenantId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const status = searchParams.get("status");
@@ -50,7 +66,7 @@ export async function GET(req: NextRequest) {
   const from = searchParams.get("from");
   const to = searchParams.get("to");
 
-  const query: any = {};
+  const query: any = { tenantId };
   // Only exclude archived orders when there's no explicit date range —
   // a from/to query (like the shift-detail modal) is asking for a
   // specific historical window and archived orders are exactly what's
@@ -76,6 +92,7 @@ export async function GET(req: NextRequest) {
   if (isUnfilteredPoll) {
     const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000); // last 24h
     const orders = await Order.find({
+      tenantId,
       archived: { $ne: true },
       $or: [
         { status: { $nin: ["completed", "cancelled"] } },
@@ -94,6 +111,17 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   await connectDB();
   const body = await req.json();
+
+  // Public route (customer placing an order — no session), so the
+  // tenant comes from a slug the order page sent, resolved to the
+  // business's Tenant document.
+  const tenantId = await resolveTenantId(req, body.tenantSlug);
+  if (!tenantId) {
+    return NextResponse.json(
+      { error: "Could not determine which business this order is for." },
+      { status: 400 },
+    );
+  }
 
   const shopDoc = await Setting.findOne({ key: "shopStatus" }).lean();
 
@@ -157,12 +185,14 @@ export async function POST(req: NextRequest) {
   // ── Duplicate-submission guard ──────────────────────────────────────
   // Covers double-taps, slow-network retries, or a client resubmitting
   // after a timeout even though the first request actually went through.
-  // Scope: same type + table/customer + same item lines + same total,
-  // created within the last 20 seconds. This is intentionally tight so
-  // it never blocks a legitimate quick reorder of the same items.
+  // Scope: same tenant + type + table/customer + same item lines + same
+  // total, created within the last 20 seconds. tenantId is included so
+  // two different businesses placing a coincidentally-identical order
+  // in the same 20s window never get cross-flagged as duplicates.
   {
     const dupWindowStart = new Date(Date.now() - 20 * 1000);
     const dupQuery: any = {
+      tenantId,
       type,
       total,
       createdAt: { $gte: dupWindowStart },
@@ -218,7 +248,9 @@ export async function POST(req: NextRequest) {
   // load. If an admin hides an item while they're mid-checkout, nothing
   // on the client re-validates that before hitting this endpoint — so
   // check current availability here, server-side, right before we'd
-  // otherwise create the order.
+  // otherwise create the order. Scoped by tenantId so a stray/forged
+  // menuItemId from a different business's menu can never sneak an
+  // order through as "available".
   {
     const cartItemIds = items
       .map((i: any) => i.id || i.menuItemId)
@@ -227,6 +259,7 @@ export async function POST(req: NextRequest) {
     if (cartItemIds.length > 0) {
       const currentMenuDocs = await MenuItem.find({
         _id: { $in: cartItemIds },
+        tenantId,
       }).lean();
       const availabilityById: Record<string, boolean> = Object.fromEntries(
         currentMenuDocs.map((m: any) => [String(m._id), m.available !== false]),
@@ -236,7 +269,8 @@ export async function POST(req: NextRequest) {
       for (const it of items) {
         const itemId = it.id || it.menuItemId;
         if (!itemId || String(itemId).startsWith("hardcoded-")) continue;
-        // Missing from availabilityById means the item was deleted entirely.
+        // Missing from availabilityById means the item was deleted
+        // entirely, OR belongs to a different tenant than this order.
         const stillAvailable = availabilityById[String(itemId)];
         if (stillAvailable === false || stillAvailable === undefined) {
           unavailableNames.push(it.name);
@@ -249,7 +283,7 @@ export async function POST(req: NextRequest) {
             error:
               unavailableNames.length === 1
                 ? `"${unavailableNames[0]}" just sold out — remove it from your cart to continue.`
-                : `These items just sold out: ${unavailableNames.join(", ")}. Remove them from your cart to continue.`,
+                : `Some items just sold out — remove them from your cart to continue.`,
             unavailableNames,
           },
           { status: 409 },
@@ -258,17 +292,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // ── Server-side voucher validation (supports multiple codes) ────────
-  // Never trust the client-computed total when vouchers are present.
-  // Each voucher code discounts ONE unit of ONE distinct eligible item —
-  // codes can't stack on the same line, so a table of 4 redeeming 4
-  // separate review vouchers gets 4 separate discounts on 4 separate items.
   const rawVoucherCodes: string[] = Array.isArray(voucherCodes)
-    ? voucherCodes.filter((c: string) => c?.trim())
-    : voucherCode?.trim()
+    ? voucherCodes
+    : voucherCode
       ? [voucherCode]
       : [];
-
   const appliedVouchers: {
     code: string;
     type: "drink" | "food";
@@ -288,7 +316,10 @@ export async function POST(req: NextRequest) {
       "flavored soda",
     ];
     const ids = items.map((i: any) => i.id || i.menuItemId).filter(Boolean);
-    const menuDocs = await MenuItem.find({ _id: { $in: ids } }).lean();
+    const menuDocs = await MenuItem.find({
+      _id: { $in: ids },
+      tenantId,
+    }).lean();
     const categoryByMenuItemId: Record<string, string> = Object.fromEntries(
       menuDocs.map((m: any) => [String(m._id), m.category || ""]),
     );
@@ -302,9 +333,12 @@ export async function POST(req: NextRequest) {
     for (const rawCode of rawVoucherCodes) {
       const codeUpper = rawCode.trim().toUpperCase();
 
+      // Vouchers are scoped to the tenant that issued them, so a code
+      // from one business can't be redeemed against another's order.
       const redemption = await Redemption.findOne({
         code: codeUpper,
         used: false,
+        tenantId,
       });
       if (!redemption) {
         return NextResponse.json(
@@ -409,6 +443,7 @@ export async function POST(req: NextRequest) {
   if (type === "delivery") {
     const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
     const recentCount = await Order.countDocuments({
+      tenantId,
       type: "delivery",
       createdAt: { $gte: tenMinutesAgo },
       customerContact: body.customerContact,
@@ -426,6 +461,7 @@ export async function POST(req: NextRequest) {
   }
 
   const order = await Order.create({
+    tenantId,
     orderNumber: generateOrderNumber(),
     type,
     shiftDate,
@@ -460,7 +496,11 @@ export async function POST(req: NextRequest) {
   // Burn every applied voucher only now that the order is confirmed
   if (appliedVouchers.length > 0) {
     await Redemption.updateMany(
-      { code: { $in: appliedVouchers.map((v) => v.code) }, used: false },
+      {
+        code: { $in: appliedVouchers.map((v) => v.code) },
+        used: false,
+        tenantId,
+      },
       { $set: { used: true, usedAt: new Date(), orderId: order._id } },
     );
   }
@@ -473,6 +513,11 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const authError = await requireStaffSession(req);
   if (authError) return authError;
+
+  const tenantId = await resolveTenantId(req);
+  if (!tenantId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   await connectDB();
   const body = await req.json();
@@ -504,7 +549,11 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
   }
 
-  const order = await Order.findByIdAndUpdate(id, update, { new: true });
+  // Scoped by tenantId too — a staff member from one business should
+  // never be able to patch another business's order via a guessed id.
+  const order = await Order.findOneAndUpdate({ _id: id, tenantId }, update, {
+    new: true,
+  });
   if (!order) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
@@ -518,12 +567,17 @@ export async function DELETE(req: NextRequest) {
   const authError = await requireStaffSession(req);
   if (authError) return authError;
 
+  const tenantId = await resolveTenantId(req);
+  if (!tenantId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   await connectDB();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
-  await Order.findByIdAndDelete(id);
+  await Order.findOneAndDelete({ _id: id, tenantId });
   notifyClients();
   return NextResponse.json({ success: true });
 }

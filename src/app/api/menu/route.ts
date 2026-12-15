@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { MenuItem } from "@/models/MenuItem";
+import { resolveTenantId } from "@/lib/tenant";
 
 const HARDCODED_MENU = [
   {
@@ -142,10 +143,23 @@ const HARDCODED_MENU = [
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+// Public: customers load this with no session, so the tenant comes
+// from a "?t=<slug>" query param on the order page's URL/QR code.
+export async function GET(req: NextRequest) {
   try {
+    const slug = req.nextUrl.searchParams.get("t");
+    const tenantId = await resolveTenantId(req, slug);
+
+    // No resolvable tenant (e.g. old links with no ?t= yet, or first
+    // deploy before any tenant exists) — fall back to the old
+    // single-tenant hardcoded menu rather than erroring the page out.
+    if (!tenantId) return NextResponse.json(HARDCODED_MENU);
+
     await connectDB();
-    const items = await MenuItem.find().sort({ category: 1, createdAt: 1 });
+    const items = await MenuItem.find({ tenantId }).sort({
+      category: 1,
+      createdAt: 1,
+    });
     if (items.length === 0) return NextResponse.json(HARDCODED_MENU);
     return NextResponse.json(items);
   } catch (error) {
@@ -154,8 +168,15 @@ export async function GET() {
   }
 }
 
+// Staff-only (middleware enforces PROTECTED_WRITES on this path), so
+// the tenant comes from the session header, not a slug.
 export async function POST(req: NextRequest) {
   try {
+    const tenantId = await resolveTenantId(req);
+    if (!tenantId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     await connectDB();
     const body = await req.json();
     if (
@@ -169,7 +190,7 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
-    const item = await MenuItem.create(body);
+    const item = await MenuItem.create({ ...body, tenantId });
     return NextResponse.json(item, { status: 201 });
   } catch (error) {
     console.error("Menu POST error:", error);

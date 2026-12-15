@@ -25,7 +25,8 @@ const OrderItemSchema = new Schema({
 
 const OrderSchema = new Schema(
   {
-    orderNumber: { type: String, required: true, unique: true },
+    tenantId: { type: Schema.Types.ObjectId, ref: "Tenant", required: true },
+    orderNumber: { type: String, required: true },
     type: {
       type: String,
       enum: ["delivery", "dine-in", "takeout"],
@@ -123,5 +124,10 @@ const OrderSchema = new Schema(
   },
   { timestamps: true },
 );
+
+// orderNumber only needs to be unique WITHIN a tenant, not globally
+OrderSchema.index({ tenantId: 1, orderNumber: 1 }, { unique: true });
+// speeds up shift reports / order list queries scoped to one business
+OrderSchema.index({ tenantId: 1, createdAt: -1 });
 
 export const Order = models.Order || model("Order", OrderSchema);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { compressImage } from "@/lib/compressImage";
 import {
   ShoppingCart,
@@ -6692,7 +6693,9 @@ function ConfirmationScreen({
 }
 
 /* ─── ROOT ────────────────────────────────────────────────────────────────── */
-export default function OrderPage() {
+function OrderPage() {
+  const searchParams = useSearchParams();
+  const tenantSlug = searchParams.get("t") || "";
   const [step, setStep] = useState<Step>("mode-select");
   const [orderType, setOrderType] = useState<OrderType>("dine-in");
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -6783,7 +6786,7 @@ export default function OrderPage() {
 
   async function fetchMenu() {
     try {
-      const r = await fetch("/api/menu");
+      const r = await fetch(`/api/menu?t=${encodeURIComponent(tenantSlug)}`);
       setMenuItems(await r.json());
     } catch (e) {
       console.error(e);
@@ -6925,6 +6928,11 @@ export default function OrderPage() {
       if (vouchers.length > 0) {
         payload.voucherCodes = vouchers.map((v) => v.code);
       }
+
+      if (vouchers.length > 0) {
+        payload.voucherCodes = vouchers.map((v) => v.code);
+      }
+      payload.tenantSlug = tenantSlug;
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -7164,5 +7172,13 @@ export default function OrderPage() {
         />
       )}
     </>
+  );
+}
+
+export default function OrderPageWrapper() {
+  return (
+    <Suspense fallback={null}>
+      <OrderPage />
+    </Suspense>
   );
 }

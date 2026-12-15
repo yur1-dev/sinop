@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { MenuItem } from "@/models/MenuItem";
+import { resolveTenantId } from "@/lib/tenant";
 import mongoose from "mongoose";
 
 export async function PATCH(
@@ -12,6 +13,11 @@ export async function PATCH(
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json({ error: "Invalid item ID" }, { status: 400 });
+    }
+
+    const tenantId = await resolveTenantId(req);
+    if (!tenantId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     await connectDB();
@@ -32,7 +38,14 @@ export async function PATCH(
       if (key in body) update[key] = body[key];
     }
 
-    const item = await MenuItem.findByIdAndUpdate(id, update, { new: true }); // also: use `new` not `returnDocument`
+    // Scoped by tenantId too, not just _id — a staff member logged in
+    // as one business should never be able to edit another business's
+    // item even if they somehow know/guess its ObjectId.
+    const item = await MenuItem.findOneAndUpdate(
+      { _id: id, tenantId },
+      update,
+      { new: true },
+    );
     if (!item)
       return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -57,8 +70,13 @@ export async function DELETE(
       return NextResponse.json({ error: "Invalid item ID" }, { status: 400 });
     }
 
+    const tenantId = await resolveTenantId(req);
+    if (!tenantId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     await connectDB();
-    const item = await MenuItem.findByIdAndDelete(id);
+    const item = await MenuItem.findOneAndDelete({ _id: id, tenantId });
     if (!item)
       return NextResponse.json({ error: "Not found" }, { status: 404 });
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Yanone_Kaffeesatz, DM_Sans, Cinzel } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import NavbarWrapper from "@/components/NavbarWrapper";
 import FeaturedPopup from "@/components/FeaturedPopup";
 

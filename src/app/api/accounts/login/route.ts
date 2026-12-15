@@ -28,8 +28,18 @@ export async function POST(req: NextRequest) {
         { status: 401 },
       );
 
+    if (!account.tenantId)
+      return NextResponse.json(
+        { error: "Account is not linked to a business" },
+        { status: 401 },
+      );
+
     const { signSession } = await import("@/lib/auth");
-    const token = await signSession(account.role, account.displayName);
+    const token = await signSession(
+      account.role,
+      account.displayName,
+      account.tenantId.toString(),
+    );
     const res = NextResponse.json({
       role: account.role,
       displayName: account.displayName,

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinop — Brand Kit v1</title>
+<link rel="icon" href="logos/1-tuldok/icon-light.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html{scrollbar-gutter:stable}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--font-ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+  img{max-width:100%;display:block}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+  @media(min-width:768px){.wrap{padding:0 40px}}
+  .label{font:500 11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .label b{color:var(--ink);font-weight:500}
+  section{padding:72px 0;border-top:1px solid var(--line)}
+  h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.03em;line-height:1.02;margin:0}
+  h2{font-size:var(--text-h2);margin:14px 0 28px;max-width:20ch}
+  em.s{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+  p{margin:0;color:var(--ink-2)}
+  .grid{display:grid;gap:16px}
+  .card{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--paper);padding:20px}
+  .muted{color:var(--muted)}
+
+  /* HERO */
+  header{position:relative;background:var(--grad-umaga);overflow:hidden}
+  header .bg-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.5;mask-image:linear-gradient(#000 0%,transparent 90%)}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;position:relative;gap:12px}
+  .top img{height:28px;width:auto}
+  .hero{position:relative;padding:72px 0 96px}
+  .hero h1{font-size:var(--text-hero);max-width:13ch}
+  .chip-inline{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;height:.62em;min-width:1.2em;padding:0 .2em;margin:0 .12em;border-radius:999px;background:var(--ink);position:relative;top:-.06em}
+  .chip-inline .dot{width:.26em;height:.26em;border-radius:50%;background:var(--mint);position:relative}
+  .dot.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:pulse 2s var(--ease) infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.dot.live::after{animation:none}}
+  .pill-word{border:1.5px solid currentColor;border-radius:999px;padding:0 .22em}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:24px 48px;margin-top:40px}
+  .hero .meta p{max-width:34ch}
+
+  /* NAMES */
+  .names{grid-template-columns:1fr}
+  @media(min-width:768px){.names{grid-template-columns:repeat(3,1fr)}}
+  .name{display:flex;flex-direction:column;gap:10px;min-height:170px}
+  .name .n{font:600 34px/1 var(--font-display);letter-spacing:-.03em}
+  .name.win{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .name.win p,.name.win .label{color:#b9c2cb}
+  .name.x .n{text-decoration:line-through;color:var(--subtle)}
+  .tag{display:inline-flex;align-self:flex-start;font:500 11px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-radius:999px;background:var(--mist);color:var(--ink-2)}
+  .tag.go{background:var(--calamansi);color:var(--ink)}
+  .tag.no{background:#fde8e8;color:#9b1c1f}
+
+  /* LOGOS */
+  .dir{display:grid;gap:16px;margin-bottom:40px}
+  @media(min-width:1024px){.dir{grid-template-columns:1.1fr 1fr 1fr}}
+  .panel{border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;padding:40px 28px;min-height:200px;border:1px solid var(--line)}
+  .panel.dark{background:var(--ink);border-color:var(--ink)}
+  .panel img.lock{width:100%;max-width:300px;height:auto}
+  .icons{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+  .icons img{border-radius:22%}
+  .dirhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:14px}
+  .dirhead h3{font-size:28px}
+  .dirinfo{display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+
+  /* COLORS */
+  .swatches{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:768px){.swatches{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:1024px){.swatches{grid-template-columns:repeat(6,1fr)}}
+  .sw{border-radius:var(--radius-md);border:1px solid var(--line);overflow:hidden;background:var(--paper)}
+  .sw .c{height:96px}
+  .sw .t{padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+  .sw .t b{font:600 14px/1.2 var(--font-ui)}
+  .sw .t span{font:500 11px/1.2 var(--font-mono);color:var(--muted);text-transform:uppercase}
+  .sw.big{grid-column:span 2}
+  .grads{grid-template-columns:1fr;margin-top:16px}
+  @media(min-width:768px){.grads{grid-template-columns:1fr 1fr}}
+  .grad{height:180px;border-radius:var(--radius-lg);border:1px solid var(--line);padding:18px;display:flex;align-items:flex-end}
+
+  /* TYPE */
+  .type{grid-template-columns:1fr}
+  @media(min-width:1024px){.type{grid-template-columns:1.4fr 1fr}}
+  .specimen{font:600 clamp(44px,7vw,92px)/0.98 var(--font-display);letter-spacing:-.035em}
+  .tbl{width:100%;border-collapse:collapse;font-size:14px}
+  .tbl td{padding:12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .tbl td:first-child{width:38%;color:var(--muted)}
+
+  /* UI */
+  .ui{grid-template-columns:1fr}
+  @media(min-width:768px){.ui{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1024px){.ui{grid-template-columns:repeat(3,1fr)}}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:600 15px/1 var(--font-ui);border:1px solid transparent;cursor:pointer;transition:transform var(--dur-fast) var(--ease),background var(--dur) var(--ease)}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.pri{background:var(--pandan-600);color:#fff}.btn.pri:hover{background:var(--pandan-700)}
+  .btn.ink{background:var(--ink);color:#fff}
+  .btn.ghost{background:var(--paper);border-color:var(--line);color:var(--ink)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .stat .v{font:600 34px/1 var(--font-display);letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .delta{font:600 12px/1 var(--font-ui);color:var(--pandan-600);background:var(--pandan-50);padding:5px 8px;border-radius:999px}
+  .item{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{border:1px solid var(--line);border-radius:var(--radius-md);padding:10px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px}
+  .tile b{font-weight:600}
+  .tile .p{font-feature-settings:"tnum";color:var(--muted)}
+  .tile.sel{border-color:var(--pandan-600);box-shadow:0 0 0 3px var(--pandan-50)}
+  .receipt{background:var(--mist);border-radius:var(--radius-md);padding:18px;font:500 12px/1.6 var(--font-mono);color:var(--ink-2)}
+  .receipt .r{display:flex;justify-content:space-between;gap:8px}
+  .receipt hr{border:0;border-top:1px dashed var(--subtle);margin:8px 0}
+  .night{background:var(--grad-gabi);color:var(--night-text);border-color:transparent}
+  .night .label{color:var(--night-muted)}
+  .night .v{color:#fff}
+  .night .delta{background:rgba(94,230,195,.12);color:var(--mint)}
+  .spark{width:100%;height:60px;margin-top:12px}
+
+  /* VOICE */
+  .voice{grid-template-columns:1fr}
+  @media(min-width:768px){.voice{grid-template-columns:repeat(2,1fr)}}
+  .say{display:grid;gap:8px}
+  .say .y{font:500 20px/1.3 var(--font-display);letter-spacing:-.01em;color:var(--ink)}
+  .say .n{font-size:14px;color:var(--subtle);text-decoration:line-through}
+  .traits{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+
+  footer{border-top:1px solid var(--line);padding:32px 0 48px}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="top">
+      <img src="logos/1-tuldok/wordmark-light.svg" alt="Sinop">
+      <span class="label">[ Brand kit <b>v1</b> · Dec 2026 ]</span>
+    </div>
+    <div class="hero">
+      <span class="label">[ 00 · Recommended name ]</span>
+      <h1 style="margin-top:18px">Run a <span class="pill-word">tidier</span> business<span class="chip-inline" aria-hidden="true"><span class="dot live"></span></span><br><em class="s">Set up for you.</em></h1>
+      <div class="meta">
+        <p><span class="label">[ Name ]</span><br><b>Sinop</b>, from <i>masinop</i>: careful, orderly, thrifty with resources. Every centavo accounted for.</p>
+        <p><span class="label">[ Tagline · Taglish ]</span><br>Masinop na negosyo, simula ngayon.</p>
+        <p><span class="label">[ Promise ]</span><br>POS, inventory and your online presence. Set up in person, in one day.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <span class="label">[ 01 · Name options ]</span>
+    <h2>Six names checked, <em class="s">one</em> to own.</h2>
+    <div class="grid names">
+      <div class="card name win"><span class="tag go">Recommended</span><div class="n">sinop</div><p>From <i>masinop</i>. The value prop is in the word. Premium in English, warm in Filipino. No PH software conflict found.</p></div>
+      <div class="card name"><span class="tag">Backup</span><div class="n">ayos</div><p>"Ayos na!" Warmest and most conversational, but a very common word, so a weaker trademark.</p></div>
+      <div class="card name"><span class="tag">Option</span><div class="n">linaw</div><p>Clarity: <i>malinaw ang benta</i>. Lovely, but English speakers stumble on it.</p></div>
+      <div class="card name"><span class="tag">Option</span><div class="n">bilang</div><p>Count / number. Functional, a bit school-like.</p></div>
+      <div class="card name"><span class="tag">Option</span><div class="n">hapag</div><p>Dining table. Beautiful for F&amp;B, but blocks retail expansion.</p></div>
+      <div class="card name"><span class="tag">Working</span><div class="n">lore</div><p>Clean and premium, but means nothing to a café owner in Cabanatuan.</p></div>
+      <div class="card name x"><span class="tag no">Taken</span><div class="n">suki</div><p>Existing PH small-business tracker app.</p></div>
+      <div class="card name x"><span class="tag no">Too close</span><div class="n">kaha</div><p>Collides with KaHero POS.</p></div>
+      <div class="card name"><span class="tag">Next step</span><div class="n" style="font-size:22px">IPOPHL · DTI · .ph</div><p>Run the trademark search and grab <b>sinop.ph</b> / getsinop.com before printing anything.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="label">[ 02 · Logo directions ]</span>
+    <h2>Three marks. <em class="s">Tuldok</em> is the one.</h2>
+
+    <div class="dirhead"><h3>1 · Tuldok</h3><span class="tag go">Recommended</span></div>
+    <div class="dir">
+      <div class="panel"><img class="lock" src="logos/1-tuldok/lockup-light.svg" alt="Tuldok lockup, light"></div>
+      <div class="panel dark"><img class="lock" src="logos/1-tuldok/lockup-dark.svg" alt="Tuldok lockup, dark"></div>
+      <div class="card dirinfo">
+        <p><i>Tuldok</i> = dot. The i's dot is a pandan coin, the tiny detail that's accounted for. The period means <i>tapos na, balanced na</i>. The dot becomes the system motif: live indicator, bullets, loader.</p>
+        <div class="icons"><img src="logos/1-tuldok/icon-light.svg" width="72" height="72" alt=""><img src="logos/1-tuldok/icon-dark.svg" width="48" height="48" alt="" style="border:1px solid var(--line)"><img src="logos/1-tuldok/icon-light.svg" width="32" height="32" alt=""><img src="logos/1-tuldok/icon-light.svg" width="16" height="16" alt=""></div>
+      </div>
+    </div>
+
+    <div class="dirhead"><h3>2 · Bilang</h3><span class="tag">Alternative</span></div>
+    <div class="dir">
+      <div class="panel"><img class="lock" src="logos/2-bilang/lockup-light.svg" alt="Bilang lockup, light"></div>
+      <div class="panel dark"><img class="lock" src="logos/2-bilang/lockup-dark.svg" alt="Bilang lockup, dark"></div>
+      <div class="card dirinfo">
+        <p>Tally marks rising into a bar chart: counting by hand becomes counting automatically. Clear, but generic; many fintechs use bars.</p>
+        <div class="icons"><img src="logos/2-bilang/icon-light.svg" width="72" height="72" alt=""><img src="logos/2-bilang/icon-dark.svg" width="48" height="48" alt="" style="border:1px solid var(--line)"><img src="logos/2-bilang/icon-light.svg" width="32" height="32" alt=""><img src="logos/2-bilang/icon-light.svg" width="16" height="16" alt=""></div>
+      </div>
+    </div>
+
+    <div class="dirhead"><h3>3 · Banig</h3><span class="tag">Alternative</span></div>
+    <div class="dir">
+      <div class="panel"><img class="lock" src="logos/3-banig/lockup-light.svg" alt="Banig lockup, light"></div>
+      <div class="panel dark"><img class="lock" src="logos/3-banig/lockup-dark.svg" alt="Banig lockup, dark"></div>
+      <div class="card dirinfo">
+        <p>Woven mat meets the POS menu grid, with one leaf-shaped accent tile. Good craft story; busy at favicon size.</p>
+        <div class="icons"><img src="logos/3-banig/icon-light.svg" width="72" height="72" alt=""><img src="logos/3-banig/icon-dark.svg" width="48" height="48" alt="" style="border:1px solid var(--line)"><img src="logos/3-banig/icon-light.svg" width="32" height="32" alt=""><img src="logos/3-banig/icon-light.svg" width="16" height="16" alt=""></div>
+      </div>
+    </div>
+    <p class="muted" style="font-size:14px">Rule: no S-wave marks. Sentra POS owns a navy S-wave tile.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="label">[ 03 · Color ]</span>
+    <h2>Paper and ink. Color <em class="s">like seasoning.</em></h2>
+    <div class="grid swatches">
+      <div class="sw big"><div class="c" style="background:#0F7A65"></div><div class="t"><b>Pandan 600: primary</b><span>#0F7A65 · buttons, links, focus · 5.3:1 on white</span></div></div>
+      <div class="sw big"><div class="c" style="background:#0E1116"></div><div class="t"><b>Ink</b><span>#0E1116 · text, icon tile</span></div></div>
+      <div class="sw"><div class="c" style="background:#5EE6C3"></div><div class="t"><b>Mint</b><span>#5EE6C3 · dark accent</span></div></div>
+      <div class="sw"><div class="c" style="background:#D8F36A"></div><div class="t"><b>Calamansi</b><span>#D8F36A · 1 per screen</span></div></div>
+      <div class="sw"><div class="c" style="background:#F2865E"></div><div class="t"><b>Sinag</b><span>#F2865E · warm accent</span></div></div>
+      <div class="sw"><div class="c" style="background:#6E5AE6"></div><div class="t"><b>Ube</b><span>#6E5AE6 · chart series 2</span></div></div>
+      <div class="sw"><div class="c" style="background:#E8F7F2"></div><div class="t"><b>Pandan 50</b><span>#E8F7F2 · tints</span></div></div>
+      <div class="sw"><div class="c" style="background:#0A0E13"></div><div class="t"><b>Night</b><span>#0A0E13 · dark base</span></div></div>
+      <div class="sw"><div class="c" style="background:#F5F7F6"></div><div class="t"><b>Mist</b><span>#F5F7F6 · surfaces</span></div></div>
+      <div class="sw"><div class="c" style="background:#E4E8E6"></div><div class="t"><b>Line</b><span>#E4E8E6 · hairlines</span></div></div>
+      <div class="sw"><div class="c" style="background:#5B6470"></div><div class="t"><b>Muted</b><span>#5B6470 · captions</span></div></div>
+      <div class="sw"><div class="c" style="background:#E8A13A"></div><div class="t"><b>Warning</b><span>#E8A13A · low stock</span></div></div>
+      <div class="sw"><div class="c" style="background:#E5484D"></div><div class="t"><b>Danger</b><span>#E5484D · voids, short</span></div></div>
+      <div class="sw"><div class="c" style="background:#3B6FE0"></div><div class="t"><b>Info</b><span>#3B6FE0 · notices</span></div></div>
+    </div>
+    <div class="grid grads">
+      <div class="grad" style="background:var(--grad-umaga)"><span class="label">[ Umaga · light hero ]</span></div>
+      <div class="grad" style="background:var(--grad-gabi);border-color:transparent"><span class="label" style="color:#8b95a1">[ Gabi · dark / owner app ]</span></div>
+    </div>
+    <p class="muted" style="margin-top:16px;font-size:14px">Ratio ≈ 80% paper/mist · 15% ink · 5% pandan, mint and calamansi. Mint is never text on white.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="label">[ 04 · Typography ]</span>
+    <h2>Editorial headlines, <em class="s">honest</em> numbers.</h2>
+    <div class="grid type">
+      <div class="card">
+        <div class="specimen">Sakto ang kaha. <em class="s">Every night.</em></div>
+        <p style="margin-top:24px;max-width:56ch">Inter for everything you read and tap. Prices use tabular figures so columns line up: <b style="font-feature-settings:'tnum'">₱1,250.00 · ₱98.50 · ₱12,480.75</b></p>
+        <p class="label" style="margin-top:18px">[ JetBrains Mono · labels &amp; receipts ]</p>
+      </div>
+      <div class="card">
+        <table class="tbl">
+          <tr><td>Display</td><td><b style="font-family:var(--font-display)">Instrument Sans</b> 500–600 · −3% tracking · lh 1.0</td></tr>
+          <tr><td>Accent</td><td><em class="s" style="font-size:20px">Instrument Serif Italic</em><br>1–2 words per headline, max</td></tr>
+          <tr><td>UI / body</td><td><b>Inter</b> 400–600 · 16px · lh 1.55 · tnum</td></tr>
+          <tr><td>Labels</td><td><span style="font-family:var(--font-mono);font-size:13px">JetBrains Mono</span> 500 · UPPER · +8%</td></tr>
+          <tr><td>Scale</td><td>96 / 64 / 44 / 22 / 16 / 14 / 12</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="label">[ 05 · In use ]</span>
+    <h2>How it feels <em class="s">in the product.</em></h2>
+    <div class="grid ui">
+      <div class="card">
+        <span class="label">[ Buttons · 44px min ]</span>
+        <div class="row" style="margin-top:16px">
+          <button class="btn pri">Charge ₱385.00</button>
+          <button class="btn ink">Book a setup visit</button>
+          <button class="btn ghost">Pa-demo po</button>
+        </div>
+      </div>
+      <div class="card stat">
+        <span class="label">[ Net sales · today ]</span>
+        <div class="row" style="margin-top:14px;justify-content:space-between"><span class="v">₱18,420</span><span class="delta">+12.4% vs last Mon</span></div>
+        <svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48 L30 44 L60 46 L90 36 L120 38 L150 28 L180 30 L210 20 L240 24 L270 12 L300 14" fill="none" stroke="#0F7A65" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+      </div>
+      <div class="card night stat">
+        <span class="label">[ Owner app · live ]</span>
+        <div class="row" style="margin-top:14px;justify-content:space-between"><span class="v">₱6,840</span><span class="delta"><span class="dot live" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#5EE6C3;position:relative;margin-right:6px"></span>38 orders</span></div>
+        <p style="margin-top:12px;color:#8b95a1;font-size:14px">Sakto ang kaha. ₱0.00 variance on Shift 1.</p>
+      </div>
+      <div class="card">
+        <span class="label">[ Menu grid ]</span>
+        <div class="item" style="margin-top:14px">
+          <div class="tile sel"><b>Spanish Latte</b><span class="p">₱160</span></div>
+          <div class="tile"><b>Americano</b><span class="p">₱120</span></div>
+          <div class="tile"><b>Ube Cheese Pandesal</b><span class="p">₱65</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="label">[ Receipt ]</span>
+        <div class="receipt" style="margin-top:14px">
+          <div style="text-align:center"><b>KAPE NI ATE · CABANATUAN</b><br>NON-VAT REG TIN 000-000-000-00000</div><hr>
+          <div class="r"><span>1 Spanish Latte</span><span>160.00</span></div>
+          <div class="r"><span>2 Ube Pandesal</span><span>130.00</span></div><hr>
+          <div class="r"><b>TOTAL</b><b>₱290.00</b></div>
+          <div class="r"><span>Cash</span><span>500.00</span></div>
+          <div class="r"><span>Sukli</span><span>210.00</span></div><hr>
+          <div style="text-align:center">Salamat po! · powered by sinop.</div>
+        </div>
+      </div>
+      <div class="card" style="background:var(--grad-umaga)">
+        <span class="label">[ Empty &amp; offline states ]</span>
+        <p style="margin-top:14px;font:500 18px/1.35 var(--font-display)">Wala pang benta today. Unang order, tara!</p>
+        <p style="margin-top:12px;font-size:14px" class="muted">Offline ka, pero tuloy ang benta. Isi-sync namin pag may internet na.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="label">[ 06 · Voice &amp; tone ]</span>
+    <h2>A calm ate who <em class="s">knows business.</em></h2>
+    <div class="traits"><span class="tag go">Warm</span><span class="tag">Plain</span><span class="tag">Specific ₱</span><span class="tag">Taglish when natural</span><span class="tag">Honest about limits</span><span class="tag no">No jargon</span><span class="tag no">No hype</span></div>
+    <div class="grid voice">
+      <div class="card say"><span class="label">[ Hero ]</span><span class="y">Masinop na negosyo, simula ngayon.</span><span class="n">The AI-powered next-gen POS platform.</span></div>
+      <div class="card say"><span class="label">[ Feature ]</span><span class="y">Bawat benta, bawas agad sa stock. Wala nang "ay, ubos na pala ang oat milk."</span><span class="n">Automated recipe-based inventory depletion.</span></div>
+      <div class="card say"><span class="label">[ Error ]</span><span class="y">Hindi pa naka-connect ang printer. I-on muna, then try ulit.</span><span class="n">Printer error 0x03.</span></div>
+      <div class="card say"><span class="label">[ CTA ]</span><span class="y">Book a free setup visit</span><span class="n">Request enterprise consultation</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="logos/1-tuldok/lockup-light.svg" alt="Sinop" style="height:36px;width:auto">
+    <span class="label">[ brand/README.md has the full rules · tokens.css has the variables ]</span>
+  </div>
+</footer>
+</body>
+</html>

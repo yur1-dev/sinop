@@ -1,9 +1,16 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Redemption from "@/models/Redemption";
+import { requireStaffSession } from "@/lib/auth"; // same helper used on other staff routes
 
 export async function POST(req: NextRequest) {
   await connectDB();
+  const session = await requireStaffSession(req);
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+  const tenantId = session.tenantId;
+
   const { code } = await req.json();
 
   if (!code?.trim()) {
@@ -11,6 +18,7 @@ export async function POST(req: NextRequest) {
   }
 
   const redemption = await Redemption.findOne({
+    tenantId,
     code: code.trim().toUpperCase(),
   });
 

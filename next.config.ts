@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   serverExternalPackages: ["sharp"],
+  experimental: {
+    // Menu photos go through Server Actions. Phones compress before upload; this is the ceiling.
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   // Sharp's native libvips binary (.so file) is loaded via dlopen() at
   // runtime, not a static require/import — so Next.js's output file
   // tracer doesn't know to bundle it into the deployed function. Works
@@ -13,6 +17,7 @@ const nextConfig: NextConfig = {
   // it to be included.
   outputFileTracingIncludes: {
     "/api/upload": ["./node_modules/@img/**/*"],
+    "/app/**": ["./node_modules/@img/**/*"],
   },
   async rewrites() {
     return [

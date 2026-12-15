@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512.0 512.0" role="img" aria-label="Sinop — 3-banig icon (dark bg)"><title>Sinop — 3-banig icon (dark bg)</title><rect width="512" height="512" rx="116" fill="#FFFFFF"/>
+<rect x="112" y="112" width="128" height="128" rx="30" fill="#0E1116"/>
+<path d="M272 112h40a88 88 0 0 1 88 88v40H302a30 30 0 0 1-30-30z" fill="#0F7A65"/>
+<rect x="112" y="272" width="128" height="128" rx="64" fill="#0E1116"/>
+<rect x="272" y="272" width="128" height="128" rx="30" fill="#0E1116"/></svg>
