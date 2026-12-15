@@ -1,7 +1,7 @@
 import { MongoClient } from "mongodb";
 
-const MONGODB_URI =
-  "mongodb+srv://yuriesb01_db_user:r7vAXkW7VbIqa9bj@cluster0.iprpzs6.mongodb.net/3rd-space?retryWrites=true&w=majority";
+const MONGODB_URI = process.env.MONGODB_URI;
+if (!MONGODB_URI) throw new Error("Set MONGODB_URI in the environment first.");
 const OLD_URL = "https://pub-9f10feaff9e04a53b72e9a2d79b24eaa.r2.dev";
 const NEW_URL = "https://3rdspace.shop/cdn";
 
