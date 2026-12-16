@@ -32,7 +32,7 @@ export function ReceiptPreview({
     </div>
   );
   return (
-    <div className="mx-auto w-full max-w-[300px] bg-white px-4 py-5 font-mono text-[11.5px] leading-[1.55] text-ink shadow-[0_20px_40px_-24px_rgba(14,17,22,0.45)] [mask-image:linear-gradient(#000_96%,transparent)]">
+    <div className="mx-auto w-full max-w-[300px] bg-paper px-4 py-5 font-mono text-[11.5px] leading-[1.55] text-ink shadow-[0_20px_40px_-24px_rgba(14,17,22,0.45)] [mask-image:linear-gradient(#000_96%,transparent)]">
       <div className="text-center">
         <p className="text-[13px] font-bold uppercase">{shop.name}</p>
         <p>{shop.city}</p>

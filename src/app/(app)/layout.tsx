@@ -19,9 +19,15 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Sinop", statusBarStyle: "black-translucent" },
 };
 
+// Runs before first paint so a dark phone never flashes white.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("sinop-theme");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:"auto"}catch(e){}`;
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-PH" className={fontVariables}>
+    <html lang="en-PH" className={fontVariables} data-theme="auto" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh bg-mist font-sans text-ink antialiased">{children}
         <FormEnhancer /></body>
     </html>

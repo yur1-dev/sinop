@@ -50,7 +50,7 @@ export default async function HqPage({ searchParams }: { searchParams: Promise<{
           ["Paying", totals.paying],
           ["On hold", totals.suspended],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-2xl border border-line bg-white p-4">
+          <div key={l} className="rounded-2xl border border-line bg-paper p-4">
             <p className="text-[13px] text-muted">{l}</p>
             <p className="tnum font-display text-[28px] font-semibold">{v}</p>
           </div>
@@ -59,11 +59,11 @@ export default async function HqPage({ searchParams }: { searchParams: Promise<{
 
       <form className="mt-6 flex gap-2">
         <label htmlFor="q" className="sr-only">Search</label>
-        <input id="q" name="q" defaultValue={q} placeholder="Search name or slug" className="h-11 w-full max-w-sm rounded-xl border border-line bg-white px-3.5 text-[16px]" />
-        <button className="h-11 rounded-full bg-ink px-5 text-[14px] font-semibold text-white">Search</button>
+        <input id="q" name="q" defaultValue={q} placeholder="Search name or slug" className="h-11 w-full max-w-sm rounded-xl border border-line bg-paper px-3.5 text-[16px]" />
+        <button className="h-11 rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink">Search</button>
       </form>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
+      <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-paper">
         <table className="w-full min-w-[880px] text-left text-[14px]">
           <thead className="border-b border-line text-[12px] uppercase tracking-[0.06em] text-muted">
             <tr>

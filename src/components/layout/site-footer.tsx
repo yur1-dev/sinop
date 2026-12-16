@@ -18,6 +18,7 @@ export function SiteFooter() {
             ["Features", "#features"],
             ["Pricing", "#pricing"],
             ["Website bundle", "#bundle"],
+            ["Android app", "/download"],
             ["FAQ", "#faq"],
           ]}
         />

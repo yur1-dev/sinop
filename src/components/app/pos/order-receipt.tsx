@@ -35,7 +35,7 @@ export function OrderReceipt({ data, className = "" }: { data: ReceiptData; clas
   const d = data.discount;
   const p = data.payment;
   return (
-    <div className={`w-full bg-white px-4 py-5 font-mono text-[11.5px] leading-[1.55] text-ink ${className}`}>
+    <div className={`w-full bg-paper px-4 py-5 font-mono text-[11.5px] leading-[1.55] text-ink ${className}`}>
       <div className="text-center">
         <p className="text-[13px] font-bold uppercase">{data.business.name}</p>
         {data.branch && <p>{data.branch}</p>}
@@ -86,7 +86,7 @@ export function OrderReceipt({ data, className = "" }: { data: ReceiptData; clas
 /** Kitchen / bar slip: big, no prices. */
 export function KitchenTicket({ data, className = "" }: { data: ReceiptData; className?: string }) {
   return (
-    <div className={`w-full bg-white px-4 py-5 font-mono text-[14px] leading-[1.45] text-ink ${className}`}>
+    <div className={`w-full bg-paper px-4 py-5 font-mono text-[14px] leading-[1.45] text-ink ${className}`}>
       <p className="text-center text-[22px] font-bold">#{data.receiptNo.replace(/^0+(?=\d)/, "")}</p>
       <p className="text-center font-bold uppercase">
         {TYPE[data.orderType]}

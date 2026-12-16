@@ -97,7 +97,7 @@ function GroupSheet({ group, onClose, usedBy }: { group: MenuOptionGroup | "new"
           {type === "multi" && (
             <label className="flex items-center gap-2 text-[14px]">
               Max
-              <input name="max" type="number" min={1} max={20} defaultValue={g?.max ?? ""} placeholder="—" className="h-11 w-20 rounded-xl border border-line px-3 text-[16px]" />
+              <input name="max" data-kind="digits" inputMode="numeric" maxLength={2} defaultValue={g?.max ?? ""} placeholder="—" className="h-11 w-20 rounded-xl border border-line px-3 text-[16px]" />
             </label>
           )}
         </div>
@@ -128,7 +128,7 @@ function GroupSheet({ group, onClose, usedBy }: { group: MenuOptionGroup | "new"
         </fieldset>
 
         {delError && <Banner status="danger" title={delError} />}
-        <div className="sticky bottom-0 -mx-5 -mb-5 flex items-center gap-3 border-t border-line bg-white px-5 py-4 sm:-mx-6 sm:px-6">
+        <div className="sticky bottom-0 -mx-5 -mb-5 flex items-center gap-3 border-t border-line bg-paper px-5 py-4 sm:-mx-6 sm:px-6">
           {g && (
             <Button
               variant="quiet"
@@ -174,13 +174,13 @@ export function AddonsEditor({ groups, usage, canEdit }: { groups: MenuOptionGro
       </div>
 
       {groups.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-white p-8">
+        <div className="rounded-2xl border border-line bg-paper p-8">
           <EmptyState title="No add-ons yet" body="Most cafés start with Size and Sugar level." />
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {groups.map((g) => (
-            <li key={g.id} className="rounded-2xl border border-line bg-white p-4">
+            <li key={g.id} className="rounded-2xl border border-line bg-paper p-4">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-[17px] font-semibold">{g.name}</p>

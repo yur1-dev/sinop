@@ -50,7 +50,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </p>
         </div>
         {r.totals.orders > 0 && (
-          <a href={exportHref} className="inline-flex h-11 items-center rounded-full border border-line bg-white px-5 text-[14px] font-semibold hover:bg-mist">
+          <a href={exportHref} className="inline-flex h-11 items-center rounded-full border border-line bg-paper px-5 text-[14px] font-semibold hover:bg-mist">
             Download CSV
           </a>
         )}

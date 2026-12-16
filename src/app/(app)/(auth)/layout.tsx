@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <Link href="/" className="relative mb-8 inline-flex" aria-label="Sinop home">
         <Image src="/brand/lockup-light.svg" alt="Sinop" width={128} height={36} priority />
       </Link>
-      <div className="relative w-full max-w-[440px] rounded-2xl border border-line bg-white p-6 shadow-[0_30px_60px_-40px_rgba(14,17,22,0.35)] sm:p-8">
+      <div className="relative w-full max-w-[440px] rounded-2xl border border-line bg-paper p-6 shadow-[0_30px_60px_-40px_rgba(14,17,22,0.35)] sm:p-8">
         {children}
       </div>
     </main>

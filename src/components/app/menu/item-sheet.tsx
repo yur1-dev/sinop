@@ -78,7 +78,7 @@ export function ItemSheet({
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 text-[14px] font-semibold transition hover:bg-mist focus-within:outline-2 focus-within:outline-pandan-600">
+            <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-paper px-4 text-[14px] font-semibold transition hover:bg-mist focus-within:outline-2 focus-within:outline-pandan-600">
               <ImagePlus className="size-4" aria-hidden />
               {busy ? "Preparing…" : preview && !removePhoto ? "Change photo" : "Add photo"}
               <input ref={fileRef} name="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={onPick} className="sr-only" />
@@ -158,7 +158,7 @@ export function ItemSheet({
           )}
         </fieldset>
 
-        <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-3 border-t border-line bg-white px-5 py-4 sm:-mx-6 sm:px-6">
+        <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-3 border-t border-line bg-paper px-5 py-4 sm:-mx-6 sm:px-6">
           {item && (
             <Button
               variant="quiet"

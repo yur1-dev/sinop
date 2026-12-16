@@ -17,7 +17,7 @@ export function ShiftReport({ shift }: { shift: ShiftDoc }) {
     </div>
   );
   return (
-    <section className="w-full max-w-md rounded-2xl border border-line bg-white p-6 text-ink" aria-label="Shift summary">
+    <section className="w-full max-w-md rounded-2xl border border-line bg-paper p-6 text-ink" aria-label="Shift summary">
       <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-pandan-700">Shift closed</p>
       <h2 className="mt-1 font-display text-[22px] font-semibold tracking-[-0.02em]">
         {when(shift.openedAt)} to {shift.closedAt ? when(shift.closedAt) : ""}

@@ -48,7 +48,7 @@ function Section({ id, label, title, children }: { id: string; label: string; ti
 
 function Spec({ name, children, note }: { name: string; children: React.ReactNode; note?: string }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-line bg-white p-5">
+    <div className="min-w-0 rounded-2xl border border-line bg-paper p-5">
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <p className="font-mono text-[12px] font-medium text-ink-2">{name}</p>
         {note && <p className="text-right text-[12px] text-subtle">{note}</p>}
@@ -106,7 +106,7 @@ export function DesignSystem() {
               <Link
                 key={href}
                 href={href}
-                className="group flex items-start gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-ink/15 hover:shadow-[0_24px_60px_-30px_rgba(14,17,22,0.25)]"
+                className="group flex items-start gap-4 rounded-2xl border border-line bg-paper p-5 transition hover:border-ink/15 hover:shadow-[0_24px_60px_-30px_rgba(14,17,22,0.25)]"
               >
                 <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-mist group-hover:bg-pandan-50 group-hover:text-pandan-600">
                   <Icon className="size-5" />
@@ -125,7 +125,7 @@ export function DesignSystem() {
         <Section id="tokens" label="02 · Tokens" title="Color, type, size">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {COLORS.map(([n, hex, use]) => (
-              <div key={n} className="overflow-hidden rounded-2xl border border-line bg-white">
+              <div key={n} className="overflow-hidden rounded-2xl border border-line bg-paper">
                 <div className="h-16" style={{ background: hex }} />
                 <div className="p-3">
                   <p className="text-[13px] font-semibold">{n}</p>

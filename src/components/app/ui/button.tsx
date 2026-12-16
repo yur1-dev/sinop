@@ -8,8 +8,8 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-pandan-600 text-white hover:bg-pandan-700",
-  ink: "bg-ink text-white hover:bg-ink-2",
-  ghost: "border border-line bg-white text-ink hover:border-ink/20 hover:bg-mist",
+  ink: "bg-ink text-on-ink hover:bg-ink-2",
+  ghost: "border border-line bg-paper text-ink hover:border-ink/20 hover:bg-mist",
   soft: "bg-mist text-ink hover:bg-line",
   danger: "bg-danger text-white hover:brightness-95",
   quiet: "text-ink-2 hover:bg-mist",
@@ -49,7 +49,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`inline-flex ${s} shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:bg-mist active:scale-95 disabled:opacity-40 ${className}`}
+      className={`inline-flex ${s} shrink-0 items-center justify-center rounded-full border border-line bg-paper text-ink transition hover:bg-mist active:scale-95 disabled:opacity-40 ${className}`}
       {...rest}
     />
   );

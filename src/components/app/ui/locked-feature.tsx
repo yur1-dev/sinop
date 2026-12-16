@@ -31,9 +31,9 @@ export function LockedFeature({
   const price = `₱${p.monthly.toLocaleString("en-PH")}/mo`;
   return (
     <section className={`grid gap-4 ${compact || !sample ? "" : "lg:grid-cols-[1.05fr_1fr]"}`} aria-label={`${title} is locked`}>
-      <div className="ticks rounded-md border border-ink/15 bg-white p-6 sm:p-8" style={{ ["--tick" as string]: "#0e1116" }}>
+      <div className="ticks rounded-md border border-ink/15 bg-paper p-6 sm:p-8" style={{ ["--tick" as string]: "#0e1116" }}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-on-ink">
             <Lock className="size-3" aria-hidden /> Locked
           </span>
           <span className="label">On the {p.name} plan · {price}</span>
@@ -84,7 +84,7 @@ export function LockedFeature({
           </div>
           <ul className="mt-4 space-y-2">
             {sample.map((r) => (
-              <li key={r.a} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-white px-3.5 py-3 opacity-80">
+              <li key={r.a} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-paper px-3.5 py-3 opacity-80">
                 <span className="min-w-0">
                   <span className="block truncate text-[14px] font-semibold">{r.a}</span>
                   <span className="block truncate text-[12px] text-muted">{r.b}</span>
@@ -96,7 +96,7 @@ export function LockedFeature({
             ))}
           </ul>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-mist via-mist/80 to-transparent" />
-          <span className="absolute bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white shadow-lg">
+          <span className="absolute bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-on-ink shadow-lg">
             <Lock className="size-4" /> Unlock with {p.name}
           </span>
         </div>

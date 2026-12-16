@@ -40,6 +40,9 @@ export function Hero() {
                 See pricing
               </ButtonLink>
             </div>
+            <a href="/download" className="mt-5 inline-flex min-h-11 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted transition hover:text-ink">
+              Android app (APK) <span aria-hidden>→</span>
+            </a>
             <ol className="mt-10 space-y-3 border-t border-ink/15 pt-5 lg:hidden">
               {notes.map((n, i) => (
                 <li key={n} className="flex gap-3 text-[14px] text-ink-2">

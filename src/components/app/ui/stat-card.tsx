@@ -27,7 +27,7 @@ export function StatCard({
   return (
     <div
       className={`flex min-w-0 flex-col rounded-2xl border p-4 sm:p-5 ${
-        dark ? "border-white/[0.06] bg-night-2 text-white" : "border-line bg-white"
+        dark ? "border-white/[0.06] bg-night-2 text-white" : "border-line bg-paper"
       }`}
     >
       <p className={`text-[13px] font-medium ${dark ? "text-white/55" : "text-muted"}`}>{label}</p>

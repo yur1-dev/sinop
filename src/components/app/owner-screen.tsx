@@ -114,7 +114,7 @@ export function OwnerScreen() {
             onClick={() => setTab(id)}
             aria-current={tab === id ? "page" : undefined}
             className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition ${
-              tab === id ? "bg-white text-ink" : "text-white/55"
+              tab === id ? "bg-paper text-ink" : "text-white/55"
             }`}
           >
             <Icon className="size-[18px]" />

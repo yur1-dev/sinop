@@ -45,14 +45,14 @@ export function Sheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px] animate-[fade_160ms_ease-out]" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] animate-[fade_160ms_ease-out]" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`relative flex max-h-[92dvh] w-full ${width} flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_40px_100px_-30px_rgba(14,17,22,0.5)] outline-none animate-[sheet_260ms_cubic-bezier(0.22,1,0.36,1)] sm:rounded-[28px]`}
+        className={`relative flex max-h-[92dvh] w-full ${width} flex-col overflow-hidden rounded-t-[28px] bg-paper shadow-[0_40px_100px_-30px_rgba(14,17,22,0.5)] outline-none animate-[sheet_260ms_cubic-bezier(0.22,1,0.36,1)] sm:rounded-[28px]`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 pb-4 pt-5 sm:px-6">
           <div className="min-w-0">
@@ -69,7 +69,7 @@ export function Sheet({
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
-        {footer && <div className="border-t border-line bg-white px-5 py-4 sm:px-6">{footer}</div>}
+        {footer && <div className="border-t border-line bg-paper px-5 py-4 sm:px-6">{footer}</div>}
       </div>
     </div>
   );

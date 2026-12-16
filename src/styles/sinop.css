@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Sinop brand tokens — mirrors brand/tokens.css */
-@theme inline {
+@theme {
   --color-ink: #0e1116;
   --color-ink-2: #2a313b;
   --color-muted: #5b6470;
@@ -25,6 +25,7 @@
   --color-night: #0a0e13;
   --color-night-2: #11161d;
   --color-night-3: #1a212b;
+  --color-on-ink: #ffffff; /* text that sits on a bg-ink pill; flips in dark mode */
 
   /* Chart series — fixed order, validated (dataviz validator, Dec 2026).
      1 Cash · 2 GCash · 3 Maya. Light on #fff, dark on night-2. Never cycle. */
@@ -39,7 +40,9 @@
   --spacing-touch: 44px;
   --spacing-touch-lg: 56px;
   --spacing-touch-xl: 72px;
+}
 
+@theme inline {
   --font-display: var(--font-isans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-iserif), ui-serif, Georgia, serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -48,13 +51,74 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Dark mode (back office, register, owner view). Set on <html data-theme> by a tiny script from localStorage; "auto" follows the phone. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #edf1ef;
+  --color-ink-2: #c6cdd3;
+  --color-muted: #9aa4ae;
+  --color-subtle: #6f7983;
+  --color-line: #27303a;
+  --color-mist: #0c1116;
+  --color-paper: #151b23;
+  --color-on-ink: #0c1116;
+  --color-pandan-50: #0f2b25;
+  --color-pandan-100: #15423a;
+  --color-pandan-300: #7fd6bb;
+  --color-pandan-500: #1fae8c;
+  --color-pandan-600: #12957b;
+  --color-pandan-700: #4fcaad;
+  --color-pandan-900: #bff0e2;
+  --color-calamansi: #b9d84a;
+  --scroll-thumb: #2f3a45;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    color-scheme: dark;
+    --color-ink: #edf1ef;
+    --color-ink-2: #c6cdd3;
+    --color-muted: #9aa4ae;
+    --color-subtle: #6f7983;
+    --color-line: #27303a;
+    --color-mist: #0c1116;
+    --color-paper: #151b23;
+    --color-on-ink: #0c1116;
+    --color-pandan-50: #0f2b25;
+    --color-pandan-100: #15423a;
+    --color-pandan-300: #7fd6bb;
+    --color-pandan-500: #1fae8c;
+    --color-pandan-600: #12957b;
+    --color-pandan-700: #4fcaad;
+    --color-pandan-900: #bff0e2;
+    --color-calamansi: #b9d84a;
+    --scroll-thumb: #2f3a45;
+  }
+}
+
+/* Number spinners are fiddly on a phone and look out of place. Type the number instead. */
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 @layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+  textarea {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 88px;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
-    scrollbar-color: #cfd5d2 transparent;
+    scrollbar-color: var(--scroll-thumb, #cfd5d2) transparent;
   }
   body {
     overflow-x: clip;
@@ -66,7 +130,7 @@
     height: 8px;
   }
   ::-webkit-scrollbar-thumb {
-    background: #cfd5d2;
+    background: var(--scroll-thumb, #cfd5d2);
     border-radius: 8px;
   }
   ::-webkit-scrollbar-track {

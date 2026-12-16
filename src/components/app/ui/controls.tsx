@@ -14,7 +14,7 @@ export function Chip({
       type="button"
       aria-pressed={active}
       className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition ${
-        active ? "bg-ink text-white" : "bg-mist text-ink-2 hover:bg-line"
+        active ? "bg-ink text-on-ink" : "bg-mist text-ink-2 hover:bg-line"
       }`}
       {...rest}
     >
@@ -52,7 +52,7 @@ export function ChoicePill({
       className={`flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-4 text-left text-[15px] transition disabled:opacity-40 ${
         selected
           ? "border-pandan-600 bg-pandan-50 font-semibold text-pandan-900 ring-2 ring-pandan-600/15"
-          : "border-line bg-white text-ink hover:border-ink/20"
+          : "border-line bg-paper text-ink hover:border-ink/20"
       }`}
     >
       <span>{label}</span>
@@ -85,7 +85,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={`flex-1 whitespace-nowrap rounded-full px-3 font-semibold transition ${
             size === "lg" ? "h-12 text-[15px]" : "h-9 text-[13px]"
-          } ${value === o.value ? "bg-white text-ink shadow-[0_1px_3px_rgba(14,17,22,0.12)]" : "text-muted hover:text-ink"}`}
+          } ${value === o.value ? "bg-paper text-ink shadow-[0_1px_3px_rgba(14,17,22,0.12)]" : "text-muted hover:text-ink"}`}
         >
           {o.label}
         </button>
@@ -106,7 +106,7 @@ export function QtyStepper({
   label: string;
 }) {
   return (
-    <div className="inline-flex items-center rounded-full border border-line bg-white" role="group" aria-label={`${label} quantity`}>
+    <div className="inline-flex items-center rounded-full border border-line bg-paper" role="group" aria-label={`${label} quantity`}>
       <button
         type="button"
         aria-label={`Decrease ${label}`}
