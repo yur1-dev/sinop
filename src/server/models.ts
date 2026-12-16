@@ -100,6 +100,23 @@ const GoogleSignupSchema = new Schema(
 );
 GoogleSignupSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
+/**
+ * Used only by the Android app's Google sign-in. Google runs in the phone's browser, so the app window has no session yet.
+ * The browser leaves a one-time code here; the app trades it (plus a secret only the app holds) for a real session. Lives 2 minutes.
+ */
+const AppHandoffSchema = new Schema(
+  {
+    codeHash: { type: String, required: true, unique: true },
+    challenge: { type: String, required: true, maxlength: 64 }, // sha256 of the app's secret
+    userId: { type: Schema.Types.ObjectId },
+    businessId: { type: Schema.Types.ObjectId },
+    profile: { sub: String, email: String, name: String }, // set when the person still has to set up a business
+    expiresAt: { type: Date, required: true },
+  },
+  { timestamps: true },
+);
+AppHandoffSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
 const SessionSchema = new Schema(
   {
     tokenHash: { type: String, required: true, unique: true },
@@ -437,6 +454,7 @@ export type OnlineOrderDoc = {
   subtotal: number; fee: number; total: number; payMethod: "cash" | "gcash" | "maya";
   history: { status: string; at: Date; by: string }[]; cancelReason: string; saleOrderId: Id | null; createdAt: Date; updatedAt: Date;
 };
+export type AppHandoffDoc = { _id: Id; codeHash: string; challenge: string; userId?: Id; businessId?: Id; profile?: { sub: string; email: string; name: string }; expiresAt: Date };
 export type GoogleSignupDoc = { _id: Id; tokenHash: string; sub: string; email: string; name: string; expiresAt: Date };
 export type UserDoc = { _id: Id; email: string; passwordHash?: string; googleSub?: string; name: string; businessId: Id; role: "owner" | "manager"; lastLoginAt?: Date; createdAt: Date };
 export type StaffDoc = { _id: Id; businessId: Id; name: string; role: "cashier" | "manager"; pinHash: string; active: boolean; createdAt: Date };
@@ -492,6 +510,7 @@ export async function db() {
     Business: model<BusinessDoc>(conn, "Business", BusinessSchema),
     User: model<UserDoc>(conn, "User", UserSchema),
     GoogleSignup: model<GoogleSignupDoc>(conn, "GoogleSignup", GoogleSignupSchema),
+    AppHandoff: model<AppHandoffDoc>(conn, "AppHandoff", AppHandoffSchema),
     Session: model<Record<string, unknown>>(conn, "Session", SessionSchema),
     LoginAttempt: model<{ key: string; count: number; expiresAt: Date }>(conn, "LoginAttempt", LoginAttemptSchema),
     Staff: model<StaffDoc>(conn, "Staff", StaffSchema),

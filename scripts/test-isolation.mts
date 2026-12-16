@@ -656,6 +656,52 @@ await t("an expired Google sign-up is not accepted", async () => {
   assert.equal(await ob.getPendingGoogle(gToken), null);
 });
 
+// ---- Android app Google sign-in handoff ----
+const { createHash, randomBytes } = await import("node:crypto");
+const mkVerifier = () => randomBytes(32).toString("base64url");
+const chal = (v: string) => createHash("sha256").update(v).digest("base64url");
+await t("app handoff: a returning user gets a session only with the app's secret, and only once", async () => {
+  const u = await m.User.findOne({ googleSub: "5500000000000000055" }) ?? (await m.User.findOne({}));
+  const v = mkVerifier();
+  const code = await ob.createAppHandoff(chal(v), { user: { _id: u._id, businessId: u.businessId } });
+  assert.equal(await ob.claimAppHandoff(code, mkVerifier()), null, "wrong secret refused");
+  const ok = await ob.claimAppHandoff(code, v);
+  assert.equal(ok?.kind, "login");
+  assert.equal(String(ok.user._id), String(u._id));
+  assert.equal(await ob.claimAppHandoff(code, v), null, "second use refused");
+});
+await t("app handoff: a brand-new Google person is parked, not created, until they finish", async () => {
+  const v = mkVerifier();
+  const code = await ob.createAppHandoff(chal(v), { profile: { sub: "7700000000000000077", email: "app.new@gmail.test", name: "App New" } });
+  const r = await ob.claimAppHandoff(code, v);
+  assert.equal(r?.kind, "new");
+  const pending = await ob.getPendingGoogle(r.token);
+  assert.equal(pending?.email, "app.new@gmail.test");
+  assert.equal(await m.User.countDocuments({ email: "app.new@gmail.test" }), 0);
+});
+await t("app sign-in challenge: the phone-side SHA-256 fallback matches Node's", async () => {
+  const { sha256 } = await import("../src/lib/native");
+  const real = globalThis.crypto;
+  Object.defineProperty(globalThis, "crypto", { value: { subtle: undefined }, configurable: true }); // force the fallback
+  try {
+    for (const n of [0, 1, 55, 56, 64, 65, 120, 200]) {
+      const d = randomBytes(n);
+      assert.equal(Buffer.from(await sha256(new Uint8Array(d))).toString("hex"), createHash("sha256").update(d).digest("hex"), "len " + n);
+    }
+  } finally {
+    Object.defineProperty(globalThis, "crypto", { value: real, configurable: true });
+  }
+});
+await t("app handoff: expired or malformed codes and secrets are refused", async () => {
+  const v = mkVerifier();
+  const code = await ob.createAppHandoff(chal(v), { profile: { sub: "7700000000000000078", email: "late@gmail.test", name: "Late" } });
+  await m.AppHandoff.updateMany({}, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+  assert.equal(await ob.claimAppHandoff(code, v), null, "expired");
+  await assert.rejects(() => ob.createAppHandoff("short", { profile: { sub: "1", email: "a@b.c", name: "x" } }), /challenge/);
+  assert.equal(await ob.claimAppHandoff("", v), null);
+  assert.equal(await ob.claimAppHandoff(code, "tiny"), null);
+});
+
 const conn = await sinopConnection();
 await conn.dropDatabase();
 await conn.close();
