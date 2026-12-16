@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SinopMark } from "@/components/app/ui/sinop-mark";
 import { ArrowLeft, BarChart3, Boxes, Building2, Globe, Home, LayoutGrid, LogOut, Settings, UtensilsCrossed } from "lucide-react";
@@ -25,6 +25,8 @@ const SETTINGS_PAGES = ["/app/settings", "/app/staff", "/app/registers", "/app/v
 /**
  * Owner back office. ≥1024: left rail. <1024: floating pill at the bottom.
  */
+const TAB_PAGES = ["/app", "/app/menu", "/app/online", "/app/reports", "/app/stock", "/app/settings"];
+
 export function OfficeShell({
   children,
   businessName,
@@ -44,6 +46,23 @@ export function OfficeShell({
   const [pending, setPending] = useState<string | null>(null);
   useEffect(() => setPending(null), [current]);
   const path = pending ?? current;
+
+  // Fetch every tab before it's tapped, and again as each copy expires, so switching doesn't wait on the server.
+  const router = useRouter();
+  useEffect(() => {
+    const warm = () => {
+      if (document.hidden || !navigator.onLine) return;
+      for (const href of TAB_PAGES) router.prefetch(href);
+    };
+    const soon = setTimeout(warm, 400);
+    const every = setInterval(warm, 15_000);
+    document.addEventListener("visibilitychange", warm);
+    return () => {
+      clearTimeout(soon);
+      clearInterval(every);
+      document.removeEventListener("visibilitychange", warm);
+    };
+  }, [current, router]);
   const isOn = (href: string) => (href === "/app" ? path === "/app" : path.startsWith(href));
   const inSettings = SETTINGS_PAGES.some((p) => path.startsWith(p));
   const subPage = inSettings && !path.startsWith("/app/settings");

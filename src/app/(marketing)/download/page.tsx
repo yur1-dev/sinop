@@ -22,7 +22,7 @@ export default function DownloadPage() {
       <header className="border-b border-line">
         <Container className="flex h-16 items-center justify-between">
           <Link href="/" aria-label="Sinop home">
-            <Image src="/brand/lockup-light.svg" alt="Sinop" width={120} height={34} className="h-8 w-auto" />
+            <Image src="/brand/lockup-dark.svg" alt="Sinop" width={120} height={34} className="h-8 w-auto" />
           </Link>
           <Link href="/login" className="inline-flex min-h-11 items-center text-[14px] font-semibold text-pandan-600 hover:underline">
             Log in on the web

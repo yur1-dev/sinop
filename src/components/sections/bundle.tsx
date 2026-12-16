@@ -24,7 +24,7 @@ export function Bundle() {
               Other POS brands stop at the counter. We also build your website and fix your Google listing, so people searching “near me” actually find you and order.
             </p>
 
-            <Reveal className="mt-8 rounded-2xl border border-ink bg-ink p-6 text-white md:p-7">
+            <Reveal className="mt-8 rounded-2xl border border-pandan-600/50 bg-night-3 p-6 text-white md:p-7">
               <div className="flex items-center gap-2">
                 <Sparkles className="size-4 text-calamansi" />
                 <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-calamansi">Founding 20 · limited slots</span>
@@ -50,7 +50,7 @@ export function Bundle() {
                 <BundleCol title="Sinop POS" price="₱799/mo" items={pos} />
                 <BundleCol title="Sinop Presence" price="₱1,499/mo" items={presence} />
               </div>
-              <div className="mt-3 flex flex-col items-start justify-between gap-3 rounded-2xl bg-white p-5 sm:flex-row sm:items-center">
+              <div className="mt-3 flex flex-col items-start justify-between gap-3 rounded-2xl bg-paper p-5 sm:flex-row sm:items-center">
                 <div>
                   <p className="label">[ Together ]</p>
                   <p className="mt-2 font-display text-[28px] font-semibold tracking-[-0.03em]">
@@ -72,7 +72,7 @@ export function Bundle() {
 
 function BundleCol({ title, price, items }: { title: string; price: string; items: string[] }) {
   return (
-    <div className="rounded-2xl bg-white p-5">
+    <div className="rounded-2xl bg-paper p-5">
       <p className="font-display text-[18px] font-semibold tracking-[-0.02em]">{title}</p>
       <p className="tnum text-[13px] text-muted">{price} on its own</p>
       <ul className="mt-4 space-y-2.5 text-[14px] text-ink-2">

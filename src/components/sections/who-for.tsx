@@ -27,7 +27,7 @@ export function WhoFor() {
         <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {now.map((s, i) => (
             <Reveal key={s.title} delay={i * 70}>
-              <div className="ticks flex h-full flex-col rounded-md border border-ink/15 bg-white p-6">
+              <div className="ticks flex h-full flex-col rounded-md border border-ink/15 bg-paper p-6">
                 <div className="flex items-start justify-between">
                   <span className="inline-flex size-12 items-center justify-center rounded-lg border border-ink/15 bg-mist/60 text-ink">
                     <s.Icon className="size-6" strokeWidth={1.5} aria-hidden />

@@ -30,7 +30,7 @@ export function Faq() {
             <details key={f.q} className="group">
               <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-5 font-display text-[18px] font-semibold tracking-[-0.015em]">
                 {f.q}
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-line transition duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-white">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-line transition duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-on-ink">
                   <Plus className="size-4" />
                 </span>
               </summary>

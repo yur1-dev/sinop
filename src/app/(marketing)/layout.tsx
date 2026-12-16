@@ -5,7 +5,7 @@ import { fontVariables } from "@/lib/fonts";
 import { FormEnhancer } from "@/components/app/ui/form-enhancer";
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#0c1116",
   width: "device-width",
   initialScale: 1,
 };
@@ -47,13 +47,14 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
     <html
       lang="en-PH"
       className={fontVariables}
+      data-theme="dark"
       suppressHydrationWarning
     >
       <head>
         {/* Enables scroll-reveal styles only when JS runs, so content is never hidden without it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body className="min-h-dvh bg-paper font-sans text-ink">
+      <body className="min-h-dvh bg-mist font-sans text-ink">
         {children}
         <FormEnhancer />
       </body>

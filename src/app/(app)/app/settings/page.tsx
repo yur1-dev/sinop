@@ -28,7 +28,7 @@ export default async function SettingsPage() {
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {links.map(({ href, label, note, Icon }) => (
           <li key={href}>
-            <Link href={href} className="flex min-h-[72px] items-center gap-4 rounded-2xl border border-line bg-paper p-4 transition hover:border-ink/20 active:scale-[0.99]">
+            <Link href={href} prefetch className="flex min-h-[72px] items-center gap-4 rounded-2xl border border-line bg-paper p-4 transition hover:border-ink/20 active:scale-[0.99]">
               <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-mist">
                 <Icon className="size-5" aria-hidden />
               </span>

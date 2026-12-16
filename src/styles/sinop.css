@@ -297,6 +297,13 @@ textarea[aria-invalid="true"] {
   background-image: radial-gradient(rgba(14, 17, 22, 0.14) 1px, transparent 1px);
   background-size: 22px 22px;
 }
+/* Dark versions of the light-only decorations. */
+html[data-theme="dark"] .dot-grid {
+  background-image: radial-gradient(rgba(237, 241, 239, 0.12) 1px, transparent 1px);
+}
+html[data-theme="dark"] .bg-umaga {
+  background: linear-gradient(160deg, #0f2b25 0%, #111a1c 45%, #0c1116 100%);
+}
 .marquee {
   animation: marquee 38s linear infinite;
 }

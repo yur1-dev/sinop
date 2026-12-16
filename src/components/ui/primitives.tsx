@@ -7,9 +7,9 @@ const btnBase =
 
 const btnVariants: Record<BtnVariant, string> = {
   primary: "bg-pandan-600 text-white hover:bg-pandan-700 shadow-[0_8px_24px_-10px_rgba(15,122,101,0.6)]",
-  ink: "bg-ink text-white hover:bg-ink-2",
+  ink: "bg-ink text-on-ink hover:bg-ink-2",
   ghost: "border border-line bg-paper text-ink hover:border-ink/20",
-  light: "bg-white text-ink hover:bg-mist",
+  light: "bg-white text-night hover:bg-white/90",
 };
 
 export function btnClass(variant: BtnVariant = "primary", extra = "") {
@@ -86,7 +86,7 @@ export function SectionHeading({
 export function Callout({ children, dir = "r", len = 56, className = "" }: { children: React.ReactNode; dir?: "l" | "r"; len?: number; className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none flex items-center ${dir === "l" ? "flex-row-reverse" : ""} ${className}`}>
-      <span className="max-w-[210px] border border-ink bg-white px-2.5 py-2 font-mono text-[10px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-ink">{children}</span>
+      <span className="max-w-[210px] border border-ink bg-paper px-2.5 py-2 font-mono text-[10px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-ink">{children}</span>
       <span className="h-px bg-ink" style={{ width: len }} />
       <span className="size-2 bg-ink" />
     </div>
