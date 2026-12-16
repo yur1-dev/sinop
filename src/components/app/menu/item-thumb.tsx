@@ -6,7 +6,7 @@ export function ItemThumb({ url, swatch, name, className = "" }: { url: string; 
     <div
       aria-hidden
       className={`flex items-center justify-center font-display text-[20px] font-semibold text-ink/35 ${className}`}
-      style={{ background: `radial-gradient(circle at 50% 60%, ${swatch} 0 36%, #f5f7f6 37%)` }}
+      style={{ background: `radial-gradient(circle at 50% 60%, ${swatch} 0 36%, var(--color-mist) 37%)` }}
     >
       {name.slice(0, 1).toUpperCase()}
     </div>
