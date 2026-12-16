@@ -12,6 +12,7 @@ export const DEVICE_COOKIE = "sinop_device";
 const USER_TTL_MS = 14 * 24 * 3600 * 1000; // 14 days
 const STAFF_TTL_MS = 14 * 3600 * 1000; // one long shift
 const DEVICE_TTL_S = 400 * 24 * 3600; // browsers cap cookies at ~400 days
+const UNLOCK_MS = 5 * 60_000; // idle time before the owner PIN is asked again on a register
 
 const secure = process.env.NODE_ENV === "production";
 
@@ -52,6 +53,7 @@ export type UserContext = {
   email: string;
   role: "owner" | "manager";
   isHq: boolean;
+  unlockedUntil: number;
   business: { id: string; name: string; slug: string; plan: string; status: string; billingPeriod: string };
 };
 
@@ -70,6 +72,7 @@ export const getUser = cache(async (): Promise<UserContext | null> => {
   const s = await Session.findOne({ tokenHash: hashToken(token), kind: "user", expiresAt: { $gt: new Date() } }).lean<{
     userId: unknown;
     businessId: unknown;
+    unlockedUntil?: Date;
   }>();
   if (!s) return null;
   const [u, b] = await Promise.all([
@@ -85,6 +88,7 @@ export const getUser = cache(async (): Promise<UserContext | null> => {
     email: u.email,
     role: (u.role ?? "owner") as "owner" | "manager",
     isHq: hqEmails().includes(u.email),
+    unlockedUntil: s.unlockedUntil?.getTime() ?? 0,
     business: {
       id: String(b._id),
       name: b.name,
@@ -95,6 +99,24 @@ export const getUser = cache(async (): Promise<UserContext | null> => {
     },
   };
 });
+
+/** Opens (or closes) the back office for this owner session on a register. */
+export async function setOwnerUnlock(open: boolean) {
+  const token = (await cookies()).get(USER_COOKIE)?.value;
+  if (!token) return;
+  const { Session } = await db();
+  await Session.updateOne({ tokenHash: hashToken(token), kind: "user" }, { $set: { unlockedUntil: open ? new Date(Date.now() + UNLOCK_MS) : null } });
+}
+
+/** True when this device is one of the owner's registers and they haven't entered their PIN lately. */
+export async function ownerLocked(u: UserContext): Promise<boolean> {
+  const device = await getDevice();
+  if (!device || device.businessId !== u.businessId) return false;
+  const left = u.unlockedUntil - Date.now();
+  if (left <= 0) return true;
+  if (left < UNLOCK_MS / 2) await setOwnerUnlock(true); // still in use: keep it open
+  return false;
+}
 
 export async function destroyUserSession() {
   const jar = await cookies();

@@ -6,6 +6,7 @@ import { AppDownload } from "@/components/app/office/app-download";
 import { ThemeToggle } from "@/components/app/office/theme-toggle";
 import { LanguageToggle } from "@/components/app/office/language-toggle";
 import { getT } from "@/server/lang";
+import { OwnerPinForm } from "@/components/app/auth/owner-pin-forms";
 
 export const metadata = { title: "Settings" };
 
@@ -41,6 +42,11 @@ export default async function SettingsPage() {
           </li>
         ))}
       </ul>
+      <Panel title="Owner PIN" intro="Asked on any device that is also a register, so staff can't open your account.">
+        <div className="max-w-sm">
+          <OwnerPinForm />
+        </div>
+      </Panel>
       <Panel title={t("settings.appearance")} intro={t("settings.appearance.intro")}>
         <ThemeToggle />
       </Panel>

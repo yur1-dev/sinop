@@ -6,7 +6,7 @@ import { getMenu } from "@/server/menu";
 import { getOpenShift, peekNextSeq } from "@/server/register";
 import { getDevice, getStaff, getUser } from "@/server/session";
 import { isObjectId } from "@/server/validate";
-import { lockRegister, ownerOpenRegister } from "@/server/actions/pos";
+import { lockRegister } from "@/server/actions/pos";
 import { buttonClass } from "@/components/app/ui/button";
 import { SubmitButton } from "@/components/app/ui/form";
 import { PinLock } from "@/components/app/pos/pin-lock";
@@ -59,21 +59,37 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
         const { Shift } = await db();
         last = await Shift.findOne({ businessId: oid(device.businessId), registerId: oid(device.registerId), _id: oid(closed), status: "closed" }).lean<ShiftDoc>();
       }
+      const lock = (label: string) => (
+        <form action={lockRegister}>
+          <SubmitButton variant="quiet" size="md" className="text-white/70 hover:bg-white/[0.06] hover:text-white">
+            <Lock className="size-4" aria-hidden /> {label}
+          </SubmitButton>
+        </form>
+      );
+      // One thing per screen: the summary first, then (only if asked) the next shift.
+      if (last) {
+        return (
+          <Frame>
+            <div className="flex w-full flex-col items-center gap-4">
+              <ShiftReport shift={last} />
+              <Link href="/pos" className={buttonClass("primary", "lg", "w-full max-w-md")}>
+                Start a new shift
+              </Link>
+              {lock("Done, lock register")}
+            </div>
+          </Frame>
+        );
+      }
       return (
         <Frame>
           <div className="flex w-full flex-col items-center gap-6">
-            {last && <ShiftReport shift={last} />}
             <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-7 text-ink">
               <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-pandan-700">{device.registerName}</p>
               <h1 className="mt-1 font-display text-[26px] font-semibold tracking-[-0.03em]">Hi, {staff.name.split(" ")[0]}. Open your shift.</h1>
               <p className="mb-5 mt-2 text-[14px] text-muted">Count the cash in the drawer before the first sale.</p>
               <OpenShiftForm />
             </div>
-            <form action={lockRegister}>
-              <SubmitButton variant="quiet" size="md" className="text-white/70 hover:bg-white/[0.06] hover:text-white">
-                <Lock className="size-4" aria-hidden /> Lock register
-              </SubmitButton>
-            </form>
+            {lock("Lock register")}
           </div>
         </Frame>
       );
@@ -118,21 +134,22 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
     );
   }
 
-  const { Staff } = await db();
-  const team = await Staff.find({ businessId: oid(device.businessId), active: true })
-    .sort({ name: 1 })
-    .lean<{ _id: unknown; name: string }[]>();
-  const ownerHere = !!user && user.businessId === device.businessId && user.role === "owner";
+  const { Staff, User } = await db();
+  const [team, owner] = await Promise.all([
+    Staff.find({ businessId: oid(device.businessId), active: true }).sort({ name: 1 }).lean<{ _id: unknown; name: string }[]>(),
+    User.findOne({ businessId: oid(device.businessId), role: "owner", pinHash: { $exists: true } }).lean<{ name: string }>(),
+  ]);
+  const people = team.map((s) => ({ id: String(s._id), name: s.name }));
+  if (owner) people.push({ id: "owner", name: `${owner.name.split(" ")[0]} (owner)` });
+  const ownerNeedsPin = !owner && !!user && user.businessId === device.businessId && user.role === "owner";
 
   return (
     <Frame>
-      <PinLock registerName={device.registerName} staff={team.map((s) => ({ id: String(s._id), name: s.name }))} />
-      {ownerHere && (
-        <form action={ownerOpenRegister} className="mt-6">
-          <SubmitButton variant="quiet" size="md" className="text-white/70 hover:bg-white/[0.06] hover:text-white">
-            Open as {user!.name.split(" ")[0]} (owner)
-          </SubmitButton>
-        </form>
+      <PinLock registerName={device.registerName} staff={people} />
+      {ownerNeedsPin && (
+        <Link href="/unlock?next=/pos" className="mt-6 inline-flex min-h-11 items-center px-4 text-[14px] font-semibold text-white/70 hover:text-white">
+          Owner? Create your PIN
+        </Link>
       )}
     </Frame>
   );
