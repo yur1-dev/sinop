@@ -8,6 +8,8 @@ import { Banner } from "./feedback";
 export const inputClass =
   "mt-1.5 block h-12 w-full rounded-xl border border-line bg-white px-3.5 text-[16px] text-ink outline-none transition placeholder:text-subtle focus:border-pandan-600 focus:ring-4 focus:ring-pandan-600/10 disabled:bg-mist";
 
+export { Select } from "./select";
+
 export function Field({
   label,
   hint,

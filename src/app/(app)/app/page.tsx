@@ -4,6 +4,9 @@ import { requireUser } from "@/server/guards";
 import { db, oid } from "@/server/models";
 import { fmtLimit, limitsFor } from "@/server/plans";
 import { countActiveItems } from "@/server/menu";
+import { getReport } from "@/server/reports";
+import { resolveRange } from "@/lib/report-range";
+import { peso } from "@/lib/money";
 import { Panel } from "@/components/app/ui/form";
 import { buttonClass } from "@/components/app/ui/button";
 
@@ -40,6 +43,12 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
     countActiveItems(u.businessId),
   ]);
   const limits = limitsFor(u.business.plan);
+  const { OnlineOrder, StockItem } = await db();
+  const today = await getReport(u.businessId, resolveRange("today", undefined, undefined, limits.reportDays, new Date()));
+  const [pendingOnline, lowStock] = await Promise.all([
+    limits.onlineOrdering ? OnlineOrder.countDocuments({ businessId: bid, status: { $in: ["new", "accepted", "ready", "out_for_delivery"] } }) : 0,
+    limits.inventory ? StockItem.countDocuments({ businessId: bid, active: true, lowAt: { $gt: 0 }, $expr: { $lte: ["$qty", "$lowAt"] } }) : 0,
+  ]);
 
   const steps = [
     { done: !!biz?.profile?.address, label: "Add your business details (for receipts)", href: "/app/settings" },
@@ -56,6 +65,20 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
         </h1>
         <p className="mt-1 text-[15px] text-muted">Here&apos;s what&apos;s left to get {u.business.name} selling.</p>
       </div>
+
+      <section aria-label="Today" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: "Sales today", value: peso(today.totals.sales), href: "/app/reports?range=today" },
+          { label: "Orders today", value: String(today.totals.orders), href: "/app/reports?range=today" },
+          ...(limits.onlineOrdering ? [{ label: "Online orders open", value: String(pendingOnline), href: "/app/online", alert: pendingOnline > 0 }] : []),
+          ...(limits.inventory ? [{ label: "Low on stock", value: String(lowStock), href: "/app/stock", alert: lowStock > 0 }] : []),
+        ].map((k) => (
+          <Link key={k.label} href={k.href} className={`rounded-2xl border bg-white p-4 transition active:scale-[0.99] ${"alert" in k && k.alert ? "border-warning" : "border-line"}`}>
+            <p className="text-[13px] text-muted">{k.label}</p>
+            <p className="tnum mt-1 font-display text-[26px] font-semibold tracking-[-0.03em]">{k.value}</p>
+          </Link>
+        ))}
+      </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Panel title="Get set up">

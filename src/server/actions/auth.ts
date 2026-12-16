@@ -1,14 +1,16 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { audit } from "../audit";
+import { isValidPhPhone } from "@/lib/input-rules";
+import { GSIGNUP_COOKIE } from "../google";
+import { createBusinessWithOwner, getPendingGoogle } from "../onboarding";
 import { db } from "../models";
 import { clear, fail, isLocked } from "../rate-limit";
 import { clientIp, createUserSession, destroyStaffSession, destroyUserSession } from "../session";
 import { email as vEmail, keep, password as vPassword, safeAction, slugify, str, UserError, type ActionState } from "../validate";
 
-const BUSINESS_TYPES = ["cafe", "restaurant", "kiosk", "bakery", "retail", "other"];
 // Constant-cost compare target so "no such email" takes as long as "wrong password".
 let dummyHash: string | undefined;
 
@@ -27,47 +29,43 @@ export async function signup(_prev: ActionState, form: FormData): Promise<Action
     const ip = await clientIp();
     if (await isLocked(`signup:${ip}`, 5)) throw new UserError("Too many sign-ups from this network. Try again in an hour.");
 
-    const { Business, User, Branch, Register } = await db();
-    if (await User.exists({ email })) throw new UserError("That email already has a Sinop account. Log in instead.");
-
-    // Unique slug: "kape-ni-ate", then "kape-ni-ate-2", ...
-    const base = slugify(businessName);
-    let slug = base;
-    for (let i = 2; await Business.exists({ slug }); i++) slug = `${base}-${i}`;
-
-    const business = await Business.create({
-      name: businessName,
-      slug,
-      type: BUSINESS_TYPES.includes(type) ? type : "other",
+    const { user } = await createBusinessWithOwner({
+      businessName,
+      type,
+      owner: { email, name, passwordHash: await bcrypt.hash(password, 12) },
     });
-    try {
-      const branch = await Branch.create({ businessId: business._id, name: "Main branch" });
-      await Register.create({ businessId: business._id, branchId: branch._id, name: "Register 1" });
-      const user = await User.create({
-        email,
-        name,
-        businessId: business._id,
-        role: "owner",
-        passwordHash: await bcrypt.hash(password, 12),
-      });
-      await fail(`signup:${ip}`, 3600_000);
-      await audit(String(business._id), { kind: "user", id: String(user._id), name }, "business.created", businessName);
-      await createUserSession(user);
-    } catch (err) {
-      // Roll back the half-made business so the slug/email can be reused.
-      await Promise.allSettled([
-        Branch.deleteMany({ businessId: business._id }),
-        Register.deleteMany({ businessId: business._id }),
-        Business.deleteOne({ _id: business._id }),
-      ]);
-      if (err && typeof err === "object" && "code" in err && (err as { code: number }).code === 11000) {
-        throw new UserError("That email already has a Sinop account. Log in instead.");
-      }
-      throw err;
-    }
+    await fail(`signup:${ip}`, 3600_000);
+    await createUserSession(user);
   });
   if (res.ok) redirect("/app?welcome=1");
   return { ...res, fields: keep(form, ["businessName", "name", "email", "type"]) };
+}
+
+/** Second step for people who came in with Google: they only add their business details, no password. */
+export async function completeGoogleSignup(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const res = await safeAction(async () => {
+    const pending = await getPendingGoogle((await cookies()).get(GSIGNUP_COOKIE)?.value);
+    if (!pending) throw new UserError("Your Google sign-in timed out. Go back and tap Continue with Google again.");
+    const businessName = str(form.get("businessName"), 80);
+    const name = str(form.get("name"), 80);
+    const type = str(form.get("type"), 20);
+    const phone = str(form.get("phone"), 30);
+    if (businessName.length < 2) throw new UserError("Enter your business name.");
+    if (name.length < 2) throw new UserError("Enter your name.");
+    if (phone && !isValidPhPhone(phone)) throw new UserError("Enter a Philippine number, like 0917 123 4567.");
+
+    const ip = await clientIp();
+    if (await isLocked(`signup:${ip}`, 5)) throw new UserError("Too many sign-ups from this network. Try again in an hour.");
+
+    const { user } = await createBusinessWithOwner({ businessName, type, phone, owner: { email: pending.email, name, googleSub: pending.sub } });
+    await fail(`signup:${ip}`, 3600_000);
+    const { GoogleSignup } = await db();
+    await GoogleSignup.deleteMany({ sub: pending.sub });
+    (await cookies()).delete(GSIGNUP_COOKIE);
+    await createUserSession(user);
+  });
+  if (res.ok) redirect("/app?welcome=1");
+  return { ...res, fields: keep(form, ["businessName", "name", "type", "phone"]) };
 }
 
 export async function login(_prev: ActionState, form: FormData): Promise<ActionState> {

@@ -57,10 +57,17 @@ export function SectionHeading({
   className?: string;
   dark?: boolean;
 }) {
+  // "03 · Para kanino" becomes  [ 03 ] ——— PARA KANINO
+  const [num, ...rest] = label.split(" · ");
+  const name = rest.join(" · ");
   return (
     <div className={`max-w-3xl ${className}`}>
-      <Label className={dark ? "!text-white/50" : ""}>{label}</Label>
-      <h2 className="mt-4 font-display text-[clamp(2rem,3.2vw+1rem,3.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">
+      <div className="flex items-center gap-3">
+        <span className={`label ${dark ? "!text-mint" : "!text-ink"}`}>[ {num} ]</span>
+        <span aria-hidden className={`h-px w-10 ${dark ? "bg-white/25" : "bg-ink/25"}`} />
+        <span className={`label ${dark ? "!text-white/50" : ""}`}>{name}</span>
+      </div>
+      <h2 className="mt-5 font-display text-[clamp(2rem,3.2vw+1rem,3.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">
         {title}
       </h2>
       {intro && (
@@ -68,6 +75,20 @@ export function SectionHeading({
           {intro}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * A mono annotation with a leader line ending in a small square, like a drawing callout.
+ * Position it with absolute classes from the parent. `dir` is which way the line runs from the box.
+ */
+export function Callout({ children, dir = "r", len = 56, className = "" }: { children: React.ReactNode; dir?: "l" | "r"; len?: number; className?: string }) {
+  return (
+    <div aria-hidden className={`pointer-events-none flex items-center ${dir === "l" ? "flex-row-reverse" : ""} ${className}`}>
+      <span className="max-w-[210px] border border-ink bg-white px-2.5 py-2 font-mono text-[10px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-ink">{children}</span>
+      <span className="h-px bg-ink" style={{ width: len }} />
+      <span className="size-2 bg-ink" />
     </div>
   );
 }

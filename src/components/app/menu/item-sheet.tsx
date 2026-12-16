@@ -8,7 +8,7 @@ import type { MenuData, MenuItemData } from "@/server/menu";
 import { compressImage } from "@/lib/compressImage";
 import { peso } from "@/lib/money";
 import { Sheet } from "@/components/app/ui/sheet";
-import { Field, FormMessage, inputClass, SubmitButton } from "@/components/app/ui/form";
+import { Field, FormMessage, inputClass, Select, SubmitButton } from "@/components/app/ui/form";
 import { Button } from "@/components/app/ui/button";
 
 const SWATCHES = ["#E8F7F2", "#FDF1DC", "#FDE8E8", "#E7EEFC", "#EFEBFD", "#F5F7F6", "#FFF6CC", "#E6F4EA"];
@@ -118,7 +118,7 @@ export function ItemSheet({
             <input
               name="price"
               required
-              inputMode="decimal"
+              inputMode="decimal" data-kind="decimal"
               pattern="[0-9,]*(\.[0-9]{1,2})?"
               placeholder="120"
               defaultValue={f?.price ?? (item ? toPesoInput(item.price) : "")}
@@ -128,14 +128,14 @@ export function ItemSheet({
         </div>
 
         <Field label="Category">
-          <select name="categoryId" key={f?.categoryId} defaultValue={f?.categoryId ?? item?.categoryId ?? defaultCategoryId ?? ""} className={inputClass}>
+          <Select name="categoryId" key={f?.categoryId} defaultValue={f?.categoryId ?? item?.categoryId ?? defaultCategoryId ?? ""}>
             <option value="">No category</option>
             {menu.categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
 
         <Field label="Description" hint="Optional. Shows on your online menu.">

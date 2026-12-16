@@ -38,11 +38,28 @@ export type Totals = {
  * (RA 9994 / RA 10754) — handled when VAT mode ships.
  * Simplification for the demo: discount applies to the whole order.
  */
-export function computeTotals(lines: CartLine[], discount: DiscountKind): Totals {
-  const subtotal = lines.reduce((s, l) => s + lineTotal(l), 0);
-  const rate = discount === "sc" || discount === "pwd" ? 0.2 : discount === "promo10" ? 0.1 : 0;
-  const disc = Math.round(subtotal * rate);
+export function discountRate(kind: DiscountKind): number {
+  return kind === "sc" || kind === "pwd" ? 0.2 : kind === "promo10" ? 0.1 : 0;
+}
+
+/** Single source of truth for the discount math. The server uses this too, so the screen and the receipt always agree. */
+/** A voucher as the register and server both understand it. */
+export type VoucherDef = { code: string; kind: "percent" | "amount"; value: number; minSpend: number };
+
+/** Percent vouchers: value is a whole percent (10 = 10%). Amount vouchers: value is centavos. Never more than the order. */
+export function voucherDiscount(subtotal: Centavos, v: VoucherDef): Centavos {
+  if (subtotal <= 0 || subtotal < v.minSpend) return 0;
+  const d = v.kind === "percent" ? Math.round((subtotal * v.value) / 100) : v.value;
+  return Math.max(0, Math.min(subtotal, d));
+}
+
+export function totalsFor(subtotal: Centavos, discount: DiscountKind, voucher?: VoucherDef | null): Totals {
+  const disc = discount === "voucher" ? (voucher ? voucherDiscount(subtotal, voucher) : 0) : Math.round(subtotal * discountRate(discount));
   return { subtotal, discount: disc, vatExempt: 0, total: subtotal - disc };
+}
+
+export function computeTotals(lines: CartLine[], discount: DiscountKind, voucher?: VoucherDef | null): Totals {
+  return totalsFor(lines.reduce((s, l) => s + lineTotal(l), 0), discount, voucher);
 }
 
 /** Quick-tender suggestions: exact, then next ₱50/₱100/₱500/₱1000 bills above total. */

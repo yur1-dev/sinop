@@ -19,10 +19,10 @@ export function ProfileForm({ initial, readOnly }: { initial: Profile; readOnly:
           <input name="registeredName" maxLength={120} defaultValue={initial.registeredName} className={inputClass} />
         </Field>
         <Field label="TIN" hint="123-456-789-000">
-          <input name="tin" maxLength={20} inputMode="numeric" defaultValue={initial.tin} className={inputClass} />
+          <input name="tin" data-kind="tin" maxLength={20} inputMode="numeric" defaultValue={initial.tin} className={inputClass} />
         </Field>
         <Field label="Phone">
-          <input name="phone" maxLength={30} inputMode="tel" autoComplete="tel" defaultValue={initial.phone} className={inputClass} />
+          <input name="phone" data-kind="phone" maxLength={20} inputMode="tel" autoComplete="tel" defaultValue={initial.phone} className={inputClass} />
         </Field>
         <div className="sm:col-span-2">
           <Field label="Address">

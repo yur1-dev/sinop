@@ -4,14 +4,13 @@ import { requireHq } from "@/server/guards";
 import { db, type BusinessDoc } from "@/server/models";
 import { PLAN_IDS, PLAN_LIMITS } from "@/server/plans";
 import { hqSetPlan, hqSetStatus } from "@/server/actions/hq";
-import { SubmitButton } from "@/components/app/ui/form";
+import { Select, SubmitButton } from "@/components/app/ui/form";
 import { StatusBadge } from "@/components/app/ui/feedback";
 
 export const metadata = { title: "HQ" };
 export const dynamic = "force-dynamic";
 
 const date = (d: Date) => new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeZone: "Asia/Manila" }).format(d);
-const sel = "h-11 rounded-xl border border-line bg-white px-3 text-[14px]";
 
 export default async function HqPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   await requireHq();
@@ -96,18 +95,18 @@ export default async function HqPage({ searchParams }: { searchParams: Promise<{
                   <td className="px-4 py-3">
                     <form action={hqSetPlan} className="flex flex-wrap gap-2">
                       <input type="hidden" name="businessId" value={id} />
-                      <select name="plan" defaultValue={b.plan} aria-label="Plan" className={sel}>
+                      <Select inline compact name="plan" defaultValue={b.plan} aria-label="Plan">
                         {PLAN_IDS.map((p) => (
                           <option key={p} value={p}>
                             {PLAN_LIMITS[p].label}
                           </option>
                         ))}
-                      </select>
-                      <select name="billingPeriod" defaultValue={b.billingPeriod} aria-label="Billing period" className={sel}>
+                      </Select>
+                      <Select inline compact name="billingPeriod" defaultValue={b.billingPeriod} aria-label="Billing period">
                         <option value="weekly">Weekly</option>
                         <option value="monthly">Monthly</option>
                         <option value="yearly">Yearly</option>
-                      </select>
+                      </Select>
                       <SubmitButton size="md" variant="ghost">Save</SubmitButton>
                     </form>
                   </td>
