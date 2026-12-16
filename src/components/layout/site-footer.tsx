@@ -17,7 +17,7 @@ export function SiteFooter() {
           links={[
             ["Features", "#features"],
             ["Pricing", "#pricing"],
-            ["Website bundle", "#bundle"],
+            ["Website pricing", "#bundle"],
             ["Android app", "/download"],
             ["FAQ", "#faq"],
           ]}
@@ -26,7 +26,7 @@ export function SiteFooter() {
           title="Company"
           links={[
             ["Book a demo", "#demo"],
-            ["Founding 20", "#bundle"],
+            ["Founding 10", "#bundle"],
             ["Messenger", siteConfig.contact.messenger],
           ]}
         />

@@ -1,68 +1,77 @@
 import { Check, Sparkles } from "lucide-react";
 import { Accent, ButtonLink, Container, Label, peso } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/reveal";
-
-const pos = ["Growth plan POS", "Inventory & recipe costing", "Owner mobile view", "Online ordering link + table QR"];
-const presence = [
-  "Website with your menu, synced from the POS",
-  "Your own domain (.com or .ph)",
-  "Google Business Profile setup & optimization",
-  "Monthly Google posts & review requests",
-];
+import { presence } from "@/lib/site-config";
 
 export function Bundle() {
   return (
     <section id="bundle" className="border-t border-line py-24 md:py-32">
       <Container>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-          <div>
-            <Label>05 · The Sinop bundle</Label>
-            <h2 className="mt-4 font-display text-[clamp(2rem,3.2vw+1rem,3.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">
-              A POS that also <Accent>brings in customers.</Accent>
-            </h2>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">
-              Other POS brands stop at the counter. We also build your website and fix your Google listing, so people searching “near me” actually find you and order.
-            </p>
+        <Label>05 · Your website</Label>
+        <h2 className="mt-4 max-w-3xl font-display text-[clamp(2rem,3.2vw+1rem,3.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">
+          Rent it monthly, or <Accent>buy it once.</Accent>
+        </h2>
+        <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted">
+          Sinop Presence is your shop’s website and Google listing. It is separate from the register above, so you can take
+          either one or both.
+        </p>
 
-            <Reveal className="mt-8 rounded-2xl border border-pandan-600/50 bg-night-3 p-6 text-white md:p-7">
-              <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-calamansi" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-calamansi">Founding 20 · limited slots</span>
-              </div>
-              <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="tnum font-display text-[44px] font-semibold leading-none tracking-[-0.04em]">{peso(999)}</span>
-                <span className="text-white/60">/mo for 24 months</span>
-                <span className="tnum text-white/40 line-through">{peso(1999)}</span>
-              </div>
-              <p className="mt-3 text-[15px] text-white/70">
-                For our first 20 shops: free on-site setup, menu encoding and website build (₱16,000+ value). In exchange, we ask
-                for honest feedback and a short testimonial. 30-day money-back.
+        <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Option
+            tag="Option A · We run it"
+            price={peso(presence.monthly)}
+            unit="/month"
+            note={`Plus ${peso(presence.buildFee)} build fee, once. ${presence.minMonths}-month minimum.`}
+            items={presence.monthlyFeatures}
+            cta="Start monthly"
+          />
+          <Option
+            tag="Option B · You own it"
+            price={peso(presence.buyout)}
+            unit=" once"
+            note={`Half to start (non-refundable), half at handover. Care plan after, if you want it: ${peso(presence.care)}/month.`}
+            items={presence.buyoutFeatures}
+            cta="Buy my website"
+          />
+        </div>
+
+        <p className="mt-4 text-[14px] leading-relaxed text-muted">
+          Monthly plans are paid in advance and include two small changes a month. Leaving before the minimum means paying the months left. If you stop the monthly plan, the website goes offline and the domain stays in your name. Buying covers your website
+          only: the Sinop register stays a subscription. Prices are VAT-exclusive.
+        </p>
+
+        <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Reveal className="flex h-full flex-col justify-between rounded-2xl border border-line bg-paper p-6 md:p-7">
+            <div>
+              <p className="label">[ Bundle · register + website ]</p>
+              <p className="mt-4 flex flex-wrap items-baseline gap-x-3">
+                <span className="tnum font-display text-[44px] font-semibold leading-none tracking-[-0.04em]">{peso(presence.bundle)}</span>
+                <span className="text-muted">/month</span>
+                <span className="tnum text-subtle line-through">{peso(presence.monthly + 799)}</span>
               </p>
-              <ButtonLink href="#demo" variant="light" className="mt-6 w-full sm:w-auto">
-                Claim a founding slot
-              </ButtonLink>
-            </Reveal>
-          </div>
-
-          <Reveal delay={120}>
-            <div className="relative rounded-[28px] border border-line bg-umaga p-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <BundleCol title="Sinop POS" price="₱799/mo" items={pos} />
-                <BundleCol title="Sinop Presence" price="₱1,499/mo" items={presence} />
-              </div>
-              <div className="mt-3 flex flex-col items-start justify-between gap-3 rounded-2xl bg-paper p-5 sm:flex-row sm:items-center">
-                <div>
-                  <p className="label">[ Together ]</p>
-                  <p className="mt-2 font-display text-[28px] font-semibold tracking-[-0.03em]">
-                    <span className="tnum">{peso(1999)}</span>
-                    <span className="text-[16px] font-medium text-muted">/mo</span>
-                  </p>
-                </div>
-                <span className="rounded-full bg-pandan-50 px-3 py-1.5 text-[13px] font-semibold text-pandan-700">
-                  Save ₱299 every month
-                </span>
-              </div>
+              <p className="mt-3 text-[15px] text-muted">Growth register plan and the monthly website, together. Same build fee and 6-month minimum.</p>
             </div>
+            <ButtonLink href="#demo" variant="light" className="mt-6 w-full sm:w-auto sm:self-start">
+              Get the bundle
+            </ButtonLink>
+          </Reveal>
+
+          <Reveal delay={120} className="rounded-2xl border border-pandan-600/50 bg-night-3 p-6 text-white md:p-7">
+            <div className="flex items-center gap-2">
+              <Sparkles className="size-4 text-calamansi" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-calamansi">Founding {presence.founding.slots} · limited slots</span>
+            </div>
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-3">
+              <span className="tnum font-display text-[44px] font-semibold leading-none tracking-[-0.04em]">{peso(presence.founding.price)}</span>
+              <span className="text-white/60">/month for the bundle, locked 24 months</span>
+            </p>
+            <p className="mt-3 text-[15px] text-white/70">
+              For our first {presence.founding.slots} shops: setup, menu encoding and website build fee free, with a{" "}
+              {presence.founding.months}-month agreement. In exchange, we ask for honest feedback and a short testimonial.
+            </p>
+            <ButtonLink href="#demo" variant="light" className="mt-6 w-full sm:w-auto">
+              Claim a founding slot
+            </ButtonLink>
           </Reveal>
         </div>
       </Container>
@@ -70,19 +79,26 @@ export function Bundle() {
   );
 }
 
-function BundleCol({ title, price, items }: { title: string; price: string; items: string[] }) {
+function Option({ tag, price, unit, note, items, cta }: { tag: string; price: string; unit: string; note: string; items: readonly string[]; cta: string }) {
   return (
-    <div className="rounded-2xl bg-paper p-5">
-      <p className="font-display text-[18px] font-semibold tracking-[-0.02em]">{title}</p>
-      <p className="tnum text-[13px] text-muted">{price} on its own</p>
-      <ul className="mt-4 space-y-2.5 text-[14px] text-ink-2">
+    <Reveal className="flex h-full flex-col rounded-2xl border border-line bg-paper p-6 md:p-7">
+      <p className="label">[ {tag} ]</p>
+      <p className="mt-4 flex items-baseline gap-1.5">
+        <span className="tnum font-display text-[44px] font-semibold leading-none tracking-[-0.04em]">{price}</span>
+        <span className="text-muted">{unit}</span>
+      </p>
+      <p className="mt-2 text-[13px] text-pandan-600">{note}</p>
+      <ul className="mb-6 mt-5 space-y-2.5 text-[14px] text-ink-2">
         {items.map((i) => (
-          <li key={i} className="flex gap-2">
+          <li key={i} className="flex gap-2.5">
             <Check className="mt-0.5 size-4 shrink-0 text-pandan-600" strokeWidth={2.5} />
             {i}
           </li>
         ))}
       </ul>
-    </div>
+      <ButtonLink href="#demo" variant="ink" className="mt-auto w-full">
+        {cta}
+      </ButtonLink>
+    </Reveal>
   );
 }
