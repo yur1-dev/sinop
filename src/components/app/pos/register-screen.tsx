@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/app/lang-provider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ShoppingBag } from "lucide-react";
@@ -48,6 +49,7 @@ function useOnline() {
 /** The real cashier screen: the server's menu in, a server-priced order out. */
 export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, bar }: { menu: MenuData; nextSeq: number; canPromo: boolean; canVoucher: boolean; header: ReceiptHeader; bar: React.ReactNode }) {
   const router = useRouter();
+  const t = useT();
   const online = useOnline();
   const queue = useOfflineQueue(header.registerId);
 
@@ -281,7 +283,7 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
                   <MenuTile key={m.id} item={m} inCart={countFor(m.id)} onSelect={select} />
                 ))}
               </div>
-              {items.length === 0 && <p className="py-16 text-center text-[15px] text-muted">Wala pang menu. Add items in the back office (Menu).</p>}
+              {items.length === 0 && <p className="py-16 text-center text-[15px] text-muted">{t("register.noMenu")}</p>}
               {items.length > 0 && visible.length === 0 && <p className="py-16 text-center text-[15px] text-muted">Walang item na &ldquo;{q}&rdquo;.</p>}
             </div>
           </section>

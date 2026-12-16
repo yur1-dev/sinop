@@ -4,6 +4,8 @@ import { requireUser } from "@/server/guards";
 import { Panel } from "@/components/app/ui/form";
 import { AppDownload } from "@/components/app/office/app-download";
 import { ThemeToggle } from "@/components/app/office/theme-toggle";
+import { LanguageToggle } from "@/components/app/office/language-toggle";
+import { getT } from "@/server/lang";
 
 export const metadata = { title: "Settings" };
 
@@ -18,6 +20,7 @@ const LINKS = [
 
 export default async function SettingsPage() {
   const u = await requireUser();
+  const t = await getT();
   const links = u.isHq ? [...LINKS, { href: "/hq", label: "HQ", note: "Sinop staff only", Icon: Building2 }] : LINKS;
   return (
     <div className="space-y-6">
@@ -38,8 +41,11 @@ export default async function SettingsPage() {
           </li>
         ))}
       </ul>
-      <Panel title="Appearance" intro="Dark is easier on the eyes at night. Auto follows your phone.">
+      <Panel title={t("settings.appearance")} intro={t("settings.appearance.intro")}>
         <ThemeToggle />
+      </Panel>
+      <Panel title={t("settings.language")} intro={t("settings.language.intro")}>
+        <LanguageToggle />
       </Panel>
       <Panel title="Get the app">
         <AppDownload />

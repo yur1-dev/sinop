@@ -14,7 +14,7 @@ export function Testimonials() {
     <section className="border-t border-line bg-mist/50 py-24 md:py-32">
       <Container>
         <SectionHeading
-          label="06 · Kuwento ng may-ari"
+          label="06 · Owner stories"
           title={
             <>
               Your shop&apos;s story <Accent>could be here.</Accent>

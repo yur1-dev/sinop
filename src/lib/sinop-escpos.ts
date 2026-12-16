@@ -116,7 +116,7 @@ export function receiptBytes(data: ReceiptData, paper: PaperWidth = 58): Uint8Ar
   }
   d.rule().align("center");
   d.lines(wrap("THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX.", w));
-  d.line().line("Salamat po! - powered by Sinop");
+  d.line().line("Thank you! - powered by Sinop");
   return d.feedCut().done();
 }
 

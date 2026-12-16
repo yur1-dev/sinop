@@ -9,6 +9,7 @@ import { resolveRange } from "@/lib/report-range";
 import { peso } from "@/lib/money";
 import { Panel } from "@/components/app/ui/form";
 import { buttonClass } from "@/components/app/ui/button";
+import { getT } from "@/server/lang";
 
 export const metadata = { title: "Home" };
 
@@ -32,6 +33,7 @@ function Usage({ label, used, max }: { label: string; used: number; max: number 
 
 export default async function OfficeHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const u = await requireUser();
+  const t = await getT();
   const { welcome } = await searchParams;
   const { Staff, Register, Business } = await db();
   const bid = oid(u.businessId);
@@ -51,7 +53,7 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
   ]);
 
   const steps = [
-    { done: !!biz?.profile?.address, label: "Add your business details (for receipts)", href: "/app/settings" },
+    { done: !!biz?.profile?.address, label: "Add your business details (for receipts)", href: "/app/settings/profile" },
     { done: staff > 0, label: "Add your cashiers and their PINs", href: "/app/staff" },
     { done: paired > 0, label: "Turn your tablet into a register", href: "/app/registers" },
     { done: items > 0, label: "Add your menu or products", href: "/app/menu" },
@@ -61,7 +63,7 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-[clamp(1.6rem,2vw+1rem,2.2rem)] font-semibold tracking-[-0.03em]">
-          {welcome ? `Welcome to Sinop, ${u.name.split(" ")[0]}.` : `Magandang araw, ${u.name.split(" ")[0]}.`}
+          {welcome ? t("home.welcome", { name: u.name.split(" ")[0] }) : t("home.greeting", { name: u.name.split(" ")[0] })}
         </h1>
         <p className="mt-1 text-[15px] text-muted">Here&apos;s what&apos;s left to get {u.business.name} selling.</p>
       </div>

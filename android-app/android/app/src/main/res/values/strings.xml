@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Sinop Register</string>
-    <string name="title_activity_main">Sinop Register</string>
-    <string name="package_name">ph.sinop.register</string>
-    <string name="custom_url_scheme">ph.sinop.register</string>
+    <string name="app_name">Sinop</string>
+    <string name="title_activity_main">Sinop</string>
+    <string name="package_name">ph.sinop.app</string>
+    <string name="custom_url_scheme">ph.sinop.app</string>
 </resources>

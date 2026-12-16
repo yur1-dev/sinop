@@ -270,7 +270,7 @@ export function DesignSystem() {
             </Spec>
 
             <Spec name="<EmptyState />" note="voice: warm, short">
-              <EmptyState icon={<Plus className="size-6" />} title="Wala pang order." body="Tap an item to start. Unang benta, tara!" />
+              <EmptyState icon={<Plus className="size-6" />} title="No order yet." body="Tap an item to start. Let's make the first sale!" />
             </Spec>
           </div>
         </Section>

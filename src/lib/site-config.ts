@@ -3,7 +3,7 @@
 
 export const siteConfig = {
   name: "Sinop",
-  tagline: "Masinop na negosyo, simula ngayon.",
+  tagline: "A tidier business, starting today.",
   description:
     "Sinop is the POS, inventory and online-presence system for Philippine small businesses — set up for you, in person, in one day. Free to start.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sinop.ph",
@@ -17,7 +17,7 @@ export const siteConfig = {
   },
   nav: [
     { label: "Features", href: "#features" },
-    { label: "Para kanino", href: "#who" },
+    { label: "Who it's for", href: "#who" },
     { label: "Pricing", href: "#pricing" },
     { label: "Bundle", href: "#bundle" },
     { label: "FAQ", href: "#faq" },
@@ -88,15 +88,15 @@ export const plans: Plan[] = [
 
 export const faqs: { q: string; a: string }[] = [
   {
-    q: "BIR-accredited na ba ang Sinop?",
+    q: "Is Sinop BIR-accredited?",
     a: "Not yet, and we'd rather be upfront about it. Sinop is built to BIR's receipt rules (sequential invoice numbers, X/Z readings, e-journal, SC/PWD handling), and we're applying for accreditation. Until then, receipts are marked as not valid for claim of input tax, which works for most non-VAT small businesses that still use their BIR-registered invoice booklets. We'll tell you honestly if your business needs an accredited POS today.",
   },
   {
-    q: "Gagana ba kahit mawalan ng internet?",
+    q: "Does it work without internet?",
     a: "Yes. The cashier keeps selling and printing receipts offline, and everything syncs once you're back online. Cash sales work fully offline; QR payments need a connection to confirm.",
   },
   {
-    q: "Anong hardware ang kailangan?",
+    q: "What hardware do I need?",
     a: "Any recent Android tablet or iPad and a 58mm or 80mm Bluetooth/USB thermal printer. A cash drawer is optional. We'll recommend models that work, and can source them for you at cost.",
   },
   {
@@ -112,11 +112,11 @@ export const faqs: { q: string; a: string }[] = [
     a: "A fast website for your shop with your menu synced from the POS, your own domain, Google Business Profile setup and optimization so you show up when people search near you, an online ordering link, and monthly Google posts.",
   },
   {
-    q: "May contract ba?",
+    q: "Is there a contract?",
     a: "No lock-in. Pay weekly (Growth only), monthly or yearly, and cancel anytime. Your data is yours, and you can export it anytime. Yearly plans get two months free.",
   },
   {
-    q: "Paano kung may problema?",
+    q: "What if something goes wrong?",
     a: "Message us on Messenger and a real person answers, same day on Growth and Pro. If you're nearby and it can't be fixed remotely, we'll drop by.",
   },
 ];

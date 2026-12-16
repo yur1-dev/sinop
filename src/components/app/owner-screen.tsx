@@ -26,7 +26,7 @@ export function OwnerScreen() {
     <div className="bg-gabi relative flex h-full min-h-dvh flex-col text-white sm:min-h-0">
       <header className="flex items-center justify-between px-5 pb-2 pt-[max(env(safe-area-inset-top),20px)]">
         <div>
-          <p className="text-[13px] text-white/50">Magandang hapon, Ate Liza</p>
+          <p className="text-[13px] text-white/50">Good afternoon, Liza</p>
           <button type="button" className="mt-0.5 inline-flex min-h-11 items-center gap-1 font-display text-[20px] font-semibold tracking-[-0.02em]">
             {DEMO_SHOP.name} <ChevronDown className="size-4 text-white/50" />
           </button>

@@ -23,7 +23,7 @@ export function Hero() {
         </div>
 
         <h1 className="mt-6 max-w-[15ch] font-display text-[clamp(2.9rem,7.2vw,6.6rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-balance sm:max-w-[16ch]">
-          Masinop na negosyo, <Accent>simula ngayon.</Accent>
+          A tidier business, <Accent>starting today.</Accent>
         </h1>
 
         <div className="mt-10 grid grid-cols-1 items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">

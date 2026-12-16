@@ -17,7 +17,7 @@ export function Pricing() {
             label="04 · Pricing"
             title={
               <>
-                Mas mura sa <Accent>isang kape</Accent> per day.
+                Cheaper than <Accent>one coffee</Accent> a day.
               </>
             }
             intro="Per branch. No hardware lock-in, no contracts. Prices are VAT-exclusive."

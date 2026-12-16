@@ -28,7 +28,7 @@ export function HowItWorks() {
           label="02 · How it works"
           title={
             <>
-              Hindi ka namin iiwan <Accent>sa manual.</Accent>
+              We won't leave you <Accent>with a manual.</Accent>
             </>
           }
           intro="Most POS companies ship you a login. We show up."

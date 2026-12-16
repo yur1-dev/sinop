@@ -20,10 +20,10 @@ export function Faq() {
           label="07 · FAQ"
           title={
             <>
-              Mga tanong <Accent>bago mag-sign up.</Accent>
+              Questions <Accent>before you sign up.</Accent>
             </>
           }
-          intro="Wala dito ang tanong mo? Message us. A real person answers."
+          intro="Not here? Message us. A real person answers."
         />
         <div className="divide-y divide-line border-y border-line">
           {faqs.map((f) => (

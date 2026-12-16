@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Smartphone, Sun } from "lucide-react";
+import { useT } from "@/components/app/lang-provider";
+import type { Key } from "@/lib/i18n";
 
 type Mode = "auto" | "light" | "dark";
-const OPTIONS: { id: Mode; label: string; Icon: typeof Sun }[] = [
-  { id: "auto", label: "Auto", Icon: Smartphone },
-  { id: "light", label: "Light", Icon: Sun },
-  { id: "dark", label: "Dark", Icon: Moon },
+const OPTIONS: { id: Mode; label: Key; Icon: typeof Sun }[] = [
+  { id: "auto", label: "theme.auto", Icon: Smartphone },
+  { id: "light", label: "theme.light", Icon: Sun },
+  { id: "dark", label: "theme.dark", Icon: Moon },
 ];
 
 /** Light / dark / follow the phone. Saved on this device. */
 export function ThemeToggle() {
+  const t = useT();
   const [mode, setMode] = useState<Mode>("auto");
   useEffect(() => {
     try {
@@ -43,7 +46,7 @@ export function ThemeToggle() {
             }`}
           >
             <Icon className="size-5" aria-hidden />
-            {label}
+            {t(label)}
           </button>
         );
       })}
