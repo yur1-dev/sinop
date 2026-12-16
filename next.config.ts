@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Menu photos go through Server Actions. Phones compress before upload; this is the ceiling.
     serverActions: { bodySizeLimit: "5mb" },
+    // Going back to a tab you just saw is instant. Saving anything clears this cache.
+    staleTimes: { dynamic: 30 },
   },
   // Sharp's native libvips binary (.so file) is loaded via dlopen() at
   // runtime, not a static require/import — so Next.js's output file

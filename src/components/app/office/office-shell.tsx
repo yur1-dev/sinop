@@ -1,16 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { SinopMark } from "@/components/app/ui/sinop-mark";
 import { ArrowLeft, BarChart3, Boxes, Building2, Globe, Home, LayoutGrid, LogOut, Settings, UtensilsCrossed } from "lucide-react";
 import { logout } from "@/server/actions/auth";
 import { useT } from "@/components/app/lang-provider";
 import type { Key } from "@/lib/i18n";
 
 /** The few things you open all day. Everything else lives under Settings. */
-const NAV: { href: string; label: Key; Icon: typeof Home }[] = [
-  { href: "/app", label: "nav.home", Icon: Home },
+const NAV: { href: string; label: Key; Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }[] = [
+  { href: "/app", label: "nav.home", Icon: SinopMark },
   { href: "/app/menu", label: "nav.menu", Icon: UtensilsCrossed },
   { href: "/app/online", label: "nav.online", Icon: Globe },
   { href: "/app/reports", label: "nav.reports", Icon: BarChart3 },
@@ -37,13 +38,17 @@ export function OfficeShell({
   userName: string;
   isHq: boolean;
 }) {
-  const path = usePathname();
+  const current = usePathname();
   const t = useT();
+  // Light up the tapped tab straight away; the page itself follows when the server answers.
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => setPending(null), [current]);
+  const path = pending ?? current;
   const isOn = (href: string) => (href === "/app" ? path === "/app" : path.startsWith(href));
   const inSettings = SETTINGS_PAGES.some((p) => path.startsWith(p));
   const subPage = inSettings && !path.startsWith("/app/settings");
   const subPageOfSettings = path.startsWith("/app/settings/") ;
-  const rail: { href: string; label: string; Icon: typeof Home }[] = [
+  const rail: { href: string; label: string; Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }[] = [
     ...NAV.map((n) => ({ ...n, label: t(n.label) })),
     { href: "/app/settings", label: t("nav.settings"), Icon: Settings },
     ...(isHq ? [{ href: "/hq", label: "HQ", Icon: Building2 }] : []),
@@ -53,14 +58,12 @@ export function OfficeShell({
   return (
     <div className="flex min-h-dvh bg-mist">
       <aside className="sticky top-0 hidden h-dvh w-[88px] shrink-0 flex-col items-center border-r border-line bg-paper py-4 lg:flex">
-        <Link href="/app" aria-label="Home" className="mb-5 inline-flex size-12 items-center justify-center">
-          <Image src="/brand/icon-light.svg" alt="" width={40} height={40} className="rounded-[10px]" />
-        </Link>
         <nav aria-label="Back office" className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {rail.map(({ href, label, Icon }) => (
             <Link
               key={href}
               href={href}
+              onClick={() => setPending(href)}
               aria-current={railOn(href) ? "page" : undefined}
               className={`flex w-[72px] flex-col items-center gap-1 rounded-2xl py-2.5 text-[11px] font-semibold transition ${
                 railOn(href) ? "bg-ink text-on-ink" : "text-muted hover:bg-mist hover:text-ink"
@@ -114,7 +117,7 @@ export function OfficeShell({
       {/* Phones and tablets: a floating pill, icons only, so it barely covers the page. The active tab shows its name. */}
       <nav aria-label="Back office" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-[480px] items-center gap-2 px-3">
-          <div className="pointer-events-auto flex h-16 min-w-0 flex-1 items-center justify-between gap-1 rounded-full bg-ink p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-on-ink/10">
+          <div className="pointer-events-auto flex h-16 min-w-0 flex-1 items-center justify-between gap-1 rounded-full bg-night-3 p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/10">
             {[...NAV.filter((i) => PILL.includes(i.href)), { href: "/pos", label: "nav.register" as Key, Icon: LayoutGrid }].map(({ href, label: key, Icon }) => {
               const label = t(key);
               const on = href !== "/pos" && isOn(href);
@@ -122,10 +125,11 @@ export function OfficeShell({
                 <Link
                   key={href}
                   href={href}
+                  onClick={() => href !== "/pos" && setPending(href)}
                   aria-label={label}
                   aria-current={on ? "page" : undefined}
                   className={`flex h-12 min-w-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[13px] font-semibold transition-colors ${
-                    on ? "bg-on-ink/15 text-on-ink sm:flex-[1.8]" : "text-on-ink/60 hover:text-on-ink"
+                    on ? "bg-white/15 text-white sm:flex-[1.8]" : "text-white/60 hover:text-white"
                   }`}
                 >
                   <Icon className="size-[22px] shrink-0" aria-hidden />
@@ -136,10 +140,11 @@ export function OfficeShell({
           </div>
           <Link
             href="/app/settings"
+            onClick={() => setPending("/app/settings")}
             aria-label={t("nav.settings")}
             aria-current={inSettings || isOn("/app/online") ? "page" : undefined}
-            className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-on-ink/10 transition ${
-              inSettings || isOn("/app/online") ? "bg-paper text-ink ring-ink/20" : "bg-ink text-on-ink"
+            className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/10 transition ${
+              inSettings || isOn("/app/online") ? "bg-pandan-600 text-white" : "bg-night-3 text-white"
             }`}
           >
             <Settings className="size-6" aria-hidden />
