@@ -32,7 +32,7 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
       <Link href={`/m/${shop.slug}`} className="inline-flex min-h-11 items-center text-[14px] font-semibold text-pandan-700">
         ← {shop.name}
       </Link>
-      <div className="mt-2 rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <div className="mt-2 rounded-2xl border border-line bg-paper p-5 sm:p-6">
         <p className="text-[13px] font-medium text-muted">Order #{o.number}</p>
         <h1 className="mt-1 font-display text-[26px] font-semibold tracking-[-0.03em]">{cancelled ? "Order cancelled" : o.status === "completed" ? `Thank you, ${o.firstName}!` : `Hi ${o.firstName}, ${STATUS_LABEL[o.status].toLowerCase()}`}</h1>
         {cancelled && <p className="mt-2 text-[15px] text-muted">{o.cancelReason || "The shop couldn't take this order."} Please call the shop if you have questions{shop.phone ? ` at ${shop.phone}` : ""}.</p>}
@@ -55,7 +55,7 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
         )}
       </div>
 
-      <div className="mt-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <div className="mt-4 rounded-2xl border border-line bg-paper p-5 sm:p-6">
         <h2 className="font-display text-[16px] font-semibold">Your order</h2>
         <ul className="mt-3 divide-y divide-line text-[15px]">
           {o.lines.map((l, i) => (

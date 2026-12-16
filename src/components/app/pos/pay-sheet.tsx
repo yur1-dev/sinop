@@ -155,7 +155,7 @@ function Pay({ total, discount, onSubmit }: { total: number; discount: DiscountK
                 type="button"
                 onClick={() => setTendered(v)}
                 className={`tnum h-12 rounded-xl border text-[15px] font-semibold transition ${
-                  tendered === v ? "border-ink bg-ink text-white" : "border-line hover:border-ink/20"
+                  tendered === v ? "border-ink bg-ink text-on-ink" : "border-line hover:border-ink/20"
                 }`}
               >
                 {v === total ? "Exact" : peso(v, { decimals: false })}

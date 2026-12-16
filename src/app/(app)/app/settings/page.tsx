@@ -1,36 +1,48 @@
+import Link from "next/link";
+import { Building2, ChevronRight, Globe, History, MonitorSmartphone, Store, Ticket, Users } from "lucide-react";
 import { requireUser } from "@/server/guards";
-import { db, oid, type BusinessDoc } from "@/server/models";
 import { Panel } from "@/components/app/ui/form";
-import { ProfileForm } from "@/components/app/office/profile-form";
+import { AppDownload } from "@/components/app/office/app-download";
+import { ThemeToggle } from "@/components/app/office/theme-toggle";
 
 export const metadata = { title: "Settings" };
 
+const LINKS = [
+  { href: "/app/settings/profile", label: "Business profile", note: "Name, address, TIN, phone", Icon: Store },
+  { href: "/app/staff", label: "Staff", note: "Cashiers and PINs", Icon: Users },
+  { href: "/app/registers", label: "Registers", note: "Tablets and phones", Icon: MonitorSmartphone },
+  { href: "/app/online", label: "Online menu", note: "Your public page and orders", Icon: Globe },
+  { href: "/app/vouchers", label: "Vouchers", note: "Promo codes", Icon: Ticket },
+  { href: "/app/activity", label: "Activity", note: "History of who did what", Icon: History },
+];
+
 export default async function SettingsPage() {
   const u = await requireUser();
-  const { Business } = await db();
-  const b = await Business.findById(oid(u.businessId)).lean<BusinessDoc>();
-  if (!b) return null;
+  const links = u.isHq ? [...LINKS, { href: "/hq", label: "HQ", note: "Sinop staff only", Icon: Building2 }] : LINKS;
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em]">Settings</h1>
-        <p className="mt-1 text-[15px] text-muted">These details print on your receipts.</p>
-      </div>
-      <Panel title="Business details">
-        <ProfileForm
-          readOnly={u.role !== "owner" || u.business.status !== "active"}
-          initial={{
-            name: b.name,
-            registeredName: b.profile?.registeredName ?? "",
-            tin: b.profile?.tin ?? "",
-            address: b.profile?.address ?? "",
-            phone: b.profile?.phone ?? "",
-            vatRegistered: !!b.profile?.vatRegistered,
-          }}
-        />
+      <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em]">Settings</h1>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {links.map(({ href, label, note, Icon }) => (
+          <li key={href}>
+            <Link href={href} className="flex min-h-[72px] items-center gap-4 rounded-2xl border border-line bg-paper p-4 transition hover:border-ink/20 active:scale-[0.99]">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-mist">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] font-semibold">{label}</span>
+                <span className="block truncate text-[13px] text-muted">{note}</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Panel title="Appearance" intro="Dark is easier on the eyes at night. Auto follows your phone.">
+        <ThemeToggle />
       </Panel>
-      <Panel title="Your online menu link" intro="Coming soon: customers will see your menu here.">
-        <p className="rounded-xl bg-mist px-4 py-3 font-mono text-[14px]">{b.slug}.sinop.ph</p>
+      <Panel title="Get the app">
+        <AppDownload />
       </Panel>
     </div>
   );

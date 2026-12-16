@@ -37,7 +37,7 @@ export function OnlineSettingsForm({ slug, origin, canOrder, canEdit, s }: { slu
           <code className="min-w-0 flex-1 truncate rounded-xl bg-mist px-3.5 py-3 text-[14px]">{url}</code>
           <div className="flex gap-2">
             <Button type="button" variant="soft" onClick={copy}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy"}</Button>
-            <a href={path} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-white px-5 text-[15px] font-semibold"><ExternalLink className="size-4" /> Open</a>
+            <a href={path} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-paper px-5 text-[15px] font-semibold"><ExternalLink className="size-4" /> Open</a>
           </div>
         </div>
       </Panel>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { canGoogleNative, isNative, listenForGoogleReturn, startGoogleNative } from "@/lib/native";
 
 const cls =
-  "inline-flex h-12 w-full select-none items-center justify-center gap-3 rounded-full border border-line bg-white text-[15px] font-semibold text-ink transition duration-150 hover:border-pandan-600/40 hover:bg-mist active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pandan-600 disabled:opacity-60";
+  "inline-flex h-12 w-full select-none items-center justify-center gap-3 rounded-full border border-line bg-paper text-[15px] font-semibold text-ink transition duration-150 hover:border-pandan-600/40 hover:bg-mist active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pandan-600 disabled:opacity-60";
 
 const Logo = () => (
   <svg aria-hidden viewBox="0 0 48 48" className="size-5">

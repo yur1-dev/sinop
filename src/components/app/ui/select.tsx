@@ -195,7 +195,7 @@ export function Select({
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left outline-none transition aria-[invalid=true]:border-danger aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-danger/10 ${h} ${
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border bg-paper px-3.5 text-left outline-none transition aria-[invalid=true]:border-danger aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-danger/10 ${h} ${
           open ? "border-pandan-600 ring-4 ring-pandan-600/10" : "border-line hover:border-pandan-600/40 focus-visible:border-pandan-600 focus-visible:ring-4 focus-visible:ring-pandan-600/10"
         } disabled:cursor-not-allowed disabled:bg-mist ${className}`}
       >
@@ -224,7 +224,7 @@ export function Select({
             role="listbox"
             aria-label={ariaLabel}
             style={{ position: "fixed", left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxH }}
-            className="z-[70] min-w-[180px] animate-[fade_120ms_ease-out] overflow-y-auto rounded-2xl border border-line bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(14,17,22,0.4)]"
+            className="z-[70] min-w-[180px] animate-[fade_120ms_ease-out] overflow-y-auto rounded-2xl border border-line bg-paper p-1.5 shadow-[0_24px_60px_-24px_rgba(14,17,22,0.4)]"
           >
             {options.map((o, i) => {
               const on = o.value === current;

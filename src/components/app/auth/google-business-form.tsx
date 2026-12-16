@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { completeGoogleSignup } from "@/server/actions/auth";
 import { Field, FormMessage, inputClass, Select, SubmitButton } from "@/components/app/ui/form";
+import { PhoneField } from "@/components/app/ui/phone-field";
 
 /** Step 2 for Google sign-ups: business details only. No password to make. */
 export function GoogleBusinessForm({ email, name }: { email: string; name: string }) {
@@ -34,7 +35,7 @@ export function GoogleBusinessForm({ email, name }: { email: string; name: strin
         <input name="name" defaultValue={state.fields?.name ?? name} required maxLength={80} autoComplete="name" className={inputClass} />
       </Field>
       <Field label="Business phone" hint="Optional. Shows on receipts and your online menu.">
-        <input name="phone" data-kind="phone" defaultValue={state.fields?.phone} type="tel" maxLength={20} autoComplete="tel" inputMode="tel" className={inputClass} placeholder="09XX XXX XXXX" />
+        <PhoneField name="phone" key={state.fields?.phone} defaultValue={state.fields?.phone} />
       </Field>
       <SubmitButton className="w-full">Create my business</SubmitButton>
       <p className="text-center text-[13px] text-muted">

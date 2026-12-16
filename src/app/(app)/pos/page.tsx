@@ -63,7 +63,7 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
         <Frame>
           <div className="flex w-full flex-col items-center gap-6">
             {last && <ShiftReport shift={last} />}
-            <div className="w-full max-w-md rounded-2xl border border-line bg-white p-7 text-ink">
+            <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-7 text-ink">
               <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-pandan-700">{device.registerName}</p>
               <h1 className="mt-1 font-display text-[26px] font-semibold tracking-[-0.03em]">Hi, {staff.name.split(" ")[0]}. Open your shift.</h1>
               <p className="mb-5 mt-2 text-[14px] text-muted">Count the cash in the drawer before the first sale.</p>

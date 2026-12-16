@@ -71,7 +71,7 @@ export function InventoryScreen() {
           <StatCard label="Last count" value="Dec 13" />
         </div>
 
-        <div className="rounded-2xl border border-line bg-white">
+        <div className="rounded-2xl border border-line bg-paper">
           <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-line p-3 sm:p-4">
             {FILTERS.map((x) => (
               <Chip key={x} active={f === x} onClick={() => setF(x)} count={x === "Needs reorder" ? low.length : undefined}>

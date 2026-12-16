@@ -73,7 +73,7 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
           ...(limits.onlineOrdering ? [{ label: "Online orders open", value: String(pendingOnline), href: "/app/online", alert: pendingOnline > 0 }] : []),
           ...(limits.inventory ? [{ label: "Low on stock", value: String(lowStock), href: "/app/stock", alert: lowStock > 0 }] : []),
         ].map((k) => (
-          <Link key={k.label} href={k.href} className={`rounded-2xl border bg-white p-4 transition active:scale-[0.99] ${"alert" in k && k.alert ? "border-warning" : "border-line"}`}>
+          <Link key={k.label} href={k.href} className={`rounded-2xl border bg-paper p-4 transition active:scale-[0.99] ${"alert" in k && k.alert ? "border-warning" : "border-line"}`}>
             <p className="text-[13px] text-muted">{k.label}</p>
             <p className="tnum mt-1 font-display text-[26px] font-semibold tracking-[-0.03em]">{k.value}</p>
           </Link>

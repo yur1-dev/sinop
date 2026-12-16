@@ -33,7 +33,7 @@ export function RegisterBar({
   const queue = useOfflineQueue(registerId);
   return (
     <>
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/90 px-4 backdrop-blur-xl sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-xl sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <Image src="/brand/icon-light.svg" alt="Sinop" width={36} height={36} className="shrink-0 rounded-[9px]" />
         <div className="min-w-0">

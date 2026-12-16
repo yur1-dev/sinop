@@ -11,7 +11,7 @@ export function RangeBar({ preset, canLong, fromYmd, toYmd }: { preset: Preset; 
         {PRESETS.map((p) => {
           const locked = p.growth && !canLong;
           const cls = `inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold ${
-            preset === p.id ? "bg-ink text-white" : locked ? "bg-mist text-subtle" : "bg-mist text-ink-2 hover:bg-line"
+            preset === p.id ? "bg-ink text-on-ink" : locked ? "bg-mist text-subtle" : "bg-mist text-ink-2 hover:bg-line"
           }`;
           return locked ? (
             <span key={p.id} className={cls} title="Growth plan">
@@ -29,11 +29,11 @@ export function RangeBar({ preset, canLong, fromYmd, toYmd }: { preset: Preset; 
           <input type="hidden" name="range" value="custom" />
           <label className="text-[13px] font-medium text-muted">
             From
-            <input type="date" name="from" defaultValue={fromYmd} max={toYmd} className="mt-1 block h-11 rounded-xl border border-line bg-white px-3 text-[16px] text-ink" />
+            <input type="date" name="from" defaultValue={fromYmd} max={toYmd} className="mt-1 block h-11 rounded-xl border border-line bg-paper px-3 text-[16px] text-ink" />
           </label>
           <label className="text-[13px] font-medium text-muted">
             To
-            <input type="date" name="to" defaultValue={toYmd} className="mt-1 block h-11 rounded-xl border border-line bg-white px-3 text-[16px] text-ink" />
+            <input type="date" name="to" defaultValue={toYmd} className="mt-1 block h-11 rounded-xl border border-line bg-paper px-3 text-[16px] text-ink" />
           </label>
           <button type="submit" className="inline-flex h-11 items-center rounded-full border border-line px-5 text-[14px] font-semibold hover:bg-mist">
             Show
@@ -46,7 +46,7 @@ export function RangeBar({ preset, canLong, fromYmd, toYmd }: { preset: Preset; 
 
 export function Kpi({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <div className="min-w-0 rounded-2xl border border-line bg-paper p-4 sm:p-5">
       <p className="text-[13px] font-medium text-muted">{label}</p>
       <p className="tnum mt-2 truncate font-display text-[26px] font-semibold leading-none tracking-[-0.03em] sm:text-[30px]">{value}</p>
       {note && <p className="mt-2 truncate text-[12px] text-muted">{note}</p>}

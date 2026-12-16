@@ -87,7 +87,7 @@ function ModifierBody({
       ))}
       {groups.length === 0 && <p className="text-[15px] text-muted">No options for this item.</p>}
 
-      <div className="sticky bottom-0 -mx-5 flex items-center gap-3 border-t border-line bg-white px-5 pt-4 sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-4 sm:-mx-6 sm:px-6">
         <QtyStepper value={qty} onChange={setQty} min={1} label={item.name} />
         <Button
           size="lg"

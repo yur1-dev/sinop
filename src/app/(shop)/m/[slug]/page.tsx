@@ -43,7 +43,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
         ) : (
           <p className="mt-4 text-[13px] text-muted">View our menu below. To order, visit or call us.</p>
         )}
-        {s.note && <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-[14px]">{s.note}</p>}
+        {s.note && <p className="mt-3 rounded-2xl bg-paper px-4 py-3 text-[14px]">{s.note}</p>}
       </header>
       <ShopMenu shop={{ slug: shop.slug, name: shop.name, canOrder: shop.canOrder, accepting: s.accepting, pickup: s.pickup, delivery: s.delivery, deliveryFee: s.deliveryFee, minOrder: s.minOrder }} menu={menu} />
       <footer className="px-4 pt-10 text-center text-[12px] text-subtle sm:px-6">Powered by Sinop</footer>

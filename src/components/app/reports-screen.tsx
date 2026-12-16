@@ -55,7 +55,7 @@ export function ReportsScreen() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
-          <section className="min-w-0 rounded-2xl border border-line bg-white p-4 sm:p-6">
+          <section className="min-w-0 rounded-2xl border border-line bg-paper p-4 sm:p-6">
             <div className="mb-6 flex items-baseline justify-between gap-3">
               <h2 className="font-display text-[18px] font-semibold tracking-[-0.02em]">Net sales by hour</h2>
               <span className="text-[12px] text-subtle">7 AM – now</span>
@@ -63,7 +63,7 @@ export function ReportsScreen() {
             <AreaChart data={HOURLY} label="Net sales by hour today, peaking at 9 AM" />
           </section>
 
-          <section className="min-w-0 rounded-2xl border border-line bg-white p-4 sm:p-6">
+          <section className="min-w-0 rounded-2xl border border-line bg-paper p-4 sm:p-6">
             <h2 className="mb-6 font-display text-[18px] font-semibold tracking-[-0.02em]">Top items</h2>
             <BarList
               label="Top 5 items by sales"
@@ -73,12 +73,12 @@ export function ReportsScreen() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1.6fr]">
-          <section className="min-w-0 rounded-2xl border border-line bg-white p-4 sm:p-6">
+          <section className="min-w-0 rounded-2xl border border-line bg-paper p-4 sm:p-6">
             <h2 className="mb-6 font-display text-[18px] font-semibold tracking-[-0.02em]">Payment mix</h2>
             <StackedBar label="Payments by method" parts={PAYMENT_MIX} />
           </section>
 
-          <section className="min-w-0 rounded-2xl border border-line bg-white p-4 sm:p-6">
+          <section className="min-w-0 rounded-2xl border border-line bg-paper p-4 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <h2 className="font-display text-[18px] font-semibold tracking-[-0.02em]">Shift 1 close</h2>

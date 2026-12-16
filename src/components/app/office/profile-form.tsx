@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { updateBusinessProfile } from "@/server/actions/business";
 import { Field, FormMessage, inputClass, SubmitButton } from "@/components/app/ui/form";
+import { PhoneField } from "@/components/app/ui/phone-field";
 
 type Profile = { name: string; registeredName: string; tin: string; address: string; phone: string; vatRegistered: boolean };
 
@@ -22,7 +23,7 @@ export function ProfileForm({ initial, readOnly }: { initial: Profile; readOnly:
           <input name="tin" data-kind="tin" maxLength={20} inputMode="numeric" defaultValue={initial.tin} className={inputClass} />
         </Field>
         <Field label="Phone">
-          <input name="phone" data-kind="phone" maxLength={20} inputMode="tel" autoComplete="tel" defaultValue={initial.phone} className={inputClass} />
+          <PhoneField name="phone" defaultValue={initial.phone} />
         </Field>
         <div className="sm:col-span-2">
           <Field label="Address">

@@ -13,6 +13,7 @@ import { Sheet } from "@/components/app/ui/sheet";
 import { Button } from "@/components/app/ui/button";
 import { Banner } from "@/components/app/ui/feedback";
 import { inputClass } from "@/components/app/ui/form";
+import { PhoneField } from "@/components/app/ui/phone-field";
 import { QtyStepper, Segmented } from "@/components/app/ui/controls";
 
 type Shop = { slug: string; name: string; canOrder: boolean; accepting: boolean; pickup: boolean; delivery: boolean; deliveryFee: number; minOrder: number };
@@ -63,7 +64,7 @@ export function ShopMenu({ shop, menu }: { shop: Shop; menu: MenuData }) {
       {cats.length > 1 && (
         <div className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto bg-mist/95 px-4 py-3 backdrop-blur sm:px-6">
           {["All", ...cats].map((c) => (
-            <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold ${cat === c ? "bg-ink text-white" : "bg-white text-ink-2"}`}>
+            <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold ${cat === c ? "bg-ink text-on-ink" : "bg-paper text-ink-2"}`}>
               {c}
             </button>
           ))}
@@ -83,7 +84,7 @@ export function ShopMenu({ shop, menu }: { shop: Shop; menu: MenuData }) {
                   type="button"
                   disabled={!canBuy || sold}
                   onClick={() => select(i)}
-                  className={`flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-3 text-left ${canBuy && !sold ? "active:scale-[0.99]" : "cursor-default"} ${sold ? "opacity-60" : ""}`}
+                  className={`flex w-full items-center gap-3 rounded-2xl border border-line bg-paper p-3 text-left ${canBuy && !sold ? "active:scale-[0.99]" : "cursor-default"} ${sold ? "opacity-60" : ""}`}
                 >
                   <ItemThumb url={i.imageUrl ?? ""} swatch={i.swatch} name={i.name} className="size-20 shrink-0 rounded-xl" />
                   <span className="min-w-0 flex-1">
@@ -106,7 +107,7 @@ export function ShopMenu({ shop, menu }: { shop: Shop; menu: MenuData }) {
 
       {canBuy && count > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={() => setCartOpen(true)} className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between rounded-full bg-ink px-6 text-white shadow-[0_20px_40px_-16px_rgba(14,17,22,0.6)]">
+          <button type="button" onClick={() => setCartOpen(true)} className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between rounded-full bg-ink px-6 text-on-ink shadow-[0_20px_40px_-16px_rgba(14,17,22,0.6)]">
             <span className="flex items-center gap-2 text-[15px] font-semibold">
               <ShoppingBag className="size-5" /> View order · {count}
             </span>
@@ -189,7 +190,7 @@ function Checkout({ shop, lines, subtotal, onQty, onDone }: { shop: Shop; lines:
         </label>
         <label className="block text-[14px] font-medium">
           Mobile number
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} required data-kind="phone" inputMode="tel" autoComplete="tel" placeholder="0917 123 4567" maxLength={20} className={inputClass} />
+          <PhoneField onValueChange={setPhone} required />
         </label>
         {fulfilment === "delivery" && (
           <>

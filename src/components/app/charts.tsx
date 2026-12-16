@@ -16,7 +16,7 @@ const T = {
     grid: "#eef1ef",
     text: "text-muted",
     strong: "text-ink",
-    tip: "bg-ink text-white",
+    tip: "bg-ink text-on-ink",
     surface: "#ffffff",
   },
   dark: {
@@ -24,7 +24,7 @@ const T = {
     grid: "rgba(255,255,255,0.07)",
     text: "text-white/50",
     strong: "text-white",
-    tip: "bg-white text-ink",
+    tip: "bg-paper text-ink",
     surface: "#11161d",
   },
 } as const;

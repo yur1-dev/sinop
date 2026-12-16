@@ -256,7 +256,7 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
         <SyncStatus online={online} q={queue} />
         <div className="grid grid-cols-1 lg:min-h-0 lg:flex-1 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_420px]">
           <section aria-label="Menu" className="flex min-h-0 min-w-0 flex-col">
-            <div className="space-y-3 border-b border-line bg-white px-4 py-3 sm:px-6">
+            <div className="space-y-3 border-b border-line bg-paper px-4 py-3 sm:px-6">
               <label className="relative block">
                 <span className="sr-only">Search menu</span>
                 <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-subtle" />
@@ -264,7 +264,7 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search item…"
-                  className="h-12 w-full rounded-full border border-line bg-mist pl-12 pr-4 text-[16px] placeholder:text-subtle focus:border-pandan-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-pandan-50"
+                  className="h-12 w-full rounded-full border border-line bg-mist pl-12 pr-4 text-[16px] placeholder:text-subtle focus:border-pandan-600 focus:bg-paper focus:outline-none focus:ring-4 focus:ring-pandan-50"
                 />
               </label>
               <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
@@ -286,7 +286,7 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
             </div>
           </section>
 
-          <aside aria-label="Current order" className="hidden min-h-0 border-l border-line bg-white lg:block">
+          <aside aria-label="Current order" className="hidden min-h-0 border-l border-line bg-paper lg:block">
             {cart}
           </aside>
         </div>
@@ -295,7 +295,7 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="flex h-16 w-full items-center justify-between rounded-full bg-ink px-6 text-white shadow-[0_20px_40px_-16px_rgba(14,17,22,0.6)]"
+            className="flex h-16 w-full items-center justify-between rounded-full bg-ink px-6 text-on-ink shadow-[0_20px_40px_-16px_rgba(14,17,22,0.6)]"
           >
             <span className="flex items-center gap-2 text-[15px] font-semibold">
               <ShoppingBag className="size-5" /> {count ? `View order · ${count}` : "No items yet"}

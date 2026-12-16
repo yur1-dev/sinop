@@ -3,28 +3,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, Building2, Home, LayoutGrid, LogOut, MonitorSmartphone, BarChart3, Globe, History, MoreHorizontal, Settings, Ticket, UtensilsCrossed, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, Boxes, Building2, Globe, Home, LayoutGrid, LogOut, Settings, UtensilsCrossed } from "lucide-react";
 import { logout } from "@/server/actions/auth";
 
-/** The five links that matter most on a phone. Everything else is under More. */
-const PRIMARY = ["/app", "/app/menu", "/app/online", "/app/reports"];
-
+/** The few things you open all day. Everything else lives under Settings. */
 const NAV = [
   { href: "/app", label: "Home", Icon: Home },
   { href: "/app/menu", label: "Menu", Icon: UtensilsCrossed },
   { href: "/app/online", label: "Online", Icon: Globe },
   { href: "/app/reports", label: "Reports", Icon: BarChart3 },
   { href: "/app/stock", label: "Stock", Icon: Boxes },
-  { href: "/app/vouchers", label: "Vouchers", Icon: Ticket },
-  { href: "/app/activity", label: "Activity", Icon: History },
-  { href: "/app/staff", label: "Staff", Icon: Users },
-  { href: "/app/registers", label: "Registers", Icon: MonitorSmartphone },
-  { href: "/app/settings", label: "Settings", Icon: Settings },
 ];
+/** Phones have less room: Online moves into Settings there. */
+const PILL = ["/app", "/app/menu", "/app/reports", "/app/stock"];
+/** Pages that belong to the Settings hub. */
+const SETTINGS_PAGES = ["/app/settings", "/app/staff", "/app/registers", "/app/vouchers", "/app/activity"];
 
 /**
- * Owner back office. ≥1024: left rail. <1024: bottom tab bar.
- * Same layout rules as the design-system AppShell, wired to real data.
+ * Owner back office. ≥1024: left rail. <1024: floating pill at the bottom.
  */
 export function OfficeShell({
   children,
@@ -40,24 +36,27 @@ export function OfficeShell({
   isHq: boolean;
 }) {
   const path = usePathname();
-  const items = isHq ? [...NAV, { href: "/hq", label: "HQ", Icon: Building2 }] : NAV;
-  const isMore = (p: string) => p === "/app/more" || (p.startsWith("/app") && !PRIMARY.some((h) => (h === "/app" ? p === "/app" : p.startsWith(h))));
   const isOn = (href: string) => (href === "/app" ? path === "/app" : path.startsWith(href));
+  const inSettings = SETTINGS_PAGES.some((p) => path.startsWith(p));
+  const subPage = inSettings && !path.startsWith("/app/settings");
+  const subPageOfSettings = path.startsWith("/app/settings/") ;
+  const rail = [...NAV, { href: "/app/settings", label: "Settings", Icon: Settings }, ...(isHq ? [{ href: "/hq", label: "HQ", Icon: Building2 }] : [])];
+  const railOn = (href: string) => (href === "/app/settings" ? inSettings : isOn(href));
 
   return (
     <div className="flex min-h-dvh bg-mist">
-      <aside className="sticky top-0 hidden h-dvh w-[88px] shrink-0 flex-col items-center border-r border-line bg-white py-4 lg:flex">
-        <Link href="/app" aria-label="Home" className="mb-6 inline-flex size-12 items-center justify-center">
+      <aside className="sticky top-0 hidden h-dvh w-[88px] shrink-0 flex-col items-center border-r border-line bg-paper py-4 lg:flex">
+        <Link href="/app" aria-label="Home" className="mb-5 inline-flex size-12 items-center justify-center">
           <Image src="/brand/icon-light.svg" alt="" width={40} height={40} className="rounded-[10px]" />
         </Link>
         <nav aria-label="Back office" className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-          {items.map(({ href, label, Icon }) => (
+          {rail.map(({ href, label, Icon }) => (
             <Link
               key={href}
               href={href}
-              aria-current={isOn(href) ? "page" : undefined}
+              aria-current={railOn(href) ? "page" : undefined}
               className={`flex w-[72px] flex-col items-center gap-1 rounded-2xl py-2.5 text-[11px] font-semibold transition ${
-                isOn(href) ? "bg-ink text-white" : "text-muted hover:bg-mist hover:text-ink"
+                railOn(href) ? "bg-ink text-on-ink" : "text-muted hover:bg-mist hover:text-ink"
               }`}
             >
               <Icon className="size-5" aria-hidden />
@@ -80,7 +79,7 @@ export function OfficeShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col pb-[104px] lg:pb-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/90 px-4 backdrop-blur-xl sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-xl sm:px-6">
           <div className="min-w-0">
             <p className="truncate font-display text-[18px] font-semibold tracking-[-0.02em]">{businessName}</p>
             <p className="truncate text-[12px] text-muted">
@@ -89,20 +88,27 @@ export function OfficeShell({
           </div>
           <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <form action={logout}>
-              <button type="submit" aria-label="Log out" className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-white text-muted">
+              <button type="submit" aria-label="Log out" className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-paper text-muted">
                 <LogOut className="size-5" />
               </button>
             </form>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          {(subPage || subPageOfSettings) && (
+            <Link href="/app/settings" className="-mt-2 mb-4 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-muted transition hover:text-ink">
+              <ArrowLeft className="size-4" aria-hidden /> Settings
+            </Link>
+          )}
+          {children}
+        </main>
       </div>
 
       {/* Phones and tablets: a floating pill, icons only, so it barely covers the page. The active tab shows its name. */}
       <nav aria-label="Back office" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-[480px] items-center gap-2 px-3">
-          <div className="pointer-events-auto flex h-16 min-w-0 flex-1 items-center justify-between gap-1 rounded-full bg-ink p-1.5 shadow-[0_18px_40px_-12px_rgba(14,17,22,0.55)] ring-1 ring-white/10">
-            {[...items.filter((i) => PRIMARY.includes(i.href)), { href: "/pos", label: "Register", Icon: LayoutGrid }].map(({ href, label, Icon }) => {
+          <div className="pointer-events-auto flex h-16 min-w-0 flex-1 items-center justify-between gap-1 rounded-full bg-ink p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-on-ink/10">
+            {[...NAV.filter((i) => PILL.includes(i.href)), { href: "/pos", label: "Register", Icon: LayoutGrid }].map(({ href, label, Icon }) => {
               const on = href !== "/pos" && isOn(href);
               return (
                 <Link
@@ -111,7 +117,7 @@ export function OfficeShell({
                   aria-label={label}
                   aria-current={on ? "page" : undefined}
                   className={`flex h-12 min-w-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[13px] font-semibold transition-colors ${
-                    on ? "bg-white/15 text-white sm:flex-[1.8]" : "text-white/60 hover:text-white"
+                    on ? "bg-on-ink/15 text-on-ink sm:flex-[1.8]" : "text-on-ink/60 hover:text-on-ink"
                   }`}
                 >
                   <Icon className="size-[22px] shrink-0" aria-hidden />
@@ -121,14 +127,14 @@ export function OfficeShell({
             })}
           </div>
           <Link
-            href="/app/more"
-            aria-label="More"
-            aria-current={isMore(path) ? "page" : undefined}
-            className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full shadow-[0_18px_40px_-12px_rgba(14,17,22,0.55)] ring-1 ring-white/10 transition ${
-              isMore(path) ? "bg-white text-ink ring-ink/15" : "bg-ink text-white"
+            href="/app/settings"
+            aria-label="Settings"
+            aria-current={inSettings || isOn("/app/online") ? "page" : undefined}
+            className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-on-ink/10 transition ${
+              inSettings || isOn("/app/online") ? "bg-paper text-ink ring-ink/20" : "bg-ink text-on-ink"
             }`}
           >
-            <MoreHorizontal className="size-6" aria-hidden />
+            <Settings className="size-6" aria-hidden />
           </Link>
         </div>
       </nav>

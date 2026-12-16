@@ -22,7 +22,7 @@ export function MenuTile({
       disabled={soldOut}
       onClick={() => onSelect(item)}
       aria-label={`${item.name}, ${peso(item.price)}${soldOut ? ", sold out" : ""}${inCart ? `, ${inCart} in order` : ""}`}
-      className={`group relative flex min-h-[132px] flex-col rounded-2xl border bg-white p-2.5 text-left transition duration-150 active:scale-[0.97] disabled:cursor-not-allowed ${
+      className={`group relative flex min-h-[132px] flex-col rounded-2xl border bg-paper p-2.5 text-left transition duration-150 active:scale-[0.97] disabled:cursor-not-allowed ${
         inCart ? "border-pandan-600 ring-2 ring-pandan-600/15" : "border-line hover:border-ink/15 hover:shadow-[0_12px_30px_-18px_rgba(14,17,22,0.35)]"
       }`}
     >
@@ -41,7 +41,7 @@ export function MenuTile({
           </span>
         )}
         {soldOut && (
-          <span className="absolute inset-x-1.5 bottom-1.5 rounded-full bg-ink/80 py-1 text-center text-[11px] font-semibold text-white">
+          <span className="absolute inset-x-1.5 bottom-1.5 rounded-full bg-black/70 py-1 text-center text-[11px] font-semibold text-white">
             Sold out
           </span>
         )}

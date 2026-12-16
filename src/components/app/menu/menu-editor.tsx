@@ -48,7 +48,7 @@ export function MenuEditor({ menu, itemLimit, planLabel, canEdit }: Props) {
   }
 
   const chip = (on: boolean) =>
-    `inline-flex h-11 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold transition ${on ? "bg-ink text-white" : "border border-line bg-white text-ink-2 hover:bg-mist"}`;
+    `inline-flex h-11 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold transition ${on ? "bg-ink text-on-ink" : "border border-line bg-paper text-ink-2 hover:bg-mist"}`;
 
   return (
     <div className="space-y-5">
@@ -98,12 +98,12 @@ export function MenuEditor({ menu, itemLimit, planLabel, canEdit }: Props) {
         <label className="relative sm:w-64">
           <span className="sr-only">Search items</span>
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-11 w-full rounded-full border border-line bg-white pl-10 pr-4 text-[16px] outline-none focus:border-pandan-600" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-11 w-full rounded-full border border-line bg-paper pl-10 pr-4 text-[16px] outline-none focus:border-pandan-600" />
         </label>
       </div>
 
       {menu.items.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-white p-8">
+        <div className="rounded-2xl border border-line bg-paper p-8">
           <EmptyState
             title="Your menu is empty"
             body="Start with categories like Coffee or Pastries, then add your items. A photo of your menu board is enough to work from."
@@ -116,11 +116,11 @@ export function MenuEditor({ menu, itemLimit, planLabel, canEdit }: Props) {
           )}
         </div>
       ) : shown.length === 0 ? (
-        <p className="rounded-2xl border border-line bg-white p-8 text-center text-[15px] text-muted">No items match.</p>
+        <p className="rounded-2xl border border-line bg-paper p-8 text-center text-[15px] text-muted">No items match.</p>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((i) => (
-            <li key={i.id} className={`flex items-center gap-3 rounded-2xl border border-line bg-white p-3 transition ${i.available ? "" : "bg-mist/60"}`}>
+            <li key={i.id} className={`flex items-center gap-3 rounded-2xl border border-line bg-paper p-3 transition ${i.available ? "" : "bg-mist/60"}`}>
               <ItemThumb url={i.imageUrl} swatch={i.swatch} name={i.name} className={`size-16 shrink-0 rounded-xl ${i.available ? "" : "grayscale opacity-60"}`} />
               <div className="min-w-0 flex-1">
                 <p className={`truncate text-[15px] font-semibold ${i.available ? "" : "text-muted"}`}>{i.name}</p>

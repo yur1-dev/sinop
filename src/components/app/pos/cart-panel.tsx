@@ -152,7 +152,7 @@ export function CartPanel({
               aria-pressed={discount === k}
               onClick={() => { onDiscount(k); if (k !== "voucher") { setVErr(""); } }}
               className={`h-9 shrink-0 rounded-full border px-3 text-[13px] font-semibold transition ${
-                discount === k ? "border-ink bg-ink text-white" : "border-line text-ink-2 hover:border-ink/20"
+                discount === k ? "border-ink bg-ink text-on-ink" : "border-line text-ink-2 hover:border-ink/20"
               }`}
             >
               {label}
