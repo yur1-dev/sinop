@@ -20,7 +20,7 @@ export function Testimonials() {
               Your shop&apos;s story <Accent>could be here.</Accent>
             </>
           }
-          intro="We're onboarding our first 20 founding shops now. Their honest reviews will live on this page."
+          intro="We're onboarding our first 10 founding shops now. Their honest reviews will live on this page."
         />
         <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3">
           {slots.map((s) => (

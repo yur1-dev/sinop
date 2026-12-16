@@ -80,7 +80,7 @@ export function DemoForm() {
         <label className="block text-[14px] font-medium sm:col-span-2">
           Interested in
           <Select name="interest" defaultValue="founding" wrapperClassName="mt-2">
-            <option value="founding">Founding 20 offer (POS + website, ₱999/mo)</option>
+            <option value="founding">Founding 10 offer (POS + website, ₱1,299/mo)</option>
             <option value="pos">POS only</option>
             <option value="bundle">POS + website bundle</option>
             <option value="website">Website & Google listing only</option>

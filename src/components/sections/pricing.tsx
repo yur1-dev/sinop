@@ -14,13 +14,13 @@ export function Pricing() {
       <Container>
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <SectionHeading
-            label="04 · Pricing"
+            label="04 · Register pricing"
             title={
               <>
                 Cheaper than <Accent>one coffee</Accent> a day.
               </>
             }
-            intro="Per branch. No hardware lock-in, no contracts. Prices are VAT-exclusive."
+            intro="These plans are for the register (POS), per branch. No contracts. Your website is priced separately below. Prices are VAT-exclusive."
           />
           <div role="radiogroup" aria-label="Billing period" className="no-scrollbar inline-flex max-w-full shrink-0 self-start overflow-x-auto rounded-full border border-line bg-paper p-1 md:self-end">
             {([

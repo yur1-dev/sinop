@@ -1,4 +1,4 @@
-import { getUser } from "@/server/session";
+import { getUser, ownerLocked } from "@/server/session";
 import { db, oid } from "@/server/models";
 import { limitsFor } from "@/server/plans";
 import { resolveRange, manilaYmd } from "@/lib/report-range";
@@ -16,6 +16,7 @@ const pesos = (c: number) => (c / 100).toFixed(2);
 
 export async function GET(req: Request) {
   const u = await getUser();
+  if (u && (await ownerLocked(u))) return new Response("Enter your owner PIN first.", { status: 403 });
   if (!u) return new Response("Please log in.", { status: 401, headers: { "Cache-Control": "no-store" } });
 
   const url = new URL(req.url);

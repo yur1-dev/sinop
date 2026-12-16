@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { UserError } from "./validate";
-import { getStaff, getUser, type StaffContext, type UserContext } from "./session";
+import { getStaff, getUser, ownerLocked, type StaffContext, type UserContext } from "./session";
 
 /** For pages and actions that need a signed-in owner/manager. */
 export async function requireUser(): Promise<UserContext> {
   const u = await getUser();
   if (!u) redirect("/login");
+  if (await ownerLocked(u)) redirect("/unlock");
   return u;
 }
 

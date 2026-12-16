@@ -77,6 +77,8 @@ const UserSchema = new Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
     // Owners who sign in with Google have no password.
     passwordHash: { type: String, select: false },
+    /** Asked before the owner can use a device that staff also use. */
+    pinHash: { type: String, select: false },
     /** Google's permanent account id (the "sub" claim). Never match people by email alone. */
     googleSub: { type: String, unique: true, sparse: true, maxlength: 64 },
     name: { type: String, required: true, trim: true, maxlength: 80 },
@@ -125,6 +127,8 @@ const SessionSchema = new Schema(
     userId: { type: ObjectId },
     staffId: { type: ObjectId },
     registerId: { type: ObjectId },
+    /** Owner sessions on a register: back office is open until this time. */
+    unlockedUntil: { type: Date },
     expiresAt: { type: Date, required: true },
     ip: { type: String, default: "" },
     userAgent: { type: String, default: "", maxlength: 300 },
