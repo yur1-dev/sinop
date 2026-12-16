@@ -8,7 +8,7 @@ export function SiteFooter() {
     <footer className="border-t border-line bg-paper">
       <Container className="grid grid-cols-1 gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-xs">
-          <Image src="/brand/lockup-light.svg" alt={siteConfig.name} width={160} height={46} className="h-9 w-auto" />
+          <Image src="/brand/lockup-dark.svg" alt={siteConfig.name} width={160} height={46} className="h-9 w-auto" />
           <p className="mt-4 text-[15px] text-muted">{siteConfig.tagline}</p>
           <p className="mt-4 text-[13px] text-subtle">Made in Tarlac for Filipino small businesses.</p>
         </div>

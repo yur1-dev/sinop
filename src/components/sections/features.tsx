@@ -101,12 +101,12 @@ function PosVisual() {
 function WebVisual() {
   return (
     <div aria-hidden className="mt-6 flex items-center gap-3 rounded-lg border border-line bg-mist/60 p-3">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-pandan-700"><Coffee className="size-5" strokeWidth={1.5} /></div>
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-mist text-pandan-700"><Coffee className="size-5" strokeWidth={1.5} /></div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[14px] font-semibold">Kape ni Ate · Cabanatuan</p>
         <p className="flex items-center gap-1 truncate text-[12px] text-muted"><Star className="size-3 fill-current" /> 4.8 (126) · Café · Open until 10 PM</p>
       </div>
-      <span className="hidden rounded-sm bg-ink px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-white sm:inline">Order online</span>
+      <span className="hidden rounded-sm bg-ink px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-on-ink sm:inline">Order online</span>
     </div>
   );
 }

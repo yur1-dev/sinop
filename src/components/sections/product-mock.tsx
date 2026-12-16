@@ -17,8 +17,8 @@ export function ProductMock() {
   return (
     <div aria-hidden="true" className="relative mx-auto w-full max-w-[640px] select-none">
       {/* Tablet */}
-      <div className="rounded-[26px] border border-ink/10 bg-ink p-2.5 shadow-[0_40px_80px_-30px_rgba(14,17,22,0.45)]">
-        <div className="grid grid-cols-1 overflow-hidden rounded-[18px] bg-white sm:grid-cols-[1fr_38%]">
+      <div className="rounded-[26px] border border-white/10 bg-night-3 p-2.5 shadow-[0_40px_80px_-30px_rgba(14,17,22,0.45)]">
+        <div className="grid grid-cols-1 overflow-hidden rounded-[18px] bg-paper sm:grid-cols-[1fr_38%]">
           <div className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div className="h-6 w-28 rounded-full bg-mist sm:w-40" />
@@ -27,7 +27,7 @@ export function ProductMock() {
                   <span
                     key={t}
                     className={`rounded-full px-2 py-1 text-[8px] font-semibold sm:text-[10px] ${
-                      i === 0 ? "bg-ink text-white" : "bg-mist text-muted"
+                      i === 0 ? "bg-ink text-on-ink" : "bg-mist text-muted"
                     }`}
                   >
                     {t}
@@ -43,7 +43,7 @@ export function ProductMock() {
                     i === 0 ? "border-pandan-600 ring-2 ring-pandan-50" : "border-line"
                   }`}
                 >
-                  <div className="aspect-[4/3] rounded-lg" style={{ background: `radial-gradient(circle at 50% 60%, ${it.c} 0 34%, #f5f7f6 35%)` }} />
+                  <div className="aspect-[4/3] rounded-lg" style={{ background: `radial-gradient(circle at 50% 60%, ${it.c} 0 34%, var(--color-mist) 35%)` }} />
                   <p className="mt-1 truncate text-[7px] font-semibold sm:text-[9px]">{it.n}</p>
                   <p className="tnum text-[7px] text-muted sm:text-[9px]">₱{it.p}</p>
                 </div>
@@ -86,7 +86,7 @@ export function ProductMock() {
       </div>
 
       {/* Phone */}
-      <div className="absolute -bottom-10 -right-2 w-[34%] min-w-[128px] max-w-[200px] rounded-[26px] border border-ink/10 bg-ink p-1.5 shadow-[0_30px_60px_-20px_rgba(14,17,22,0.5)] sm:-right-8">
+      <div className="absolute -bottom-10 -right-2 w-[34%] min-w-[128px] max-w-[200px] rounded-[26px] border border-white/10 bg-night-3 p-1.5 shadow-[0_30px_60px_-20px_rgba(14,17,22,0.5)] sm:-right-8">
         <div className="bg-gabi overflow-hidden rounded-[20px] p-3 text-white">
           <div className="mx-auto mb-2 h-1 w-8 rounded-full bg-white/20" />
           <p className="text-[8px] text-white/50 sm:text-[9px]">Main branch · Today</p>

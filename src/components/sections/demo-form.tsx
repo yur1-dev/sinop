@@ -8,7 +8,7 @@ import { btnClass } from "@/components/ui/primitives";
 type State = { status: "idle" | "sending" | "done" | "error"; error?: string };
 
 const field =
-  "mt-2 block min-h-12 w-full rounded-xl border border-line bg-white px-4 text-[16px] text-ink placeholder:text-subtle transition focus:border-pandan-600 focus:outline-none focus:ring-4 focus:ring-pandan-50";
+  "mt-2 block min-h-12 w-full rounded-xl border border-line bg-paper px-4 text-[16px] text-ink placeholder:text-subtle transition focus:border-pandan-600 focus:outline-none focus:ring-4 focus:ring-pandan-50";
 
 export function DemoForm() {
   const [state, setState] = useState<State>({ status: "idle" });
@@ -33,7 +33,7 @@ export function DemoForm() {
 
   if (state.status === "done") {
     return (
-      <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-line bg-white p-8 text-center">
+      <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-line bg-paper p-8 text-center">
         <CheckCircle2 className="size-12 text-pandan-600" />
         <h3 className="mt-5 font-display text-[26px] font-semibold tracking-[-0.02em]">Thank you!</h3>
         <p className="mt-2 max-w-sm text-[15px] text-muted">
@@ -44,7 +44,7 @@ export function DemoForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-2xl border border-line bg-white p-6 md:p-8" noValidate={false}>
+    <form onSubmit={onSubmit} className="rounded-2xl border border-line bg-paper p-6 md:p-8" noValidate={false}>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <label className="block text-[14px] font-medium">
           Your name

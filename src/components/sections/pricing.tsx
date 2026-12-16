@@ -22,7 +22,7 @@ export function Pricing() {
             }
             intro="Per branch. No hardware lock-in, no contracts. Prices are VAT-exclusive."
           />
-          <div role="radiogroup" aria-label="Billing period" className="no-scrollbar inline-flex max-w-full shrink-0 self-start overflow-x-auto rounded-full border border-line bg-white p-1 md:self-end">
+          <div role="radiogroup" aria-label="Billing period" className="no-scrollbar inline-flex max-w-full shrink-0 self-start overflow-x-auto rounded-full border border-line bg-paper p-1 md:self-end">
             {([
               { v: "weekly", l: "Weekly" },
               { v: "monthly", l: "Monthly" },
@@ -35,7 +35,7 @@ export function Pricing() {
                 aria-checked={period === o.v}
                 onClick={() => setPeriod(o.v)}
                 className={`min-h-11 rounded-full px-4 text-[14px] font-semibold transition ${
-                  period === o.v ? "bg-ink text-white" : "text-muted hover:text-ink"
+                  period === o.v ? "bg-ink text-on-ink" : "text-muted hover:text-ink"
                 }`}
               >
                 {o.l}
@@ -54,12 +54,12 @@ export function Pricing() {
                 key={p.id}
                 className={`ticks relative flex flex-col rounded-md border p-7 ${p.featured ? "ticks-light" : ""} ${
                   p.featured
-                    ? "border-ink bg-ink text-white shadow-[0_40px_80px_-40px_rgba(14,17,22,0.6)]"
-                    : "border-ink/15 bg-white"
+                    ? "border-pandan-600 bg-night-3 text-white shadow-[0_40px_80px_-40px_rgba(14,17,22,0.6)]"
+                    : "border-ink/15 bg-paper"
                 }`}
               >
                 {p.featured && (
-                  <span className="absolute right-6 top-6 rounded-full bg-calamansi px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-ink">
+                  <span className="absolute right-6 top-6 rounded-full bg-calamansi px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-night">
                     Most popular
                   </span>
                 )}

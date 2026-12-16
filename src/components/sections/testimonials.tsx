@@ -24,7 +24,7 @@ export function Testimonials() {
         />
         <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3">
           {slots.map((s) => (
-            <figure key={s.biz} className="flex h-full flex-col rounded-2xl border border-dashed border-ink/15 bg-white p-7">
+            <figure key={s.biz} className="flex h-full flex-col rounded-2xl border border-dashed border-ink/15 bg-paper p-7">
               <Quote className="size-6 text-subtle" />
               <blockquote className="mt-5 flex-1 font-display text-[19px] leading-snug tracking-[-0.01em] text-subtle">
                 &ldquo;Reserved for a founding member&apos;s review after their first month on Sinop.&rdquo;

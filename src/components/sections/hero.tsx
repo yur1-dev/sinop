@@ -12,7 +12,7 @@ const specs = ["Works offline", "GCash & Maya QR", "Recipe-based inventory", "Ow
 
 export function Hero() {
   return (
-    <section className="relative -mt-16 overflow-hidden bg-white pt-16 md:-mt-[72px] md:pt-[72px]">
+    <section className="relative -mt-16 overflow-hidden bg-mist pt-16 md:-mt-[72px] md:pt-[72px]">
       <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-70 [mask-image:linear-gradient(#000_30%,transparent_95%)]" />
       <div aria-hidden className="pointer-events-none absolute -right-40 top-0 size-[520px] rounded-full bg-mint/20 blur-[130px]" />
 
@@ -72,7 +72,7 @@ export function Hero() {
       </Container>
 
       {/* spec strip */}
-      <div className="relative overflow-hidden border-y border-ink/15 bg-white py-3.5" aria-label="At a glance">
+      <div className="relative overflow-hidden border-y border-ink/15 bg-mist py-3.5" aria-label="At a glance">
         <div className="marquee flex w-max items-center gap-8 whitespace-nowrap font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-ink-2">
           {[...specs, ...specs].map((s, i) => (
             <span key={i} className="flex items-center gap-8" aria-hidden={i >= specs.length}>
