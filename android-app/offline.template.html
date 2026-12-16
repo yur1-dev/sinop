@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinop</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f5f7f6; --card: #fff; --ink: #0e1116; --muted: #5b6470; --line: #e4e8e6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c1116; --card: #151b23; --ink: #edf1ef; --muted: #9aa4ae; --line: #27303a; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
+  main { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px; text-align: center; }
+  h1 { font-size: 21px; margin-top: 16px; }
+  p { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  a { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 12px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .main { background: #0f7a65; color: #fff; margin-top: 20px; }
+  .alt { border: 1px solid var(--line); color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 512 512" width="56" height="56" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0E1116"/><circle cx="242" cy="270" r="118" fill="none" stroke="#fff" stroke-width="58"/><circle cx="372" cy="140" r="44" fill="#5EE6C3"/></svg>
+  <h1>Can't reach Sinop</h1>
+  <p>Check your Wi-Fi or mobile data, then try again. A paired register keeps selling offline if it was opened online before.</p>
+  <a class="main" href="__START__">Try again</a>
+  <a class="alt" href="__REGISTER__">Open the register</a>
+</main>
+</body>
+</html>

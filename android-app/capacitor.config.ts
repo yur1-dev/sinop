@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from "@capacitor/cli";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // The app is a thin shell: it opens the Sinop web app (so every update ships instantly, no store review)
 // and adds what a browser can't do: Bluetooth receipt printing and push notifications.
@@ -15,19 +16,34 @@ if (isLocal && !["localhost", "10.0.2.2", "127.0.0.1"].includes(url.hostname) &&
 }
 const mode = process.env.SINOP_APP_MODE === "pos" ? "pos" : "owner";
 
+const startPage = `${base}${mode === "owner" ? "/app" : "/pos"}`;
+
+// Without Firebase's config file the push plugin crashes the app when the site asks it to register,
+// so it is only put in the app once that file exists.
+const hasFirebase = existsSync("android/app/google-services.json");
+
+// The screen shown when the site cannot be reached. Written here so it knows the address.
+mkdirSync("www", { recursive: true });
+writeFileSync("www/offline.html", readFileSync("offline.template.html", "utf8").replaceAll("__START__", startPage).replaceAll("__REGISTER__", `${base}/pos`));
+
 const config: CapacitorConfig = {
   // One app, one name, whatever the start page. (The native project must say the same: see android/app/build.gradle and strings.xml.)
   appId: "ph.sinop.app",
   appName: "Sinop",
   webDir: "www",
   server: {
-    url: `${base}${mode === "owner" ? "/app" : "/pos"}`,
+    url: startPage,
+    errorPath: "offline.html",
     cleartext: isLocal,
     // The app may only ever show our own site; anything else opens in the phone's browser.
     allowNavigation: [url.host],
   },
   // Keep the page out from under the status bar (time, signal, battery) and the gesture bar.
-  android: { allowMixedContent: false, adjustMarginsForEdgeToEdge: "force" },
+  android: {
+    allowMixedContent: false,
+    adjustMarginsForEdgeToEdge: "force",
+    includePlugins: ["@capacitor/app", "@capacitor/browser", "capacitor-thermal-printer", ...(hasFirebase ? ["@capacitor/push-notifications"] : [])],
+  },
   plugins: {
     PushNotifications: { presentationOptions: ["badge", "sound", "alert"] },
   },

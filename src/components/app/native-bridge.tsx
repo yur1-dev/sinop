@@ -13,6 +13,10 @@ type PushPlugin = {
   addListener(ev: string, fn: (e: never) => void): Promise<{ remove: () => void }>;
 };
 
+// OFF until Firebase is set up. Calling register() in an APK without google-services.json kills the whole app
+// (a native crash that try/catch cannot stop), so this stays opt-in.
+const PUSH_ENABLED = process.env.NEXT_PUBLIC_PUSH_ENABLED === "1";
+
 /**
  * Inside the Android app only: asks for notification permission, sends this phone's push token to Sinop,
  * and opens the right page when the owner taps a notification. Renders nothing; does nothing in a normal browser.
@@ -20,7 +24,7 @@ type PushPlugin = {
 export function NativeBridge() {
   const router = useRouter();
   useEffect(() => {
-    if (!isNative()) return;
+    if (!PUSH_ENABLED || !isNative()) return;
     const push = (window as unknown as { Capacitor?: { Plugins?: { PushNotifications?: PushPlugin } } }).Capacitor?.Plugins?.PushNotifications;
     if (!push) return;
     const handles: { remove: () => void }[] = [];
