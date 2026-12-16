@@ -8,6 +8,7 @@ import { checkVoucher } from "@/server/actions/register";
 import { Button } from "@/components/app/ui/button";
 import { QtyStepper, Segmented } from "@/components/app/ui/controls";
 import { EmptyState } from "@/components/app/ui/feedback";
+import { useT } from "@/components/app/lang-provider";
 
 export function CartPanel({
   lines,
@@ -43,6 +44,7 @@ export function CartPanel({
   voucher?: VoucherDef | null;
   onVoucher?: (v: VoucherDef | null) => void;
 }) {
+  const t = useT();
   const [code, setCode] = useState("");
   const [vErr, setVErr] = useState("");
   const [vBusy, setVBusy] = useState(false);
@@ -114,7 +116,7 @@ export function CartPanel({
 
       <div className="min-h-0 flex-1 overflow-y-auto border-y border-line px-5">
         {lines.length === 0 ? (
-          <EmptyState icon={<ShoppingBag className="size-6" />} title="Wala pang order." body="Tap an item to start. Unang benta, tara!" />
+          <EmptyState icon={<ShoppingBag className="size-6" />} title={t("cart.empty.title")} body={t("cart.empty.body")} />
         ) : (
           <ul className="divide-y divide-line">
             {lines.map((l) => (

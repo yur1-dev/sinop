@@ -5,7 +5,7 @@ import { Reveal } from "@/components/ui/reveal";
 const features = [
   {
     icon: ReceiptText,
-    title: "Mabilis na kaha",
+    title: "A fast register",
     body: "Tap, customize, charge. Sizes, milk, sugar level, add-ons, dine-in or takeout, SC/PWD discount, split cash + GCash. Prints receipts and kitchen tickets on any thermal printer.",
     tag: "POS",
     span: "md:col-span-2",
@@ -19,25 +19,25 @@ const features = [
   },
   {
     icon: Vault,
-    title: "Sakto ang kaha, every night",
+    title: "The drawer adds up, every night",
     body: "Open with starting cash, log paid-ins and paid-outs, close the shift. Sinop shows the variance and who voided what.",
     tag: "Cash control",
   },
   {
     icon: Smartphone,
-    title: "Bantay kahit wala ka",
+    title: "Keep watch from anywhere",
     body: "Live sales, cash on hand, voids and low stock on your phone. Add it to your home screen like an app.",
     tag: "Owner app",
   },
   {
     icon: WifiOff,
-    title: "Nawalan ng Wi-Fi? Tuloy ang benta.",
+    title: "Wi-Fi down? Keep selling.",
     body: "Keep selling and printing offline. Sinop syncs everything once you're back online.",
     tag: "Offline",
   },
   {
     icon: Globe,
-    title: "Hanapin ka sa Google",
+    title: "Get found on Google",
     body: "A website with your menu synced from the POS, Google Business Profile done right, and an online ordering link with a table QR.",
     tag: "Online presence",
     span: "md:col-span-2",

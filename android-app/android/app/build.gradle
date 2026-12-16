@@ -4,7 +4,7 @@ android {
     namespace "ph.sinop.register"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ph.sinop.register"
+        applicationId "ph.sinop.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

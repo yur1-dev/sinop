@@ -35,7 +35,7 @@ export function DemoForm() {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-line bg-white p-8 text-center">
         <CheckCircle2 className="size-12 text-pandan-600" />
-        <h3 className="mt-5 font-display text-[26px] font-semibold tracking-[-0.02em]">Salamat po!</h3>
+        <h3 className="mt-5 font-display text-[26px] font-semibold tracking-[-0.02em]">Thank you!</h3>
         <p className="mt-2 max-w-sm text-[15px] text-muted">
           We&apos;ll message you within one working day to schedule your free visit.
         </p>
@@ -92,7 +92,7 @@ export function DemoForm() {
             name="message"
             rows={3}
             className={`${field} py-3`}
-            placeholder="Hal. 2 branches, gumagamit pa ng notebook, gusto ng GCash…"
+            placeholder="e.g. 2 branches, still using a notebook, want GCash…"
           />
         </label>
         {/* Honeypot */}

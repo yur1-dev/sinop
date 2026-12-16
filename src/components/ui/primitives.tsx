@@ -57,7 +57,7 @@ export function SectionHeading({
   className?: string;
   dark?: boolean;
 }) {
-  // "03 · Para kanino" becomes  [ 03 ] ——— PARA KANINO
+  // "03 · Who it is for" becomes  [ 03 ] ——— WHO IT IS FOR
   const [num, ...rest] = label.split(" · ");
   const name = rest.join(" · ");
   return (

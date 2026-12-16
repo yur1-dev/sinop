@@ -5,14 +5,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, BarChart3, Boxes, Building2, Globe, Home, LayoutGrid, LogOut, Settings, UtensilsCrossed } from "lucide-react";
 import { logout } from "@/server/actions/auth";
+import { useT } from "@/components/app/lang-provider";
+import type { Key } from "@/lib/i18n";
 
 /** The few things you open all day. Everything else lives under Settings. */
-const NAV = [
-  { href: "/app", label: "Home", Icon: Home },
-  { href: "/app/menu", label: "Menu", Icon: UtensilsCrossed },
-  { href: "/app/online", label: "Online", Icon: Globe },
-  { href: "/app/reports", label: "Reports", Icon: BarChart3 },
-  { href: "/app/stock", label: "Stock", Icon: Boxes },
+const NAV: { href: string; label: Key; Icon: typeof Home }[] = [
+  { href: "/app", label: "nav.home", Icon: Home },
+  { href: "/app/menu", label: "nav.menu", Icon: UtensilsCrossed },
+  { href: "/app/online", label: "nav.online", Icon: Globe },
+  { href: "/app/reports", label: "nav.reports", Icon: BarChart3 },
+  { href: "/app/stock", label: "nav.stock", Icon: Boxes },
 ];
 /** Phones have less room: Online moves into Settings there. */
 const PILL = ["/app", "/app/menu", "/app/reports", "/app/stock"];
@@ -36,11 +38,16 @@ export function OfficeShell({
   isHq: boolean;
 }) {
   const path = usePathname();
+  const t = useT();
   const isOn = (href: string) => (href === "/app" ? path === "/app" : path.startsWith(href));
   const inSettings = SETTINGS_PAGES.some((p) => path.startsWith(p));
   const subPage = inSettings && !path.startsWith("/app/settings");
   const subPageOfSettings = path.startsWith("/app/settings/") ;
-  const rail = [...NAV, { href: "/app/settings", label: "Settings", Icon: Settings }, ...(isHq ? [{ href: "/hq", label: "HQ", Icon: Building2 }] : [])];
+  const rail: { href: string; label: string; Icon: typeof Home }[] = [
+    ...NAV.map((n) => ({ ...n, label: t(n.label) })),
+    { href: "/app/settings", label: t("nav.settings"), Icon: Settings },
+    ...(isHq ? [{ href: "/hq", label: "HQ", Icon: Building2 }] : []),
+  ];
   const railOn = (href: string) => (href === "/app/settings" ? inSettings : isOn(href));
 
   return (
@@ -68,7 +75,7 @@ export function OfficeShell({
             className="mt-2 flex w-[72px] flex-col items-center gap-1 rounded-2xl py-2.5 text-[11px] font-semibold text-pandan-600 transition hover:bg-pandan-50"
           >
             <LayoutGrid className="size-5" aria-hidden />
-            Register
+            {t("nav.register")}
           </Link>
         </nav>
         <form action={logout}>
@@ -108,7 +115,8 @@ export function OfficeShell({
       <nav aria-label="Back office" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-[480px] items-center gap-2 px-3">
           <div className="pointer-events-auto flex h-16 min-w-0 flex-1 items-center justify-between gap-1 rounded-full bg-ink p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-on-ink/10">
-            {[...NAV.filter((i) => PILL.includes(i.href)), { href: "/pos", label: "Register", Icon: LayoutGrid }].map(({ href, label, Icon }) => {
+            {[...NAV.filter((i) => PILL.includes(i.href)), { href: "/pos", label: "nav.register" as Key, Icon: LayoutGrid }].map(({ href, label: key, Icon }) => {
+              const label = t(key);
               const on = href !== "/pos" && isOn(href);
               return (
                 <Link
@@ -128,7 +136,7 @@ export function OfficeShell({
           </div>
           <Link
             href="/app/settings"
-            aria-label="Settings"
+            aria-label={t("nav.settings")}
             aria-current={inSettings || isOn("/app/online") ? "page" : undefined}
             className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-on-ink/10 transition ${
               inSettings || isOn("/app/online") ? "bg-paper text-ink ring-ink/20" : "bg-ink text-on-ink"

@@ -78,7 +78,7 @@ export function OrderReceipt({ data, className = "" }: { data: ReceiptData; clas
       )}
       <hr className="my-2 border-dashed border-subtle" />
       <p className="text-center text-[10px] uppercase leading-snug">This document is not valid for claim of input tax.</p>
-      <p className="mt-2 text-center">Salamat po! · powered by Sinop</p>
+      <p className="mt-2 text-center">Thank you! · powered by Sinop</p>
     </div>
   );
 }

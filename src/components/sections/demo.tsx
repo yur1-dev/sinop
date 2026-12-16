@@ -13,7 +13,7 @@ export function Demo() {
             label="08 · Book a visit"
             title={
               <>
-                Kape tayo. <Accent>Libre ang setup visit.</Accent>
+                Let's talk over coffee. <Accent>The setup visit is free.</Accent>
               </>
             }
             intro="Tell us about your shop. We'll visit, look at how you sell today, check your Google listing, and show you Sinop on a real tablet. No pressure to sign up."

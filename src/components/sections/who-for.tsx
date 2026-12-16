@@ -16,7 +16,7 @@ export function WhoFor() {
     <section id="who" className="border-t border-ink/15 py-24 md:py-32">
       <Container>
         <SectionHeading
-          label="03 · Para kanino"
+          label="03 · Who it's for"
           title={
             <>
               Made for the shop where the owner <Accent>still works the counter.</Accent>

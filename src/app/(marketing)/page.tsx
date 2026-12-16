@@ -1,5 +1,6 @@
 import { SiteNavbar } from "@/components/layout/site-navbar";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { AppBand } from "@/components/sections/app-band";
 import { Hero } from "@/components/sections/hero";
 import { Features } from "@/components/sections/features";
 import { HowItWorks } from "@/components/sections/how-it-works";
@@ -56,6 +57,7 @@ export default function HomePage() {
         <Pricing />
         <Bundle />
         <Testimonials />
+        <AppBand />
         <Faq />
         <Demo />
       </main>
