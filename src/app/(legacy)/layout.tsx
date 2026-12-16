@@ -1,29 +1,8 @@
 import type { Metadata } from "next";
-import { Yanone_Kaffeesatz, DM_Sans, Cinzel } from "next/font/google";
 import "../globals.css";
+import "@/styles/fonts/legacy.css";
 import NavbarWrapper from "@/components/NavbarWrapper";
 import FeaturedPopup from "@/components/FeaturedPopup";
-
-const yanone = Yanone_Kaffeesatz({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-yanone",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "800"],
-  variable: "--font-dm",
-  display: "swap",
-});
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-cinzel",
-  display: "swap",
-});
 
 export const viewport = {
   themeColor: "#0b1510",
@@ -74,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${yanone.variable} ${dmSans.variable} ${cinzel.variable}`}
+      className="legacy-fonts"
     >
       <body>
         <NavbarWrapper />

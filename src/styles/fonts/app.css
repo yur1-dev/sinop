@@ -1,0 +1,142 @@
+/* Fonts kept in the repo so a build never depends on reaching Google Fonts. All are OFL licensed. */
+@font-face{
+  font-family:Instrument Sans;
+  font-style:normal;
+  font-weight:400;
+  font-stretch:100%;
+  font-display:swap;
+  src:url(./adb45196eddef626-s.woff2) format("woff2");
+  unicode-range:u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff;
+}
+@font-face{
+  font-family:Instrument Sans;
+  font-style:normal;
+  font-weight:400;
+  font-stretch:100%;
+  font-display:swap;
+  src:url(./26d0ba92e140f0dc-s.p.woff2) format("woff2");
+  unicode-range:u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd;
+}
+@font-face{
+  font-family:Instrument Sans;
+  font-style:normal;
+  font-weight:500;
+  font-stretch:100%;
+  font-display:swap;
+  src:url(./adb45196eddef626-s.woff2) format("woff2");
+  unicode-range:u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff;
+}
+@font-face{
+  font-family:Instrument Sans;
+  font-style:normal;
+  font-weight:500;
+  font-stretch:100%;
+  font-display:swap;
+  src:url(./26d0ba92e140f0dc-s.p.woff2) format("woff2");
+  unicode-range:u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd;
+}
+@font-face{
+  font-family:Instrument Sans;
+  font-style:normal;
+  font-weight:600;
+  font-stretch:100%;
+  font-display:swap;
+  src:url(./adb45196eddef626-s.woff2) format("woff2");
+  unicode-range:u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff;
+}
+@font-face{
+  font-family:Instrument Sans;
+  font-style:normal;
+  font-weight:600;
+  font-stretch:100%;
+  font-display:swap;
+  src:url(./26d0ba92e140f0dc-s.p.woff2) format("woff2");
+  unicode-range:u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd;
+}
+@font-face{
+  font-family:Instrument Sans Fallback;
+  src:local("Arial");
+  ascent-override:94.42%;
+  descent-override:24.33%;
+  line-gap-override:0.00%;
+  size-adjust:102.74%;
+}
+@font-face{
+  font-family:"Instrument Serif";
+  font-style:italic;
+  font-weight:400;
+  font-display:swap;
+  src:url(./5ece437c7024c161-s.woff2) format("woff2");
+  unicode-range:u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff;
+}
+@font-face{
+  font-family:"Instrument Serif";
+  font-style:italic;
+  font-weight:400;
+  font-display:swap;
+  src:url(./9cc5b37ab1350db7-s.p.woff2) format("woff2");
+  unicode-range:u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd;
+}
+@font-face{
+  font-family:"Instrument Serif Fallback";
+  src:local("Times New Roman");
+  ascent-override:117.94%;
+  descent-override:36.93%;
+  line-gap-override:0.00%;
+  size-adjust:83.94%;
+}
+@font-face{
+  font-family:Inter;
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+  src:url(./5d8150c9c1980af3-s.woff2) format("woff2");
+  unicode-range:u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff;
+}
+@font-face{
+  font-family:Inter;
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+  src:url(./586e57b3d60ee73a-s.p.woff2) format("woff2");
+  unicode-range:u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd;
+}
+@font-face{
+  font-family:Inter Fallback;
+  src:local("Arial");
+  ascent-override:90.44%;
+  descent-override:22.52%;
+  line-gap-override:0.00%;
+  size-adjust:107.12%;
+}
+@font-face{
+  font-family:JetBrains Mono;
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+  src:url(./ad50a964c4297b83-s.woff2) format("woff2");
+  unicode-range:u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff;
+}
+@font-face{
+  font-family:JetBrains Mono;
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+  src:url(./a36735a804b49f85-s.p.woff2) format("woff2");
+  unicode-range:u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd;
+}
+@font-face{
+  font-family:JetBrains Mono Fallback;
+  src:local("Arial");
+  ascent-override:75.79%;
+  descent-override:22.29%;
+  line-gap-override:0.00%;
+  size-adjust:134.59%;
+}
+
+.sinop-fonts {
+  --font-isans: 'Instrument Sans', 'Instrument Sans Fallback';
+  --font-iserif: 'Instrument Serif', 'Instrument Serif Fallback';
+  --font-inter: 'Inter', 'Inter Fallback';
+  --font-jbmono: 'JetBrains Mono', 'JetBrains Mono Fallback';
+}
