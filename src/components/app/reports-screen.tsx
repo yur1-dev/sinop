@@ -82,7 +82,7 @@ export function ReportsScreen() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <h2 className="font-display text-[18px] font-semibold tracking-[-0.02em]">Shift 1 close</h2>
-                <StatusBadge status="success">Sakto ang kaha</StatusBadge>
+                <StatusBadge status="success">Cash matches</StatusBadge>
               </div>
               <Button variant="ghost" size="sm">
                 <Printer className="size-4" /> Print X-reading

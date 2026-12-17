@@ -73,7 +73,7 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
       <p className="text-center font-mono text-[12px] uppercase tracking-[0.08em] text-mint">{registerName}</p>
       <h1 className="mt-2 text-center font-display text-[26px] font-semibold tracking-[-0.03em]">Hi, {who.name.split(" ")[0]}. Enter your PIN</h1>
 
-      <div className="mt-6 flex h-6 justify-center gap-3" aria-live="polite" aria-label={`${pin.length} digits entered`}>
+      <div className="mt-4 flex h-6 justify-center gap-3" aria-live="polite" aria-label={`${pin.length} digits entered`}>
         {Array.from({ length: max }).map((_, i) => (
           <span key={i} className={`size-3.5 rounded-full transition ${i < pin.length ? "bg-mint" : "bg-white/15"}`} />
         ))}
@@ -88,7 +88,7 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
             key={k}
             type="button"
             onClick={() => setPin((p) => (p.length < max ? p + k : p))}
-            className="h-[72px] rounded-2xl bg-night-2 font-display text-[26px] font-semibold transition hover:bg-night-3 active:scale-95"
+            className="h-[clamp(52px,8.4dvh,72px)] rounded-2xl bg-night-2 font-display text-[26px] font-semibold transition hover:bg-night-3 active:scale-95"
           >
             {k}
           </button>
@@ -99,14 +99,14 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
             setWho(staff.length === 1 ? who : null);
             setPin("");
           }}
-          className="h-[72px] rounded-2xl text-[14px] font-semibold text-white/60 transition hover:bg-night-2"
+          className="h-[clamp(52px,8.4dvh,72px)] rounded-2xl text-[14px] font-semibold text-white/60 transition hover:bg-night-2"
         >
           {staff.length === 1 ? "Clear" : "Back"}
         </button>
         <button
           type="button"
           onClick={() => setPin((p) => (p.length < max ? p + "0" : p))}
-          className="h-[72px] rounded-2xl bg-night-2 font-display text-[26px] font-semibold transition hover:bg-night-3 active:scale-95"
+          className="h-[clamp(52px,8.4dvh,72px)] rounded-2xl bg-night-2 font-display text-[26px] font-semibold transition hover:bg-night-3 active:scale-95"
         >
           0
         </button>
@@ -114,7 +114,7 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
           type="button"
           aria-label="Delete digit"
           onClick={() => setPin((p) => p.slice(0, -1))}
-          className="flex h-[72px] items-center justify-center rounded-2xl text-white/70 transition hover:bg-night-2"
+          className="flex h-[clamp(52px,8.4dvh,72px)] items-center justify-center rounded-2xl text-white/70 transition hover:bg-night-2"
         >
           <Delete className="size-6" />
         </button>

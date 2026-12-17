@@ -4,7 +4,7 @@ import { Reveal } from "@/components/ui/reveal";
 const steps = [
   {
     n: "01",
-    title: "Libreng check-up",
+    title: "Free check-up",
     body: "We visit your shop, look at how you sell today, and check your Google Maps listing. No pitch until we understand your counter.",
   },
   {

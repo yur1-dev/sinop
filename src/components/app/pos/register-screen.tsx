@@ -273,7 +273,7 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
             </div>
             <MenuBoard sections={sections} countFor={countFor} onSelect={select} />
             {items.length === 0 && <p className="px-4 pb-32 text-center text-[15px] text-muted">{t("register.noMenu")}</p>}
-            {items.length > 0 && sections.length === 0 && <p className="px-4 pb-32 text-center text-[15px] text-muted">Walang item na &ldquo;{q}&rdquo;.</p>}
+            {items.length > 0 && sections.length === 0 && <p className="px-4 pb-32 text-center text-[15px] text-muted">No items match &ldquo;{q}&rdquo;.</p>}
           </section>
 
           <aside aria-label="Current order" className="hidden min-h-0 border-l border-line bg-paper lg:block">

@@ -86,15 +86,15 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
       if (why) throw new UserError(why);
     }
     const priced = priceOrder(input, menu, { canPromo: staff.role !== "cashier", voucher: voucher ? toDef(voucher) : null });
+    if (priced.payment.ref) {
+      const dup = await Order.exists({ businessId: bid, "payment.ref": priced.payment.ref, status: "paid" });
+      if (dup) throw new UserError("That reference number was already used on another order.");
+    }
+
     let claimed = false;
     if (voucher) {
       claimed = await claimVoucher(staff.businessId, voucher._id);
       if (!claimed) throw new UserError("That voucher has been used up.");
-    }
-
-    if (priced.payment.ref) {
-      const dup = await Order.exists({ businessId: bid, "payment.ref": priced.payment.ref, status: "paid" });
-      if (dup) throw new UserError("That reference number was already used on another order.");
     }
 
     const base = {

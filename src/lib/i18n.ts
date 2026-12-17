@@ -29,7 +29,7 @@ const en = {
   "theme.light": "Light",
   "theme.dark": "Dark",
   "lang.prompt.title": "Want Sinop in Filipino?",
-  "lang.prompt.body": "Gusto mo bang gamitin ang Sinop sa Filipino? You can change this anytime in Settings.",
+  "lang.prompt.body": "You can change this anytime in Settings.",
   "lang.prompt.yes": "Yes, Filipino",
   "lang.prompt.no": "Keep English",
 } as const;

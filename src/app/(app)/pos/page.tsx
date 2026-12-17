@@ -24,9 +24,9 @@ export const dynamic = "force-dynamic";
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-night px-4 py-10 text-white">
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-night px-4 py-5 text-white">
       <LockOffice />
-      <Image src="/brand/lockup-dark.svg" alt="Sinop" width={120} height={34} className="mb-10" priority />
+      <Image src="/brand/lockup-dark.svg" alt="Sinop" width={120} height={34} className="mb-6" priority />
       {children}
     </main>
   );
@@ -184,12 +184,12 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
         </Link>
       )}
       {ownerHere && (
-        <Link href="/unlock?next=/app" className={buttonClass("ghost", "lg", "mt-6 gap-2 border-white/15 bg-transparent text-white hover:bg-white/[0.06]")}>
-          <LayoutDashboard className="size-4" aria-hidden /> Back office
+        <Link href="/unlock?next=/app" className="mt-1 inline-flex min-h-11 items-center gap-2 px-4 text-[13px] font-semibold text-white/55 hover:text-white">
+          <LayoutDashboard className="size-4" aria-hidden /> Owner: back office
         </Link>
       )}
       {ownerHere && (
-        <Link href="/unlock?next=/app/staff" className="mt-4 inline-flex min-h-11 items-center px-4 text-center text-[13px] text-white/55 hover:text-white">
+        <Link href="/unlock?next=/app/staff" className="inline-flex min-h-11 items-center px-4 text-center text-[13px] text-white/45 hover:text-white">
           {all} of {max === Infinity ? "unlimited" : max} staff · Manage
         </Link>
       )}

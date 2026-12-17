@@ -66,12 +66,12 @@ export function OwnerScreen() {
         </div>
 
         <section className="rounded-3xl border border-white/[0.06] bg-night-2 p-5">
-          <h2 className="mb-4 font-display text-[17px] font-semibold tracking-[-0.02em]">Bayad by method</h2>
+          <h2 className="mb-4 font-display text-[17px] font-semibold tracking-[-0.02em]">Payments by method</h2>
           <StackedBar parts={PAYMENT_MIX} theme="dark" label="Payments by method" />
         </section>
 
         <section className="rounded-3xl border border-white/[0.06] bg-night-2 p-5">
-          <h2 className="mb-4 font-display text-[17px] font-semibold tracking-[-0.02em]">Ano&apos;ng nangyari today</h2>
+          <h2 className="mb-4 font-display text-[17px] font-semibold tracking-[-0.02em]">What happened today</h2>
           <ul className="space-y-3">
             {ALERTS.map((a) => {
               const { Icon, cls } = alertIcon[a.kind];
@@ -134,7 +134,7 @@ export function OwnerScreen() {
       <aside className="hidden max-w-sm lg:block">
         <p className="label">[ Owner app · PWA ]</p>
         <h1 className="mt-4 font-display text-[40px] font-semibold leading-[1.02] tracking-[-0.035em]">
-          Bantay kahit <em className="font-serif font-normal italic">wala ka.</em>
+          Watch your shop <em className="font-serif font-normal italic">even when you&apos;re away.</em>
         </h1>
         <p className="mt-4 text-[16px] leading-relaxed text-muted">
           Live sales, cash on hand, voids and low stock. Installs to the home screen from the browser, so there&apos;s no app store wait. Dark theme so it&apos;s easy on the eyes at closing time.

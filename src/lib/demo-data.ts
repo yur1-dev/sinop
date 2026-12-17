@@ -132,5 +132,5 @@ export const KPIS = {
 export const ALERTS = [
   { kind: "warning" as const, title: "Oat milk is low", body: "900 ml left. Usually lasts until 3 PM.", time: "2:41 PM" },
   { kind: "danger" as const, title: "1 void: Iced Mocha ₱165", body: "By Joy · reason: wrong order · approved by Mark", time: "1:12 PM" },
-  { kind: "success" as const, title: "Shift 1 closed, sakto ang kaha", body: "₱0.00 variance · ₱9,210 cash counted", time: "12:00 PM" },
+  { kind: "success" as const, title: "Shift 1 closed, cash matches", body: "₱0.00 variance · ₱9,210 cash counted", time: "12:00 PM" },
 ];

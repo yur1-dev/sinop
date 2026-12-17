@@ -402,6 +402,24 @@ await t("tracking needs the right shop AND the secret token; duplicate numbers r
   await assert.rejects(m.OnlineOrder.create(mk(A, 1, "tokenCCCCCCCCCCCCCCCC")), /duplicate|E11000/);
   assert.equal(JSON.stringify(mine).includes("09171234567"), false, "customer phone never goes back to the tracking page");
 });
+await t("voiding a sale: out of the drawer, stock and voucher returned, only once, only its own shift and business", async () => {
+  const { voidPaidOrder } = await import("../src/server/sales");
+  const { summarizeShift } = await import("../src/server/register");
+  const stock = await m.StockItem.create({ businessId: A._id, name: "Void beans", unit: "g", qty: 82 });
+  const v = await m.Voucher.create({ businessId: A._id, code: "VOIDME", kind: "amount", value: 500, uses: 1 });
+  const shiftId = oid("0123456789abcdef01234567");
+  const o = await m.Order.create({ businessId: A._id, branchId: shiftId, registerId: shiftId, shiftId, seq: 90001, clientId: "void-test", orderType: "takeout", lines: [{ itemId: plain._id, name: "x", qty: 1, basePrice: 10000, unitPrice: 10000, total: 10000 }], subtotal: 10000, discount: { kind: "voucher", amount: 500, idNo: "VOIDME" }, total: 9500, payment: { method: "cash", tendered: 10000, change: 500 }, cashier: { kind: "user", id: "1", name: "Ana" } });
+  await m.StockMove.create({ businessId: A._id, stockId: stock._id, delta: -18, reason: "sale", ref: "00090001", by: "Ana" });
+  const by = { kind: "user" as const, id: "1", name: "Ana" };
+  assert.equal((await summarizeShift(String(A._id), String(shiftId))).cashSales, 9500);
+  assert.equal(await voidPaidOrder(String(B._id), String(shiftId), String(o._id), by, "wrong"), null);
+  assert.equal(await voidPaidOrder(String(A._id), String(B._id), String(o._id), by, "wrong"), null);
+  assert.ok(await voidPaidOrder(String(A._id), String(shiftId), String(o._id), by, "wrong item"));
+  assert.equal(await voidPaidOrder(String(A._id), String(shiftId), String(o._id), by, "again"), null);
+  assert.equal((await summarizeShift(String(A._id), String(shiftId))).cashSales, 0);
+  assert.equal(((await m.StockItem.findOne({ businessId: A._id, _id: stock._id }).lean()) as unknown as { qty: number }).qty, 100);
+  assert.equal(((await m.Voucher.findOne({ businessId: A._id, _id: v._id }).lean()) as unknown as { uses: number }).uses, 0);
+});
 await t("ordering is on until the owner saves it off", async () => {
   const { onlineSettings } = await import("../src/server/online-rules");
   assert.equal(onlineSettings({ enabled: false }).enabled, true);

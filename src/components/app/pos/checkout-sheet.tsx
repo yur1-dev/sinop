@@ -32,7 +32,7 @@ export function CheckoutSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Bayad"
+      title="Payment"
       subtitle={
         <>
           Order {orderNo} · Total <b className="tnum text-ink">{peso(total)}</b>
@@ -73,10 +73,10 @@ function CheckoutBody({
       <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[1fr_300px]">
         <div className="flex flex-col items-start">
           <CheckCircle2 className="size-12 text-pandan-600" />
-          <p className="mt-4 font-display text-[28px] font-semibold tracking-[-0.03em]">Bayad na!</p>
+          <p className="mt-4 font-display text-[28px] font-semibold tracking-[-0.03em]">Paid!</p>
           {method === "cash" ? (
             <p className="mt-2 text-[17px]">
-              Sukli: <b className="tnum font-display text-[32px] tracking-[-0.03em]">{peso(change)}</b>
+              Change: <b className="tnum font-display text-[32px] tracking-[-0.03em]">{peso(change)}</b>
             </p>
           ) : (
             <p className="mt-2 text-[15px] text-muted">
@@ -142,7 +142,7 @@ function CheckoutBody({
               {peso(tendered)}
             </p>
             <p className={`tnum text-[14px] font-semibold ${tendered >= total ? "text-pandan-700" : "text-subtle"}`}>
-              {tendered >= total ? `Sukli ${peso(change)}` : `Kulang ${peso(total - tendered)}`}
+              {tendered >= total ? `Change ${peso(change)}` : `Still to pay ${peso(total - tendered)}`}
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2">

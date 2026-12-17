@@ -28,7 +28,7 @@ export function Demo() {
             <li className="flex items-start gap-3">
               <MessageCircle className="mt-0.5 size-5 shrink-0 text-pandan-600" />
               <a href={siteConfig.contact.messenger} className="hover:text-pandan-600" target="_blank" rel="noreferrer">
-                <b className="font-semibold">Messenger:</b> <span className="text-muted">mas mabilis dito</span>
+                <b className="font-semibold">Messenger:</b> <span className="text-muted">fastest way to reach us</span>
               </a>
             </li>
             <li className="flex items-start gap-3">

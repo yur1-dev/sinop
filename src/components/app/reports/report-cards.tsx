@@ -1,6 +1,7 @@
 import { AlertTriangle, BadgePercent, CheckCircle2, ChevronDown, Clock } from "lucide-react";
 import { dayLabel } from "@/lib/report-range";
 import { peso } from "@/lib/money";
+import { CloseShiftFromOffice } from "./close-shift";
 
 export function DiscountRows({ rows }: { rows: { kind: string; label: string; off: string; orders: number; amount: number }[] }) {
   if (rows.length === 0) return <p className="text-[14px] text-muted">No discounts given.</p>;
@@ -145,6 +146,7 @@ export function ShiftCards({ shifts }: { shifts: Shift[] }) {
                   </div>
                 ))}
               </dl>
+              {s.status === "open" && <CloseShiftFromOffice shiftId={s.id} who={s.openedBy} />}
             </div>
           </li>
         );

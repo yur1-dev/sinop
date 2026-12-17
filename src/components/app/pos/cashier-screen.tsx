@@ -120,7 +120,7 @@ export function CashierScreen() {
                 <MenuTile key={m.id} item={m} inCart={countFor(m.id)} onSelect={select} />
               ))}
             </div>
-            {items.length === 0 && <p className="py-16 text-center text-[15px] text-muted">Walang item na &ldquo;{q}&rdquo;.</p>}
+            {items.length === 0 && <p className="py-16 text-center text-[15px] text-muted">No items match &ldquo;{q}&rdquo;.</p>}
           </div>
         </section>
 

@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
   };
 
   if (!data.name || !data.business || !data.city || !data.contact) {
-    return NextResponse.json({ error: "Pakikumpleto po ang name, business, city at contact." }, { status: 400 });
+    return NextResponse.json({ error: "Please fill in your name, business, city and contact number." }, { status: 400 });
   }
   if (!TYPES.includes(data.businessType as (typeof TYPES)[number])) {
     return NextResponse.json({ error: "Please choose your business type." }, { status: 400 });
@@ -57,6 +57,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (err) {
     console.error("[demo-requests] failed:", err);
-    return NextResponse.json({ error: "Hindi na-save. Please message us on Messenger instead." }, { status: 500 });
+    return NextResponse.json({ error: "That didn't save. Please message us on Messenger instead." }, { status: 500 });
   }
 }

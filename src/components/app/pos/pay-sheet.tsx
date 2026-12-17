@@ -42,7 +42,7 @@ export function PaySheet({
     <Sheet
       open={open}
       onClose={done ? onNewOrder : onClose}
-      title={done ? "Bayad na!" : "Bayad"}
+      title={done ? "Paid!" : "Payment"}
       subtitle={
         done ? (
           <>{receipt.provisional ? `Saved offline · ${receipt.receiptNo}` : `Receipt ${receipt.receiptNo}`}</>
@@ -145,7 +145,7 @@ function Pay({ total, discount, onSubmit }: { total: number; discount: DiscountK
               {peso(tendered)}
             </p>
             <p className={`tnum text-[14px] font-semibold ${tendered >= total ? "text-pandan-700" : "text-subtle"}`}>
-              {tendered >= total ? `Sukli ${peso(change)}` : `Kulang ${peso(total - tendered)}`}
+              {tendered >= total ? `Change ${peso(change)}` : `Still to pay ${peso(total - tendered)}`}
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -215,7 +215,7 @@ function Done({ receipt, onPrint, onNewOrder }: { receipt: ReceiptData; onPrint:
         <CheckCircle2 className="size-12 text-pandan-600" aria-hidden />
         {p.method === "cash" ? (
           <p className="mt-4 text-[17px]">
-            Sukli: <b className="tnum font-display text-[32px] tracking-[-0.03em]">{peso(p.change)}</b>
+            Change: <b className="tnum font-display text-[32px] tracking-[-0.03em]">{peso(p.change)}</b>
           </p>
         ) : (
           <p className="mt-4 text-[15px] text-muted">

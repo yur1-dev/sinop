@@ -56,7 +56,7 @@ export function ReceiptPreview({
       )}
       <Row l="TOTAL" r={peso(t.total)} b />
       <Row l={method === "cash" ? "Cash" : method === "gcash" ? "GCash" : "Maya"} r={(tendered / 100).toFixed(2)} />
-      {method === "cash" && <Row l="Sukli" r={((tendered - t.total) / 100).toFixed(2)} />}
+      {method === "cash" && <Row l="Change" r={((tendered - t.total) / 100).toFixed(2)} />}
       {discount === "sc" || discount === "pwd" ? (
         <p className="mt-2">ID No: ____________ Sig: _______</p>
       ) : null}

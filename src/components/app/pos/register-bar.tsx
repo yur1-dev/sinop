@@ -11,6 +11,7 @@ import { lockRegister } from "@/server/actions/pos";
 import { buttonClass, Button } from "@/components/app/ui/button";
 import { Field, FormMessage, inputClass, SubmitButton } from "@/components/app/ui/form";
 import { Sheet } from "@/components/app/ui/sheet";
+import { SalesButton } from "./sales-sheet";
 import { PrinterButton } from "./printer-sheet";
 
 const timeText = (iso: string) =>
@@ -52,6 +53,7 @@ export function RegisterBar({
             <LayoutDashboard className="size-4" aria-hidden /> <span className="hidden sm:inline">Back office</span>
           </Link>
         )}
+        <SalesButton />
         <PrinterButton />
         <Button variant="ghost" size="md" onClick={() => setClosing(true)} className="min-h-11">
           <Power className="size-4" aria-hidden /> <span className="hidden sm:inline">Close shift</span>
