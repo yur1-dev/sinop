@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
-import { Building2, ChevronRight, Settings, Store, Users } from "lucide-react";
+import { Building2, ChevronRight, Settings, Store, UserRound, Users } from "lucide-react";
 import { Sheet } from "@/components/app/ui/sheet";
 
 /** The owner's avatar at the top right: who's signed in, and the way to manage it. */
@@ -24,6 +24,7 @@ export function ProfileMenu({
   const close = useCallback(() => setOpen(false), []);
   const initial = userName.trim().slice(0, 1).toUpperCase() || "?";
   const links = [
+    { href: "/app/settings/account", label: "Edit my profile", Icon: UserRound },
     { href: "/app/settings/profile", label: "Business profile", Icon: Store },
     { href: "/app/staff", label: "Staff and PINs", Icon: Users },
     { href: "/app/settings", label: "Settings and log out", Icon: Settings },

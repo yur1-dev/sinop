@@ -1,17 +1,20 @@
 import Link from "next/link";
-import { Building2, ChevronRight, CreditCard, Globe, History, LogOut, MonitorSmartphone, Store, Ticket, Users } from "lucide-react";
+import { Building2, ChevronRight, CreditCard, Globe, History, LogOut, MonitorSmartphone, Store, Ticket, UserRound, Users } from "lucide-react";
 import { requireUser } from "@/server/guards";
 import { logout } from "@/server/actions/auth";
 import { Panel, SubmitButton } from "@/components/app/ui/form";
 import { AppDownload } from "@/components/app/office/app-download";
 import { ThemeToggle } from "@/components/app/office/theme-toggle";
 import { LanguageToggle } from "@/components/app/office/language-toggle";
+import { hasDemoData } from "@/server/demo-data";
+import { DemoPanel } from "@/components/app/office/demo-panel";
 import { getT } from "@/server/lang";
 import { OwnerPinForm } from "@/components/app/auth/owner-pin-forms";
 
 export const metadata = { title: "Settings" };
 
 const LINKS = [
+  { href: "/app/settings/account", label: "My profile", note: "Your name and owner PIN", Icon: UserRound },
   { href: "/app/billing", label: "Plan and billing", note: "Trial, upgrade and payments", Icon: CreditCard },
   { href: "/app/settings/profile", label: "Business profile", note: "Name, address, TIN, phone", Icon: Store },
   { href: "/app/staff", label: "Staff", note: "Cashiers and PINs", Icon: Users },
@@ -44,6 +47,11 @@ export default async function SettingsPage() {
           </li>
         ))}
       </ul>
+      {u.isHq && u.role === "owner" && (
+        <Panel title="Demo data" intro="Fills this shop with a sample menu and a week of pretend sales. Remove it before real selling.">
+          <DemoPanel loaded={await hasDemoData(u.businessId)} />
+        </Panel>
+      )}
       <Panel title="Owner PIN" intro="Asked on any device that is also a register, so staff can't open your account.">
         <div className="max-w-sm">
           <OwnerPinForm />

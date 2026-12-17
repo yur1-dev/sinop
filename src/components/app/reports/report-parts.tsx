@@ -1,54 +1,10 @@
-import Link from "next/link";
-import { Lock } from "lucide-react";
-import { PRESETS, type Preset } from "@/lib/report-range";
 import { peso } from "@/lib/money";
-
-/** Preset links. Longer ranges are Growth: shown, but locked on Starter. */
-export function RangeBar({ preset, canLong, fromYmd, toYmd }: { preset: Preset; canLong: boolean; fromYmd: string; toYmd: string }) {
-  return (
-    <div className="space-y-3">
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        {PRESETS.map((p) => {
-          const locked = p.growth && !canLong;
-          const cls = `inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold ${
-            preset === p.id ? "bg-ink text-on-ink" : locked ? "bg-mist text-subtle" : "bg-mist text-ink-2 hover:bg-line"
-          }`;
-          return locked ? (
-            <span key={p.id} className={cls} title="Growth plan">
-              <Lock className="size-3.5" aria-hidden /> {p.label}
-            </span>
-          ) : (
-            <Link key={p.id} href={`/app/reports?range=${p.id}`} className={cls} aria-current={preset === p.id ? "true" : undefined}>
-              {p.label}
-            </Link>
-          );
-        })}
-      </div>
-      {canLong && (
-        <form action="/app/reports" className="flex flex-wrap items-end gap-3">
-          <input type="hidden" name="range" value="custom" />
-          <label className="text-[13px] font-medium text-muted">
-            From
-            <input type="date" name="from" defaultValue={fromYmd} max={toYmd} className="mt-1 block h-11 rounded-xl border border-line bg-paper px-3 text-[16px] text-ink" />
-          </label>
-          <label className="text-[13px] font-medium text-muted">
-            To
-            <input type="date" name="to" defaultValue={toYmd} className="mt-1 block h-11 rounded-xl border border-line bg-paper px-3 text-[16px] text-ink" />
-          </label>
-          <button type="submit" className="inline-flex h-11 items-center rounded-full border border-line px-5 text-[14px] font-semibold hover:bg-mist">
-            Show
-          </button>
-        </form>
-      )}
-    </div>
-  );
-}
 
 export function Kpi({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="min-w-0 rounded-2xl border border-line bg-paper p-4 sm:p-5">
       <p className="text-[13px] font-medium text-muted">{label}</p>
-      <p className="tnum mt-2 truncate font-display text-[26px] font-semibold leading-none tracking-[-0.03em] sm:text-[30px]">{value}</p>
+      <p className={`tnum mt-2 font-display font-semibold leading-none tracking-[-0.03em] sm:text-[30px] ${value.length > 9 ? "text-[21px]" : "text-[26px]"}`}>{value}</p>
       {note && <p className="mt-2 truncate text-[12px] text-muted">{note}</p>}
     </div>
   );

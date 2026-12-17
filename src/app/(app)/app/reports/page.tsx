@@ -5,7 +5,8 @@ import { dayLabel, resolveRange } from "@/lib/report-range";
 import { peso } from "@/lib/money";
 import { Panel } from "@/components/app/ui/form";
 import { Banner, EmptyState, StatusBadge } from "@/components/app/ui/feedback";
-import { Bars, Kpi, RangeBar, ShareRows } from "@/components/app/reports/report-parts";
+import { Bars, Kpi, ShareRows } from "@/components/app/reports/report-parts";
+import { RangeBar } from "@/components/app/reports/range-bar";
 
 export const metadata = { title: "Reports" };
 export const dynamic = "force-dynamic";
@@ -56,7 +57,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         )}
       </div>
 
-      <RangeBar preset={range.preset} canLong={canLong} fromYmd={range.fromYmd} toYmd={range.toYmd} />
+      <RangeBar preset={range.preset} canLong={canLong} fromYmd={range.fromYmd} toYmd={range.toYmd} today={new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10)} />
 
       {!canLong && (
         <Banner status="info" title={`${limits.label} shows the last ${limits.reportDays} days`}>
@@ -82,7 +83,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             <Bars data={bars} />
           </Panel>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Panel title="How customers paid">
               <ShareRows rows={r.byMethod.map((m) => ({ label: METHOD[m.method], orders: m.orders, sales: m.sales })).sort((a, b) => b.sales - a.sales)} />
             </Panel>
@@ -91,7 +92,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             </Panel>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Panel title="Best sellers" intro="By sales, top 10.">
               <ol className="divide-y divide-line">
                 {r.top.map((i, n) => (
