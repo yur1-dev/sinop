@@ -109,3 +109,18 @@ export function nextStatuses(status: OnlineStatus, fulfilment: "pickup" | "deliv
   }
 }
 export const isOpen = (s: OnlineStatus) => s !== "completed" && s !== "cancelled";
+
+type Saved = Partial<{ enabled: boolean; configured: boolean; accepting: boolean; pickup: boolean; delivery: boolean; deliveryFee: number; minOrder: number; note: string }>;
+
+/** What a shop's ordering is really set to. It starts switched on (pickup) until the owner saves a choice. */
+export function onlineSettings(o?: Saved | null) {
+  return {
+    enabled: o?.configured ? !!o.enabled : true,
+    accepting: o?.accepting !== false,
+    pickup: o?.pickup !== false,
+    delivery: !!o?.delivery,
+    deliveryFee: o?.deliveryFee ?? 0,
+    minOrder: o?.minOrder ?? 0,
+    note: o?.note ?? "",
+  };
+}

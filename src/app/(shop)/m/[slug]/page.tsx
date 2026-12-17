@@ -25,8 +25,8 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
   // The shop's colour takes over every accent on this page.
   const theme = {
     "--color-pandan-600": color,
-    "--color-pandan-700": `color-mix(in srgb, ${color} 85%, black)`,
-    "--color-pandan-50": `color-mix(in srgb, ${color} 10%, white)`,
+    "--color-pandan-700": `color-mix(in srgb, ${color} 45%, white)`,
+    "--color-pandan-50": `color-mix(in srgb, ${color} 24%, transparent)`,
   } as React.CSSProperties;
 
   return (
@@ -41,7 +41,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
               {shop.logoUrl ? <img src={shop.logoUrl} alt={`${shop.name} logo`} className="size-full bg-white object-contain" /> : shop.name.slice(0, 1).toUpperCase()}
             </span>
             {shop.canOrder && (
-              <span className={`ml-auto inline-flex rounded-full px-3 py-1.5 text-[13px] font-semibold ${open ? "bg-pandan-50 text-pandan-700" : "bg-[#FFF3D6] text-[#7a4b00]"}`}>{open ? "Open for orders" : "Not taking orders"}</span>
+              <span className={`ml-auto inline-flex rounded-full px-3 py-1.5 text-[13px] font-semibold ${open ? "bg-pandan-50 text-pandan-700" : "bg-warning/15 text-warning"}`}>{open ? "Open for orders" : "Not taking orders"}</span>
             )}
           </div>
           <h1 className="mt-3 break-words font-display text-[30px] font-semibold leading-tight tracking-[-0.03em]">{shop.name}</h1>

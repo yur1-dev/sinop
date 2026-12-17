@@ -1,3 +1,4 @@
+import { onlineSettings } from "@/server/online-rules";
 import { requireUser } from "@/server/guards";
 import { limitsFor } from "@/server/plans";
 import { db, oid, type OnlineOrderDoc } from "@/server/models";
@@ -28,7 +29,7 @@ export default async function OnlinePage() {
     placedAt: o.createdAt.toISOString(), cancelReason: o.cancelReason,
     lines: o.lines.map((l) => ({ qty: l.qty, name: l.name, choices: l.choices.map((c) => c.label), total: l.total })),
   });
-  const s = b?.online;
+  const s = onlineSettings(b?.online);
   // The address people are really using, not a domain that may not point here yet.
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;

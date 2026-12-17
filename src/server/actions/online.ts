@@ -14,7 +14,7 @@ import { notifyBusiness } from "../push";
 import { fail, isLocked } from "../rate-limit";
 import { clientIp } from "../session";
 import { isObjectId, pesos, safeAction, safeCall, UserError, type ActionState } from "../validate";
-import { nextStatuses, parseOnlineInput, priceOnline } from "../online-rules";
+import { nextStatuses, onlineSettings, parseOnlineInput, priceOnline } from "../online-rules";
 
 const MAX_OPEN_ORDERS = 40; // new + in-progress orders a shop can have at once; protects the owner's phone from a flood
 const MAX_OPEN_PER_PHONE = 3;
@@ -48,7 +48,7 @@ export async function placeOnlineOrder(raw: unknown): Promise<PlaceOnlineResult>
     if (open >= MAX_OPEN_ORDERS) throw new UserError("The shop is very busy right now. Please try again in a little while.");
     if (mine >= MAX_OPEN_PER_PHONE) throw new UserError("You already have orders in progress with this shop. Please wait for them to finish.");
 
-    const priced = priceOnline(input, menu, biz.online);
+    const priced = priceOnline(input, menu, onlineSettings(biz.online));
     const token = randomBytes(16).toString("base64url");
 
     for (let attempt = 0; attempt < 6; attempt++) {
@@ -104,7 +104,7 @@ export async function saveOnlineSettings(_prev: ActionState, form: FormData): Pr
     const { Business } = await db();
     await Business.updateOne(
       { _id: oid(u.businessId) },
-      { $set: { "online.enabled": enabled, "online.accepting": form.get("accepting") === "on", "online.pickup": pickup, "online.delivery": delivery, "online.deliveryFee": fee, "online.minOrder": min, "online.note": String(form.get("note") ?? "").trim().slice(0, 200) } },
+      { $set: { "online.configured": true, "online.enabled": enabled, "online.accepting": form.get("accepting") === "on", "online.pickup": pickup, "online.delivery": delivery, "online.deliveryFee": fee, "online.minOrder": min, "online.note": String(form.get("note") ?? "").trim().slice(0, 200) } },
     );
     await audit(u.businessId, { kind: "user", id: u.userId, name: u.name }, "online.settings", "", { enabled, pickup, delivery, fee, min });
     revalidatePath("/app/online");

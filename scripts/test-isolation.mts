@@ -402,6 +402,11 @@ await t("tracking needs the right shop AND the secret token; duplicate numbers r
   await assert.rejects(m.OnlineOrder.create(mk(A, 1, "tokenCCCCCCCCCCCCCCCC")), /duplicate|E11000/);
   assert.equal(JSON.stringify(mine).includes("09171234567"), false, "customer phone never goes back to the tracking page");
 });
+await t("ordering is on until the owner saves it off", async () => {
+  const { onlineSettings } = await import("../src/server/online-rules");
+  assert.equal(onlineSettings({ enabled: false }).enabled, true);
+  assert.equal(onlineSettings({ enabled: false, configured: true }).enabled, false);
+});
 await t("online orders can't be read without a businessId", () => assert.rejects(m.OnlineOrder.find({ status: "new" }).exec(), /Tenant guard/));
 
 console.log("Inventory, recipes, vouchers (Phase 7)");

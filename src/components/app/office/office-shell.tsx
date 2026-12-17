@@ -162,12 +162,11 @@ export function OfficeShell({
                   onClick={() => href !== "/pos" && setPending(href)}
                   aria-label={label}
                   aria-current={on ? "page" : undefined}
-                  className={`relative flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-colors ${
+                  className={`relative flex h-[52px] min-w-0 flex-1 items-center justify-center rounded-full transition-colors ${
                     on ? "text-white" : "text-white/60 hover:text-white"
                   }`}
                 >
-                  <Icon className="size-[21px] shrink-0" aria-hidden />
-                  <span className="max-w-full truncate">{label}</span>
+                  <Icon className="size-6 shrink-0" aria-hidden />
                 </Link>
               );
             })}
@@ -177,12 +176,11 @@ export function OfficeShell({
             onClick={() => setPending("/app/settings")}
             aria-label={t("nav.settings")}
             aria-current={inSettings || isOn("/app/online") ? "page" : undefined}
-            className={`pointer-events-auto inline-flex size-16 shrink-0 flex-col gap-0.5 text-[10px] font-semibold items-center justify-center rounded-full transition ${
+            className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full transition ${
               inSettings || isOn("/app/online") ? "bg-pandan-600 text-white ring-1 ring-white/20" : "glass-nav text-white"
             }`}
           >
-            <Settings className="size-[22px]" aria-hidden />
-            {t("nav.settings") === "Settings" ? "Settings" : "Setting"}
+            <Settings className="size-6" aria-hidden />
           </Link>
         </div>
       </nav>

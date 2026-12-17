@@ -1,7 +1,7 @@
 import { db, oid, type BusinessDoc, type OnlineOrderDoc } from "./models";
 import { limitsFor } from "./plans";
 import { planState } from "./plan-state";
-import type { OnlineSettings } from "./online-rules";
+import { onlineSettings, type OnlineSettings } from "./online-rules";
 
 const SLUG = /^[a-z0-9-]{1,48}$/;
 const TOKEN = /^[A-Za-z0-9_-]{16,40}$/;
@@ -38,8 +38,8 @@ export async function getPublicShop(slug: string): Promise<PublicShop | null> {
     coverUrl: b.coverUrl ?? "",
     color: b.themeColor || "#0f7a65",
     tagline: b.tagline ?? "",
-    canOrder: limitsFor(planState(b).plan).onlineOrdering && !!b.online?.enabled,
-    settings: { enabled: !!b.online?.enabled, accepting: b.online?.accepting !== false, pickup: b.online?.pickup !== false, delivery: !!b.online?.delivery, deliveryFee: b.online?.deliveryFee ?? 0, minOrder: b.online?.minOrder ?? 0, note: b.online?.note ?? "" },
+    canOrder: limitsFor(planState(b).plan).onlineOrdering && onlineSettings(b.online).enabled,
+    settings: onlineSettings(b.online),
   };
 }
 

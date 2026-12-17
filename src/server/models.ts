@@ -64,6 +64,8 @@ const BusinessSchema = new Schema(
     /** The public page at /m/{slug}. The menu is visible to every plan; taking orders needs a plan with onlineOrdering. */
     online: {
       enabled: { type: Boolean, default: false },
+      /** Set once the owner saves the ordering settings; before that, ordering is on. */
+      configured: { type: Boolean, default: false },
       accepting: { type: Boolean, default: true },
       pickup: { type: Boolean, default: true },
       delivery: { type: Boolean, default: false },
@@ -468,7 +470,7 @@ export type BusinessDoc = {
   status: "active" | "suspended"; type: string;
   paidUntil?: Date | null; trialEndsAt?: Date | null; upgradeRequest?: { plan: string; period: "weekly" | "monthly" | "yearly"; phone: string; ref: string; at: Date } | null; themeColor: string; logoUrl: string; logoKey?: string; coverUrl?: string; coverKey?: string; tagline?: string; hqNote: string;
   profile: { registeredName: string; tin: string; address: string; vatRegistered: boolean; phone: string };
-  online: { enabled: boolean; accepting: boolean; pickup: boolean; delivery: boolean; deliveryFee: number; minOrder: number; note: string };
+  online: { enabled: boolean; configured?: boolean; accepting: boolean; pickup: boolean; delivery: boolean; deliveryFee: number; minOrder: number; note: string };
   createdAt: Date; updatedAt: Date;
 };
 export type OnlineOrderDoc = {
