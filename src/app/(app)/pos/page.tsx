@@ -12,6 +12,8 @@ import { SubmitButton } from "@/components/app/ui/form";
 import { PinLock } from "@/components/app/pos/pin-lock";
 import { RegisterBar } from "@/components/app/pos/register-bar";
 import { limitsFor } from "@/server/plans";
+import { planState, type PlanFields } from "@/server/plan-state";
+import { allowedRegisterIds, allowedStaff } from "@/server/plan-access";
 import { RegisterScreen } from "@/components/app/pos/register-screen";
 import { OpenShiftForm } from "@/components/app/pos/shift-forms";
 import { ShiftReport } from "@/components/app/pos/shift-report";
@@ -42,6 +44,23 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
           </p>
           <Link href={user ? "/app/registers" : "/login"} className={buttonClass("primary", "lg", "mt-6 w-full")}>
             {user ? "Go to Registers" : "Owner login"}
+          </Link>
+        </div>
+      </Frame>
+    );
+  }
+
+  const { Business: Shops } = await db();
+  const shopPlan = planState((await Shops.findById(device.businessId).lean<PlanFields>()) ?? {}).plan;
+  if (!(await allowedRegisterIds(device.businessId, shopPlan)).has(device.registerId)) {
+    return (
+      <Frame>
+        <div className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-night-2 p-7 text-center">
+          <Lock className="mx-auto size-10 text-mint" aria-hidden />
+          <h1 className="mt-4 font-display text-[24px] font-semibold tracking-[-0.02em]">This register is paused</h1>
+          <p className="mt-2 text-[15px] text-white/65">Your plan covers {limitsFor(shopPlan).registers === 1 ? "one register" : `${limitsFor(shopPlan).registers} registers`}. Upgrade to use this one again.</p>
+          <Link href="/unlock?next=/app/billing" className={buttonClass("primary", "lg", "mt-6 w-full")}>
+            See plans
           </Link>
         </div>
       </Frame>
@@ -104,7 +123,7 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
     const [menu, nextSeq, business, branch] = await Promise.all([
       getMenu(device.businessId),
       peekNextSeq(device.businessId),
-      Business.findById(device.businessId).lean<{ name: string; plan?: string; profile?: { registeredName?: string; tin?: string; address?: string; phone?: string; vatRegistered?: boolean } }>(),
+      Business.findById(device.businessId).lean<{ name: string; plan?: string; paidUntil?: Date; trialEndsAt?: Date; profile?: { registeredName?: string; tin?: string; address?: string; phone?: string; vatRegistered?: boolean } }>(),
       Branch.findOne({ businessId: oid(device.businessId), _id: oid(device.branchId) }).lean<{ name: string }>(),
     ]);
     return (
@@ -112,7 +131,7 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
         menu={menu}
         nextSeq={nextSeq}
         canPromo={staff.role !== "cashier"}
-        canVoucher={limitsFor(business?.plan ?? "starter").inventory}
+        canVoucher={limitsFor(planState(business ?? {}).plan).inventory}
         header={{
           business: {
             name: business?.profile?.registeredName || business?.name || "",
@@ -140,15 +159,14 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
     );
   }
 
-  const { Staff, User, Business } = await db();
-  const [team, owner, shop] = await Promise.all([
-    Staff.find({ businessId: oid(device.businessId), active: true }).sort({ name: 1 }).lean<{ _id: unknown; name: string }[]>(),
+  const { User } = await db();
+  const [{ all, allowed }, owner] = await Promise.all([
+    allowedStaff(device.businessId, shopPlan),
     User.findOne({ businessId: oid(device.businessId), role: "owner", pinHash: { $exists: true } }).lean<{ name: string }>(),
-    Business.findById(device.businessId).lean<{ plan?: string }>(),
   ]);
   const ownerHere = !!user && user.businessId === device.businessId && user.role === "owner";
-  const max = limitsFor(shop?.plan ?? "starter").staff;
-  const people = team.map((s) => ({ id: String(s._id), name: s.name }));
+  const max = limitsFor(shopPlan).staff;
+  const people = [...allowed].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ id: String(s._id), name: s.name }));
   if (owner) people.push({ id: "owner", name: `${owner.name.split(" ")[0]} (owner)` });
   const ownerNeedsPin = !owner && ownerHere;
 
@@ -167,7 +185,7 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
       )}
       {ownerHere && (
         <Link href="/unlock?next=/app/staff" className="mt-4 inline-flex min-h-11 items-center px-4 text-center text-[13px] text-white/55 hover:text-white">
-          {team.length} of {max === Infinity ? "unlimited" : max} staff · Manage
+          {all} of {max === Infinity ? "unlimited" : max} staff · Manage
         </Link>
       )}
     </Frame>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, ChevronRight, Globe, History, LogOut, MonitorSmartphone, Store, Ticket, Users } from "lucide-react";
+import { Building2, ChevronRight, CreditCard, Globe, History, LogOut, MonitorSmartphone, Store, Ticket, Users } from "lucide-react";
 import { requireUser } from "@/server/guards";
 import { logout } from "@/server/actions/auth";
 import { Panel, SubmitButton } from "@/components/app/ui/form";
@@ -12,6 +12,7 @@ import { OwnerPinForm } from "@/components/app/auth/owner-pin-forms";
 export const metadata = { title: "Settings" };
 
 const LINKS = [
+  { href: "/app/billing", label: "Plan and billing", note: "Trial, upgrade and payments", Icon: CreditCard },
   { href: "/app/settings/profile", label: "Business profile", note: "Name, address, TIN, phone", Icon: Store },
   { href: "/app/staff", label: "Staff", note: "Cashiers and PINs", Icon: Users },
   { href: "/app/registers", label: "Registers", note: "Tablets and phones", Icon: MonitorSmartphone },

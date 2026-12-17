@@ -21,7 +21,7 @@ const NAV: { href: string; label: Key; Icon: React.ComponentType<{ className?: s
 /** Phones have less room: Online moves into Settings there. */
 const PILL = ["/app", "/app/menu", "/app/reports", "/app/stock"];
 /** Pages that belong to the Settings hub. */
-const SETTINGS_PAGES = ["/app/settings", "/app/staff", "/app/registers", "/app/vouchers", "/app/activity"];
+const SETTINGS_PAGES = ["/app/settings", "/app/staff", "/app/registers", "/app/vouchers", "/app/activity", "/app/billing"];
 
 /**
  * Owner back office. ≥1024: left rail. <1024: floating pill at the bottom.
@@ -35,6 +35,7 @@ export function OfficeShell({
   userName,
   userEmail,
   isHq,
+  notice,
 }: {
   children: React.ReactNode;
   businessName: string;
@@ -42,6 +43,7 @@ export function OfficeShell({
   userName: string;
   userEmail: string;
   isHq: boolean;
+  notice: string;
 }) {
   const current = usePathname();
   const t = useT();
@@ -113,6 +115,11 @@ export function OfficeShell({
           </Link>
           <ProfileMenu userName={userName} userEmail={userEmail} businessName={businessName} planLabel={planLabel} isHq={isHq} />
         </header>
+        {notice && !path.startsWith("/app/billing") && (
+          <Link href="/app/billing" className="flex min-h-11 flex-wrap items-center justify-center gap-x-2 bg-pandan-50 px-4 py-2 text-center text-[13px] font-semibold text-pandan-700">
+            {notice} <span className="underline">See plans</span>
+          </Link>
+        )}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
           {(subPage || subPageOfSettings) && (
             <Link href="/app/settings" className="-mt-2 mb-4 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-muted transition hover:text-ink">
