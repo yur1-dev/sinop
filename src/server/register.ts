@@ -10,7 +10,7 @@ export async function getOpenShift(businessId: string, registerId: string): Prom
 export async function peekNextSeq(businessId: string): Promise<number> {
   const { Order } = await db();
   const last = await Order.findOne({ businessId: oid(businessId) }).sort({ seq: -1 }).select("seq").lean<{ seq: number }>();
-  return (last?.seq ?? 0) + 1;
+  return Math.max(0, last?.seq ?? 0) + 1;
 }
 
 /** Totals for one shift, straight from its paid orders. */

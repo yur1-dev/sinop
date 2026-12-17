@@ -178,7 +178,7 @@ export async function completeOnlineOrder(id: string, method: "cash" | "gcash" |
     for (let attempt = 0; !sale && attempt < 6; attempt++) {
       const lastSeq = await Order.findOne({ businessId: bid }).sort({ seq: -1 }).select("seq").lean<{ seq: number }>();
       try {
-        sale = (await Order.create({ ...base, seq: (lastSeq?.seq ?? 0) + 1 })).toObject() as OrderDoc;
+        sale = (await Order.create({ ...base, seq: Math.max(0, lastSeq?.seq ?? 0) + 1 })).toObject() as OrderDoc;
       } catch (err) {
         const e = err as { code?: number; keyPattern?: Record<string, unknown> };
         if (e.code !== 11000) throw err;
