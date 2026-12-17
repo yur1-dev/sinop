@@ -33,15 +33,19 @@ export function SubmitButton({
   variant = "primary",
   size = "lg",
   className = "",
+  name,
+  value,
 }: {
   children: React.ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
   className?: string;
+  name?: string;
+  value?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} className={buttonClass(variant, size, className)}>
+    <button type="submit" name={name} value={value} disabled={pending} aria-busy={pending} className={buttonClass(variant, size, className)}>
       {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {children}
     </button>

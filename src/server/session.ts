@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { hashToken, randomToken } from "./crypto";
 import { db, oid, type BusinessDoc, type UserDoc } from "./models";
+import { planState, type PlanState } from "./plan-state";
 
 // Cookie names. Owner login and the register's staff login are separate, so an owner
 // can be signed in on a tablet while cashiers lock/unlock the register with PINs.
@@ -54,7 +55,7 @@ export type UserContext = {
   role: "owner" | "manager";
   isHq: boolean;
   unlockedUntil: number;
-  business: { id: string; name: string; slug: string; plan: string; status: string; billingPeriod: string };
+  business: { id: string; name: string; slug: string; plan: string; status: string; billingPeriod: string; source: PlanState["source"]; endsAt: Date | null; daysLeft: number | null };
 };
 
 function hqEmails(): string[] {
@@ -80,6 +81,7 @@ export const getUser = cache(async (): Promise<UserContext | null> => {
     Business.findById(s.businessId).lean<BusinessDoc>(),
   ]);
   if (!u || !b || String(u.businessId) !== String(b._id)) return null;
+  const state = planState(b);
   return {
     kind: "user",
     userId: String(u._id),
@@ -93,7 +95,10 @@ export const getUser = cache(async (): Promise<UserContext | null> => {
       id: String(b._id),
       name: b.name,
       slug: b.slug,
-      plan: b.plan ?? "starter",
+      plan: state.plan,
+      source: state.source,
+      endsAt: state.endsAt,
+      daysLeft: state.daysLeft,
       status: b.status ?? "active",
       billingPeriod: b.billingPeriod ?? "monthly",
     },

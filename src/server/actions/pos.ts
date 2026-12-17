@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { audit } from "../audit";
 import { db, oid } from "../models";
 import { clear, fail, isLocked } from "../rate-limit";
+import { allowedRegisterIds, allowedStaff } from "../plan-access";
+import { planState, type PlanFields } from "../plan-state";
 import { createStaffSession, destroyStaffSession, getDevice, getUser, setOwnerUnlock } from "../session";
 import { isObjectId, pin as vPin, safeAction, str, UserError, type ActionState } from "../validate";
 
@@ -34,13 +36,16 @@ export async function pinLogin(_prev: ActionState, form: FormData): Promise<Acti
       isOwner
         ? User.findOne({ businessId: bid, role: "owner", pinHash: { $exists: true } }).select("+pinHash").lean<Person>()
         : Staff.findOne({ businessId: bid, _id: oid(staffId), active: true }).select("+pinHash").lean<Person>(),
-      Business.findById(bid).lean<{ status: string }>(),
+      Business.findById(bid).lean<PlanFields & { status: string }>(),
     ]);
     if (business?.status !== "active") throw new UserError("This account is suspended. Message Sinop support.");
     if (!person || !(await bcrypt.compare(p, person.pinHash))) {
       await Promise.all([fail(key, LOCK_MS), fail(regKey, LOCK_MS)]);
       throw new UserError("Wrong PIN.");
     }
+    const plan = planState(business).plan;
+    if (!(await allowedRegisterIds(device.businessId, plan)).has(device.registerId)) throw new UserError("Your plan doesn't cover this register. The owner can upgrade in Settings.");
+    if (!isOwner && !(await allowedStaff(device.businessId, plan)).allowed.some((s) => String(s._id) === staffId)) throw new UserError("Your plan doesn't cover this staff account. The owner can upgrade in Settings.");
     await clear(key);
     const who = isOwner ? { userId: String(person._id) } : { staffId };
     await createStaffSession({ businessId: device.businessId, registerId: device.registerId, ...who });

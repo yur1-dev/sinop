@@ -8,7 +8,7 @@ const notes = [
   "You see every sale live on your phone",
 ];
 
-const specs = ["Works offline", "GCash & Maya QR", "Recipe-based inventory", "Owner app on your phone", "Prints on any thermal printer", "Free to start", "Set up in person, in one day"];
+const specs = ["Works offline", "GCash & Maya QR", "Recipe-based inventory", "Owner app on your phone", "Prints on any thermal printer", "Free to start", "7-day free Growth trial", "Set up in person, in one day"];
 
 export function Hero() {
   return (

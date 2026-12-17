@@ -47,6 +47,12 @@ const BusinessSchema = new Schema(
     plan: { type: String, enum: ["starter", "growth", "pro"], default: "starter" },
     billingPeriod: { type: String, enum: ["weekly", "monthly", "yearly"], default: "monthly" },
     status: { type: String, enum: ["active", "suspended"], default: "active" },
+    /** End of the paid time. Empty = no end date (Starter, or set by hand). */
+    paidUntil: { type: Date, default: null },
+    /** Set once. A business never gets a second trial. */
+    trialEndsAt: { type: Date, default: null },
+    /** What the owner asked to buy; HQ confirms the payment. */
+    upgradeRequest: { type: { plan: String, period: String, phone: String, ref: String, at: Date }, default: null },
     type: { type: String, default: "other", maxlength: 20 },
     profile: {
       registeredName: { type: String, default: "", maxlength: 120 },
@@ -446,7 +452,8 @@ tenantGuard(OnlineOrderSchema);
 type Id = Types.ObjectId;
 export type BusinessDoc = {
   _id: Id; name: string; slug: string; plan: "starter" | "growth" | "pro"; billingPeriod: "weekly" | "monthly" | "yearly";
-  status: "active" | "suspended"; type: string; themeColor: string; logoUrl: string; hqNote: string;
+  status: "active" | "suspended"; type: string;
+  paidUntil?: Date | null; trialEndsAt?: Date | null; upgradeRequest?: { plan: string; period: "weekly" | "monthly" | "yearly"; phone: string; ref: string; at: Date } | null; themeColor: string; logoUrl: string; hqNote: string;
   profile: { registeredName: string; tin: string; address: string; vatRegistered: boolean; phone: string };
   online: { enabled: boolean; accepting: boolean; pickup: boolean; delivery: boolean; deliveryFee: number; minOrder: number; note: string };
   createdAt: Date; updatedAt: Date;

@@ -1,3 +1,4 @@
+import { trialEnd } from "./plan-state";
 import { audit } from "./audit";
 import { createHash } from "node:crypto";
 import { hashToken, randomToken } from "./crypto";
@@ -25,6 +26,7 @@ export async function createBusinessWithOwner(p: {
   for (let i = 2; await Business.exists({ slug }); i++) slug = `${base}-${i}`;
 
   const business = await Business.create({
+    trialEndsAt: trialEnd(),
     name: p.businessName,
     slug,
     type: BUSINESS_TYPES.includes(p.type) ? p.type : "other",

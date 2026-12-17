@@ -6,6 +6,7 @@ import { audit } from "../audit";
 import { db, oid, type OrderDoc } from "../models";
 import { getMenu } from "../menu";
 import { limitsFor } from "../plans";
+import { planState, type PlanFields } from "../plan-state";
 import { deductForSale } from "../inventory";
 import { claimVoucher, findVoucher, releaseVoucher, toDef, voucherProblem, normCode } from "../vouchers";
 import { parseOrderInput, priceOrder, receiptNo } from "../pricing";
@@ -22,6 +23,7 @@ async function registerContext(): Promise<{ staff: StaffContext; business: Busin
   const { Business } = await db();
   const business = await Business.findById(device.businessId).lean<BusinessLite>();
   if (!business || business.status !== "active") throw new UserError("This account is suspended. Message Sinop support.");
+  business.plan = planState(business as PlanFields).plan;
   return { staff, business, branchId: device.branchId, registerName: device.registerName };
 }
 

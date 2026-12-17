@@ -3,7 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { requireHq } from "@/server/guards";
 import { db, type BusinessDoc } from "@/server/models";
 import { PLAN_IDS, PLAN_LIMITS } from "@/server/plans";
-import { hqSetPlan, hqSetStatus } from "@/server/actions/hq";
+import { planState } from "@/server/plan-state";
+import { hqAnswerRequest, hqSetPlan, hqSetStatus } from "@/server/actions/hq";
 import { Select, SubmitButton } from "@/components/app/ui/form";
 import { StatusBadge } from "@/components/app/ui/feedback";
 
@@ -32,7 +33,7 @@ export default async function HqPage({ searchParams }: { searchParams: Promise<{
   );
   const totals = {
     all: businesses.length,
-    paying: businesses.filter((b) => b.plan !== "starter").length,
+    paying: businesses.filter((b) => planState(b).source === "paid").length,
     suspended: businesses.filter((b) => b.status === "suspended").length,
   };
 
@@ -56,6 +57,35 @@ export default async function HqPage({ searchParams }: { searchParams: Promise<{
           </div>
         ))}
       </div>
+
+      {businesses.some((b) => b.upgradeRequest?.plan) && (
+        <section aria-label="Upgrade requests" className="mt-6 space-y-3">
+          <h2 className="font-display text-[20px] font-semibold">Waiting for you</h2>
+          {businesses
+            .filter((b) => b.upgradeRequest?.plan)
+            .map((b) => {
+              const r = b.upgradeRequest!;
+              return (
+                <form key={String(b._id)} action={hqAnswerRequest} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning bg-paper p-4">
+                  <input type="hidden" name="businessId" value={String(b._id)} />
+                  <div className="min-w-0 text-[14px]">
+                    <p className="font-semibold">
+                      {b.name} · {PLAN_LIMITS[r.plan as keyof typeof PLAN_LIMITS]?.label} {r.period}
+                    </p>
+                    <p className="text-muted">
+                      {r.phone}
+                      {r.ref && ` · GCash ref ${r.ref}`} · {date(r.at)}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <SubmitButton size="md" name="answer" value="approve">Payment received</SubmitButton>
+                    <SubmitButton size="md" variant="quiet" name="answer" value="dismiss">Dismiss</SubmitButton>
+                  </div>
+                </form>
+              );
+            })}
+        </section>
+      )}
 
       <form className="mt-6 flex gap-2">
         <label htmlFor="q" className="sr-only">Search</label>
@@ -91,6 +121,9 @@ export default async function HqPage({ searchParams }: { searchParams: Promise<{
                   </td>
                   <td className="tnum whitespace-nowrap px-4 py-3 text-muted">
                     {registers} reg · {staff} staff
+                    <span className="block text-[12px]">
+                      {planState(b).source === "trial" ? `Trial, ${planState(b).daysLeft}d left` : b.paidUntil ? `Paid to ${date(b.paidUntil)}` : ""}
+                    </span>
                   </td>
                   <td className="px-4 py-3">
                     <form action={hqSetPlan} className="flex flex-wrap gap-2">

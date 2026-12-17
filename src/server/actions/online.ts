@@ -7,6 +7,7 @@ import { db, oid, type BusinessDoc, type OnlineOrderDoc, type OnlineStatus, type
 import { getMenu } from "../menu";
 import { requireActiveEditor } from "../guards";
 import { limitsFor } from "../plans";
+import { planState } from "../plan-state";
 import { receiptNo } from "../pricing";
 import { deductForSale } from "../inventory";
 import { notifyBusiness } from "../push";
@@ -36,7 +37,7 @@ export async function placeOnlineOrder(raw: unknown): Promise<PlaceOnlineResult>
     const { Business, OnlineOrder } = await db();
     const biz = await Business.findOne({ slug: input.slug }).lean<BusinessDoc>();
     if (!biz || biz.status !== "active") throw new UserError("This shop isn't available.");
-    if (!limitsFor(biz.plan).onlineOrdering) throw new UserError("This shop isn't taking online orders.");
+    if (!limitsFor(planState(biz).plan).onlineOrdering) throw new UserError("This shop isn't taking online orders.");
     const bid = biz._id;
 
     const [menu, open, mine] = await Promise.all([

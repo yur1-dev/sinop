@@ -103,16 +103,16 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
           </ol>
         </Panel>
 
-        <Panel title={`${limits.label} plan`} intro={u.business.plan === "starter" ? "Free forever." : `Billed ${u.business.billingPeriod}.`}>
+        <Panel title={`${limits.label} plan`} intro={u.business.source === "trial" ? `Free trial, ${u.business.daysLeft} ${u.business.daysLeft === 1 ? "day" : "days"} left.` : u.business.plan === "starter" ? "Free forever." : `Billed ${u.business.billingPeriod}.`}>
           <div className="space-y-5">
             <Usage label="Registers" used={registers} max={limits.registers} />
             <Usage label="Staff" used={staff} max={limits.staff} />
             <Usage label="Items" used={items} max={limits.items} />
           </div>
-          {u.business.plan === "starter" && (
-            <p className="mt-6 rounded-xl bg-pandan-50 px-4 py-3 text-[14px] text-pandan-700">
-              Need inventory, online ordering or more staff? Growth is ₱799/mo or ₱249/week. Message us to upgrade.
-            </p>
+          {u.business.source !== "paid" && (
+            <Link href="/app/billing" className={buttonClass("primary", "lg", "mt-6 w-full")}>
+              {u.business.source === "trial" ? "Keep Growth" : "Upgrade"}
+            </Link>
           )}
         </Panel>
       </div>

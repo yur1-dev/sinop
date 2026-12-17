@@ -1,5 +1,6 @@
 import { db, oid, type BusinessDoc, type OnlineOrderDoc } from "./models";
 import { limitsFor } from "./plans";
+import { planState } from "./plan-state";
 import type { OnlineSettings } from "./online-rules";
 
 const SLUG = /^[a-z0-9-]{1,48}$/;
@@ -29,7 +30,7 @@ export async function getPublicShop(slug: string): Promise<PublicShop | null> {
     name: b.name,
     phone: b.profile?.phone ?? "",
     address: b.profile?.address ?? "",
-    canOrder: limitsFor(b.plan).onlineOrdering && !!b.online?.enabled,
+    canOrder: limitsFor(planState(b).plan).onlineOrdering && !!b.online?.enabled,
     settings: { enabled: !!b.online?.enabled, accepting: b.online?.accepting !== false, pickup: b.online?.pickup !== false, delivery: !!b.online?.delivery, deliveryFee: b.online?.deliveryFee ?? 0, minOrder: b.online?.minOrder ?? 0, note: b.online?.note ?? "" },
   };
 }

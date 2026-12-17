@@ -56,7 +56,7 @@ export const plans: Plan[] = [
     name: "Growth",
     monthly: 799,
     weekly: 249,
-    blurb: "Everything a busy shop needs.",
+    blurb: "Everything a busy shop needs. Every new account gets it free for 7 days, no card.",
     cta: "Book a setup visit",
     featured: true,
     features: [
@@ -142,7 +142,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Is there a contract?",
-    a: "The register has no contract: pay weekly (Growth only), monthly or yearly, and cancel anytime, with 30 days money-back. The monthly website and the bundle have a 6-month minimum, and Founding members agree to 12 months. Your data is yours, and you can export it anytime. Yearly plans get two months free.",
+    a: "New accounts get Growth free for 7 days with no card. The register has no contract: pay weekly (Growth only), monthly or yearly, and cancel anytime, with 30 days money-back. The monthly website and the bundle have a 6-month minimum, and Founding members agree to 12 months. Your data is yours, and you can export it anytime. Yearly plans get two months free.",
   },
   {
     q: "What if something goes wrong?",
