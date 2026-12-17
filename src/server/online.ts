@@ -12,6 +12,10 @@ export type PublicShop = {
   name: string;
   phone: string;
   address: string;
+  logoUrl: string;
+  coverUrl: string;
+  color: string;
+  tagline: string;
   /** Plan allows ordering AND the owner turned it on. Otherwise the page is a view-only menu. */
   canOrder: boolean;
   settings: OnlineSettings;
@@ -30,6 +34,10 @@ export async function getPublicShop(slug: string): Promise<PublicShop | null> {
     name: b.name,
     phone: b.profile?.phone ?? "",
     address: b.profile?.address ?? "",
+    logoUrl: b.logoUrl ?? "",
+    coverUrl: b.coverUrl ?? "",
+    color: b.themeColor || "#0f7a65",
+    tagline: b.tagline ?? "",
     canOrder: limitsFor(planState(b).plan).onlineOrdering && !!b.online?.enabled,
     settings: { enabled: !!b.online?.enabled, accepting: b.online?.accepting !== false, pickup: b.online?.pickup !== false, delivery: !!b.online?.delivery, deliveryFee: b.online?.deliveryFee ?? 0, minOrder: b.online?.minOrder ?? 0, note: b.online?.note ?? "" },
   };

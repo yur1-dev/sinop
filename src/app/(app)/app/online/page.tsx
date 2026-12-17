@@ -1,7 +1,8 @@
 import { requireUser } from "@/server/guards";
 import { limitsFor } from "@/server/plans";
 import { db, oid, type OnlineOrderDoc } from "@/server/models";
-import { siteConfig } from "@/lib/site-config";
+import { headers } from "next/headers";
+import { DesignForm } from "@/components/app/online/design-form";
 import { OnlineSettingsForm, OrderInbox, type InboxOrder } from "@/components/app/online/online-parts";
 import { LockedFeature } from "@/components/app/ui/locked-feature";
 import { Globe } from "lucide-react";
@@ -28,6 +29,9 @@ export default async function OnlinePage() {
     lines: o.lines.map((l) => ({ qty: l.qty, name: l.name, choices: l.choices.map((c) => c.label), total: l.total })),
   });
   const s = b?.online;
+  // The address people are really using, not a domain that may not point here yet.
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   return (
     <div className="space-y-6">
       <div>
@@ -36,11 +40,12 @@ export default async function OnlinePage() {
       </div>
       <OnlineSettingsForm
         slug={u.business.slug}
-        origin={siteConfig.url}
+        origin={origin}
         canOrder={can}
         canEdit={u.business.status === "active"}
         s={{ enabled: !!s?.enabled, accepting: s?.accepting !== false, pickup: s?.pickup !== false, delivery: !!s?.delivery, deliveryFee: s?.deliveryFee ?? 0, minOrder: s?.minOrder ?? 0, note: s?.note ?? "" }}
       />
+      <DesignForm logoUrl={b?.logoUrl ?? ""} coverUrl={b?.coverUrl ?? ""} color={b?.themeColor ?? "#0f7a65"} tagline={b?.tagline ?? ""} canEdit={u.business.status === "active"} />
       {can ? (
         <OrderInbox open={open.map(view)} recent={recent.map(view)} canEdit={u.business.status === "active"} />
       ) : (

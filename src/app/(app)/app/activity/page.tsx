@@ -38,6 +38,8 @@ const KNOWN: Record<string, [string, Kind, string]> = {
   "billing.upgrade_requested": ["Asked to upgrade", "account", "account"],
   "business.created": ["Created the business", "account", "account"],
   "business.profile_updated": ["Updated business details", "account", "account"],
+  "staff.updated": ["Edited a team member", "team", "team"],
+  "online.design": ["Changed the menu page design", "online", "online"],
   "demo.added": ["Added demo data", "account", "account"],
   "demo.removed": ["Removed demo data", "account", "account"],
   "hq.payment_confirmed": ["Payment confirmed by Sinop", "account", "account"],

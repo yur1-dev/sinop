@@ -20,7 +20,7 @@ const Logo = () => (
  * Inside the Android app Google refuses embedded windows, so it opens Google in the phone's browser and the browser
  * returns to the app through a link (see lib/native.ts).
  */
-export function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
+export function GoogleButton({ label = "Continue with Google", divider = true }: { label?: string; divider?: boolean }) {
   const [native, setNative] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -65,11 +65,13 @@ export function GoogleButton({ label = "Continue with Google" }: { label?: strin
           {label}
         </a>
       )}
-      <div className="relative my-1 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wide text-subtle" role="separator">
-        <span className="h-px flex-1 bg-line" />
-        or with email
-        <span className="h-px flex-1 bg-line" />
-      </div>
+      {divider && (
+        <div className="relative my-1 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wide text-subtle" role="separator">
+          <span className="h-px flex-1 bg-line" />
+          or with email
+          <span className="h-px flex-1 bg-line" />
+        </div>
+      )}
     </>
   );
 }

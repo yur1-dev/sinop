@@ -1,6 +1,6 @@
 // Pure checks on what Google tells us. No network, no database: easy to test.
 
-export type GoogleProfile = { sub: string; email: string; name: string };
+export type GoogleProfile = { sub: string; email: string; name: string; picture?: string };
 
 export class GoogleAuthError extends Error {
   constructor(public code: "bad_token" | "unverified_email") {
@@ -35,5 +35,7 @@ export function readGoogleClaims(c: Record<string, unknown>, clientId: string, n
   // Without this, anyone could claim an address they don't own.
   if (c.email_verified !== true) throw new GoogleAuthError("unverified_email");
   const name = typeof c.name === "string" ? c.name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80) : "";
-  return { sub: c.sub, email, name };
+  // Only Google's own image host: this address ends up in an <img> on our pages.
+  const picture = typeof c.picture === "string" && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s"'<>]{1,600}$/.test(c.picture) ? c.picture : undefined;
+  return { sub: c.sub, email, name, ...(picture ? { picture } : {}) };
 }

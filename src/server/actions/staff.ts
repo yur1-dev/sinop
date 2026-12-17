@@ -31,12 +31,33 @@ export async function createStaff(_prev: ActionState, form: FormData): Promise<A
     }
     if (await Staff.exists({ businessId: bid, name })) throw new UserError("Someone with that name already exists.");
 
-    await Staff.create({ businessId: bid, name, role, pinHash: await bcrypt.hash(p, 10) });
+    await Staff.create({ businessId: bid, name, role, title: str(form.get("title"), 40), pinHash: await bcrypt.hash(p, 10) });
     await audit(u.businessId, { kind: "user", id: u.userId, name: u.name }, "staff.created", name, { role });
     revalidatePath("/app/staff");
     return { ok: true, message: `${name} added.` };
   });
   return res.error ? { ...res, fields: keep(form, ["name", "role"]) } : res;
+}
+
+/** Name, job title and what they can open. */
+export async function updateStaff(_prev: ActionState, form: FormData): Promise<ActionState> {
+  return safeAction(async () => {
+    const u = await requireActiveOwner();
+    const id = str(form.get("staffId"), 24);
+    if (!isObjectId(id)) throw new UserError("Unknown staff member.");
+    const name = str(form.get("name"), 40);
+    if (name.length < 2) throw new UserError("Enter the staff member's name.");
+    const title = str(form.get("title"), 40);
+    const role = form.get("role") === "manager" ? "manager" : "cashier";
+    const { Staff } = await db();
+    const bid = oid(u.businessId);
+    if (await Staff.exists({ businessId: bid, name, _id: { $ne: oid(id) } })) throw new UserError("Someone with that name already exists.");
+    const res = await Staff.updateOne({ businessId: bid, _id: oid(id) }, { $set: { name, title, role } });
+    if (res.matchedCount !== 1) throw new UserError("Unknown staff member.");
+    await audit(u.businessId, { kind: "user", id: u.userId, name: u.name }, "staff.updated", name, { role, title });
+    revalidatePath("/app/staff");
+    return { ok: true, message: "Saved." };
+  });
 }
 
 export async function resetStaffPin(_prev: ActionState, form: FormData): Promise<ActionState> {

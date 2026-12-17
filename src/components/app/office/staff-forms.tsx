@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { createStaff, resetStaffPin, setStaffActive } from "@/server/actions/staff";
+import { createStaff, resetStaffPin, setStaffActive, updateStaff } from "@/server/actions/staff";
 import { Field, FormMessage, inputClass, Select, SubmitButton } from "@/components/app/ui/form";
 import { Button } from "@/components/app/ui/button";
+import { Sheet } from "@/components/app/ui/sheet";
 
 const pinProps = {
   type: "password",
@@ -25,11 +26,14 @@ export function AddStaffForm() {
   return (
     <form ref={ref} action={action} className="space-y-4">
       <FormMessage state={state} />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Name">
           <input name="name" defaultValue={state.fields?.name} required maxLength={40} className={inputClass} />
         </Field>
-        <Field label="Role">
+        <Field label="Job title" hint="Optional, like Barista or Kitchen.">
+          <input name="title" maxLength={40} className={inputClass} />
+        </Field>
+        <Field label="Access">
           <Select name="role" key={state.fields?.role} defaultValue={state.fields?.role || "cashier"}>
             <option value="cashier">Cashier</option>
             <option value="manager">Manager</option>
@@ -41,6 +45,40 @@ export function AddStaffForm() {
       </div>
       <SubmitButton size="md">Add staff</SubmitButton>
     </form>
+  );
+}
+
+export function EditStaffForm({ staffId, name, title, role }: { staffId: string; name: string; title: string; role: string }) {
+  const [open, setOpen] = useState(false);
+  const [state, action] = useActionState(updateStaff, {});
+  useEffect(() => {
+    if (state.ok) setOpen(false);
+  }, [state]);
+  return (
+    <>
+      <Button variant="ghost" size="md" onClick={() => setOpen(true)}>
+        Edit
+      </Button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={`Edit ${name}`} width="max-w-md">
+        <form action={action} className="space-y-4">
+          <input type="hidden" name="staffId" value={staffId} />
+          <FormMessage state={state.error ? state : {}} />
+          <Field label="Name">
+            <input name="name" defaultValue={name} required maxLength={40} className={inputClass} />
+          </Field>
+          <Field label="Job title" hint="Shown on the team page.">
+            <input name="title" defaultValue={title} maxLength={40} className={inputClass} />
+          </Field>
+          <Field label="Access">
+            <Select name="role" defaultValue={role}>
+              <option value="cashier">Cashier</option>
+              <option value="manager">Manager</option>
+            </Select>
+          </Field>
+          <SubmitButton className="w-full">Save</SubmitButton>
+        </form>
+      </Sheet>
+    </>
   );
 }
 

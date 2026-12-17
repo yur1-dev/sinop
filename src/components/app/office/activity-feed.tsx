@@ -9,11 +9,11 @@ export type FeedRow = { id: string; kind: Kind; icon: string; title: string; who
 const ICONS: Record<string, LucideIcon> = { receipt: ReceiptText, cash: Banknote, shift: Clock3, menu: UtensilsCrossed, stock: Boxes, voucher: Ticket, online: Globe, team: Users, register: MonitorSmartphone, account: ShieldCheck };
 const TONE: Record<Kind, string> = {
   sales: "bg-pandan-600/15 text-pandan-500",
-  shifts: "bg-warning/15 text-warning",
-  menu: "bg-sinag/15 text-sinag",
-  online: "bg-ube/15 text-ube",
-  team: "bg-mint/15 text-pandan-500",
-  account: "bg-mist text-muted",
+  shifts: "bg-pandan-600/15 text-pandan-500",
+  menu: "bg-pandan-600/15 text-pandan-500",
+  online: "bg-pandan-600/15 text-pandan-500",
+  team: "bg-pandan-600/15 text-pandan-500",
+  account: "bg-pandan-600/15 text-pandan-500",
 };
 const FILTERS: { id: Kind | "all"; label: string }[] = [
   { id: "all", label: "All" },

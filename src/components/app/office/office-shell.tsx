@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SinopMark } from "@/components/app/ui/sinop-mark";
 import { ArrowLeft, BarChart3, Boxes, Building2, Globe, Home, LayoutGrid, Settings, UtensilsCrossed } from "lucide-react";
 import { ProfileMenu } from "@/components/app/office/profile-menu";
@@ -33,6 +33,7 @@ export function OfficeShell({
   businessName,
   planLabel,
   userName,
+  avatarUrl,
   userEmail,
   isHq,
   notice,
@@ -41,6 +42,7 @@ export function OfficeShell({
   businessName: string;
   planLabel: string;
   userName: string;
+  avatarUrl: string;
   userEmail: string;
   isHq: boolean;
   notice: string;
@@ -77,6 +79,21 @@ export function OfficeShell({
     { href: "/app/settings", label: t("nav.settings"), Icon: Settings },
     ...(isHq ? [{ href: "/hq", label: "HQ", Icon: Building2 }] : []),
   ];
+  // One highlight that slides under whichever tab is on.
+  const dot = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = dot.current;
+    if (!el) return;
+    const place = () => {
+      const tab = el.parentElement?.querySelector<HTMLElement>('[aria-current="page"]');
+      el.style.opacity = tab ? "1" : "0";
+      if (tab) Object.assign(el.style, { width: `${tab.offsetWidth}px`, translate: `${tab.offsetLeft}px 0` });
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(el.parentElement!);
+    return () => watch.disconnect();
+  });
   const railOn = (href: string) => (href === "/app/settings" ? inSettings : isOn(href));
 
   return (
@@ -113,7 +130,7 @@ export function OfficeShell({
             <Image src="/brand/lockup-light.svg" alt="Sinop" width={104} height={30} priority className="on-light" />
             <Image src="/brand/lockup-dark.svg" alt="Sinop" width={104} height={30} priority className="on-dark" />
           </Link>
-          <ProfileMenu userName={userName} userEmail={userEmail} businessName={businessName} planLabel={planLabel} isHq={isHq} />
+          <ProfileMenu avatarUrl={avatarUrl} userName={userName} userEmail={userEmail} businessName={businessName} planLabel={planLabel} isHq={isHq} />
         </header>
         {notice && !path.startsWith("/app/billing") && (
           <Link href="/app/billing" className="flex min-h-11 flex-wrap items-center justify-center gap-x-2 bg-pandan-50 px-4 py-2 text-center text-[13px] font-semibold text-pandan-700">
@@ -133,7 +150,8 @@ export function OfficeShell({
       {/* Phones and tablets: a floating pill, icons only, so it barely covers the page. The active tab shows its name. */}
       <nav aria-label="Back office" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-[480px] items-center gap-2 px-3">
-          <div className="pointer-events-auto flex h-16 min-w-0 flex-1 items-center justify-between gap-1 rounded-full bg-night-3 p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/10">
+          <div className="pointer-events-auto relative flex h-16 min-w-0 flex-1 items-center justify-between gap-1 rounded-full glass-nav p-1.5">
+            <span ref={dot} aria-hidden className="absolute left-0 top-1.5 h-12 rounded-full bg-white/15 opacity-0 transition-[translate,width,opacity] duration-300 ease-out-soft" />
             {[...NAV.filter((i) => PILL.includes(i.href)), { href: "/pos", label: "nav.register" as Key, Icon: LayoutGrid }].map(({ href, label: key, Icon }) => {
               const label = t(key);
               const on = href !== "/pos" && isOn(href);
@@ -144,8 +162,8 @@ export function OfficeShell({
                   onClick={() => href !== "/pos" && setPending(href)}
                   aria-label={label}
                   aria-current={on ? "page" : undefined}
-                  className={`flex h-12 min-w-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[13px] font-semibold transition-colors ${
-                    on ? "bg-white/15 text-white sm:flex-[1.8]" : "text-white/60 hover:text-white"
+                  className={`relative flex h-12 min-w-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[13px] font-semibold transition-colors ${
+                    on ? "text-white sm:flex-[1.8]" : "text-white/60 hover:text-white"
                   }`}
                 >
                   <Icon className="size-[22px] shrink-0" aria-hidden />
@@ -159,8 +177,8 @@ export function OfficeShell({
             onClick={() => setPending("/app/settings")}
             aria-label={t("nav.settings")}
             aria-current={inSettings || isOn("/app/online") ? "page" : undefined}
-            className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/10 transition ${
-              inSettings || isOn("/app/online") ? "bg-pandan-600 text-white" : "bg-night-3 text-white"
+            className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full transition ${
+              inSettings || isOn("/app/online") ? "bg-pandan-600 text-white ring-1 ring-white/20" : "glass-nav text-white"
             }`}
           >
             <Settings className="size-6" aria-hidden />

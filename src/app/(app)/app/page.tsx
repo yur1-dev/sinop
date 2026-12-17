@@ -1,21 +1,22 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, CheckCircle2, ChevronRight, Circle, Gift, LayoutGrid, PlusCircle, Users } from "lucide-react";
+import { ArrowRight, BarChart3, CheckCircle2, ChevronRight, Circle, Gift, LayoutGrid, Users, UtensilsCrossed } from "lucide-react";
 import { requireUser } from "@/server/guards";
 import { db, oid } from "@/server/models";
 import { fmtLimit, limitsFor } from "@/server/plans";
 import { countActiveItems } from "@/server/menu";
 import { getReport } from "@/server/reports";
 import { resolveRange } from "@/lib/report-range";
+import { CountUp } from "@/components/app/ui/count-up";
 import { peso } from "@/lib/money";
 import { getT } from "@/server/lang";
 
 export const metadata = { title: "Home" };
 
 const ACTIONS = [
-  { href: "/pos", label: "Sell", Icon: LayoutGrid, tone: "bg-pandan-600 text-white" },
-  { href: "/app/menu", label: "Menu", Icon: PlusCircle, tone: "bg-sinag/15 text-sinag" },
-  { href: "/app/reports", label: "Reports", Icon: BarChart3, tone: "bg-ube/15 text-ube" },
-  { href: "/app/staff", label: "Team", Icon: Users, tone: "bg-warning/15 text-warning" },
+  { href: "/pos", label: "Sell", Icon: LayoutGrid },
+  { href: "/app/menu", label: "Menu", Icon: UtensilsCrossed },
+  { href: "/app/reports", label: "Reports", Icon: BarChart3 },
+  { href: "/app/staff", label: "Team", Icon: Users },
 ];
 
 function Usage({ label, used, max }: { label: string; used: number; max: number }) {
@@ -83,14 +84,14 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
 
       <Link href="/app/reports?range=today" prefetch className="hero-card relative block overflow-hidden rounded-[28px] p-5 text-white sm:p-7">
         <p className="text-[14px] font-medium text-white/75">Sales today</p>
-        <p className="tnum mt-1 font-display text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[52px]">{peso(today.totals.sales)}</p>
+        <p className="tnum mt-1 font-display text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[52px]"><CountUp centavos={today.totals.sales} /></p>
         <p className="mt-2 text-[14px] text-white/75">
           {today.totals.orders} {today.totals.orders === 1 ? "order" : "orders"}
           {today.totals.orders > 0 && `, ${peso(today.totals.average)} each on average`}
         </p>
         <div className="mt-5 flex h-14 items-end gap-1.5" aria-hidden>
           {week.byDay.map((d, i) => (
-            <span key={d.day} className={`flex-1 rounded-md ${i === week.byDay.length - 1 ? "bg-mint" : "bg-white/25"}`} style={{ height: `${Math.max(8, (d.sales / best) * 100)}%` }} />
+            <span key={d.day} className={`grow-up flex-1 rounded-md ${i === week.byDay.length - 1 ? "bg-mint" : "bg-white/25"}`} style={{ height: `${Math.max(8, (d.sales / best) * 100)}%` }} />
           ))}
         </div>
         <p className="mt-2 flex items-center justify-between text-[12px] text-white/65">
@@ -102,10 +103,10 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
       </Link>
 
       <nav aria-label="Shortcuts" className="grid grid-cols-4 gap-3">
-        {ACTIONS.map(({ href, label, Icon, tone }) => (
+        {ACTIONS.map(({ href, label, Icon }) => (
           <Link key={href} href={href} prefetch className="flex flex-col items-center gap-2 transition">
-            <span className={`inline-flex aspect-square w-full max-w-[76px] items-center justify-center rounded-3xl ${tone}`}>
-              <Icon className="size-7" aria-hidden />
+            <span className="gem inline-flex aspect-square w-full max-w-[76px] items-center justify-center rounded-3xl">
+              <Icon className="size-7" strokeWidth={1.75} aria-hidden />
             </span>
             <span className="text-[13px] font-semibold">{label}</span>
           </Link>
@@ -121,13 +122,13 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
       ))}
 
       {u.business.source !== "paid" && (
-        <Link href="/app/billing" prefetch className="promo-card flex items-center gap-4 overflow-hidden rounded-[28px] p-5 text-[#1d1403]">
+        <Link href="/app/billing" prefetch className="gem flex items-center gap-4 overflow-hidden rounded-[28px] p-5">
           <span className="min-w-0 flex-1">
             <span className="block font-display text-[22px] font-semibold leading-tight tracking-[-0.02em]">
               {u.business.source === "trial" ? `${u.business.daysLeft} ${u.business.daysLeft === 1 ? "day" : "days"} of free Growth left` : "Unlock Growth"}
             </span>
-            <span className="mt-1 block text-[13px] font-medium opacity-80">Stock, online orders and full history. ₱799 a month.</span>
-            <span className="mt-3 inline-flex h-9 items-center rounded-full bg-[#1d1403] px-4 text-[13px] font-semibold text-white">{u.business.source === "trial" ? "Keep it" : "See plans"}</span>
+            <span className="mt-1 block text-[13px] font-medium text-white/70">Stock, online orders and full history. ₱799 a month.</span>
+            <span className="mt-3 inline-flex h-9 items-center rounded-full bg-mint px-4 text-[13px] font-semibold text-[#04231c]">{u.business.source === "trial" ? "Keep it" : "See plans"}</span>
           </span>
           <Gift className="size-16 shrink-0 rotate-6 opacity-80" strokeWidth={1.5} aria-hidden />
         </Link>

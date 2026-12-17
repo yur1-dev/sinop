@@ -57,7 +57,7 @@ export async function completeGoogleSignup(_prev: ActionState, form: FormData): 
     const ip = await clientIp();
     if (await isLocked(`signup:${ip}`, 5)) throw new UserError("Too many sign-ups from this network. Try again in an hour.");
 
-    const { user } = await createBusinessWithOwner({ businessName, type, phone, owner: { email: pending.email, name, googleSub: pending.sub } });
+    const { user } = await createBusinessWithOwner({ businessName, type, phone, owner: { email: pending.email, name, googleSub: pending.sub, avatarUrl: pending.picture || undefined } });
     await fail(`signup:${ip}`, 3600_000);
     const { GoogleSignup } = await db();
     await GoogleSignup.deleteMany({ sub: pending.sub });
