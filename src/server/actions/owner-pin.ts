@@ -9,7 +9,7 @@ import { clear, fail, isLocked } from "../rate-limit";
 import { getDevice, getUser, ownerLocked, setOwnerUnlock } from "../session";
 import { pin as vPin, safeAction, UserError, weakPin, type ActionState } from "../validate";
 
-const backTo = (v: FormDataEntryValue | null) => (v === "/pos" ? "/pos" : "/app");
+const backTo = (v: FormDataEntryValue | null) => (v === "/pos" || v === "/app/staff" ? v : "/app");
 
 /** The owner types their PIN to use the back office on a register. */
 export async function unlockOwner(_prev: ActionState, form: FormData): Promise<ActionState> {

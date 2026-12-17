@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SinopMark } from "@/components/app/ui/sinop-mark";
-import { ArrowLeft, BarChart3, Boxes, Building2, Globe, Home, LayoutGrid, LogOut, Settings, UtensilsCrossed } from "lucide-react";
-import { logout } from "@/server/actions/auth";
+import { ArrowLeft, BarChart3, Boxes, Building2, Globe, Home, LayoutGrid, Settings, UtensilsCrossed } from "lucide-react";
+import { ProfileMenu } from "@/components/app/office/profile-menu";
 import { useT } from "@/components/app/lang-provider";
 import type { Key } from "@/lib/i18n";
 
@@ -32,12 +33,14 @@ export function OfficeShell({
   businessName,
   planLabel,
   userName,
+  userEmail,
   isHq,
 }: {
   children: React.ReactNode;
   businessName: string;
   planLabel: string;
   userName: string;
+  userEmail: string;
   isHq: boolean;
 }) {
   const current = usePathname();
@@ -100,28 +103,15 @@ export function OfficeShell({
             {t("nav.register")}
           </Link>
         </nav>
-        <form action={logout}>
-          <button type="submit" aria-label="Log out" className="inline-flex size-11 items-center justify-center rounded-full text-muted transition hover:bg-mist hover:text-ink">
-            <LogOut className="size-5" />
-          </button>
-        </form>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col pb-[104px] lg:pb-0">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-xl sm:px-6">
-          <div className="min-w-0">
-            <p className="truncate font-display text-[18px] font-semibold tracking-[-0.02em]">{businessName}</p>
-            <p className="truncate text-[12px] text-muted">
-              {userName} · {planLabel} plan
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2 lg:hidden">
-            <form action={logout}>
-              <button type="submit" aria-label="Log out" className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-paper text-muted">
-                <LogOut className="size-5" />
-              </button>
-            </form>
-          </div>
+          <Link href="/app" aria-label="Sinop home" className="inline-flex min-h-11 items-center">
+            <Image src="/brand/lockup-light.svg" alt="Sinop" width={104} height={30} priority className="on-light" />
+            <Image src="/brand/lockup-dark.svg" alt="Sinop" width={104} height={30} priority className="on-dark" />
+          </Link>
+          <ProfileMenu userName={userName} userEmail={userEmail} businessName={businessName} planLabel={planLabel} isHq={isHq} />
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
           {(subPage || subPageOfSettings) && (

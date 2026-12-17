@@ -83,11 +83,11 @@ export function SectionHeading({
  * A mono annotation with a leader line ending in a small square, like a drawing callout.
  * Position it with absolute classes from the parent. `dir` is which way the line runs from the box.
  */
-export function Callout({ children, dir = "r", len = 56, className = "" }: { children: React.ReactNode; dir?: "l" | "r"; len?: number; className?: string }) {
+export function Callout({ children, dir = "r", len = 56, className = "" }: { children: React.ReactNode; dir?: "l" | "r" | "d"; len?: number; className?: string }) {
   return (
-    <div aria-hidden className={`pointer-events-none flex items-center ${dir === "l" ? "flex-row-reverse" : ""} ${className}`}>
+    <div aria-hidden className={`pointer-events-none flex items-center ${dir === "l" ? "flex-row-reverse" : dir === "d" ? "flex-col" : ""} ${className}`}>
       <span className="max-w-[210px] border border-ink bg-paper px-2.5 py-2 font-mono text-[10px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-ink">{children}</span>
-      <span className="h-px bg-ink" style={{ width: len }} />
+      <span className={dir === "d" ? "w-px bg-ink" : "h-px bg-ink"} style={dir === "d" ? { height: len } : { width: len }} />
       <span className="size-2 bg-ink" />
     </div>
   );

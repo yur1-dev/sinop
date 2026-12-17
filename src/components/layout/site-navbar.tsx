@@ -35,7 +35,7 @@ export function SiteNavbar() {
     >
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 md:h-[72px] md:px-10">
         <Link href="/" className="flex min-h-11 items-center" aria-label={`${siteConfig.name} home`}>
-          <Image src="/brand/wordmark-dark.svg" alt={siteConfig.name} width={86} height={41} priority className="h-[30px] w-auto" />
+          <Image src="/brand/lockup-dark.svg" alt={siteConfig.name} width={106} height={33} priority className="h-[32px] w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">

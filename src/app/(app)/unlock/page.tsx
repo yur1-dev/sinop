@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function UnlockPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const [u, device, sp] = await Promise.all([getUser(), getDevice(), searchParams]);
   if (!u) redirect("/login");
-  const next = sp.next === "/pos" ? "/pos" : "/app";
+  const next = sp.next === "/pos" || sp.next === "/app/staff" ? sp.next : "/app";
   const { User } = await db();
   const hasPin = !!(await User.findById(u.userId).select("+pinHash").lean<{ pinHash?: string }>())?.pinHash;
   if (hasPin && !(await ownerLocked(u))) redirect(next);

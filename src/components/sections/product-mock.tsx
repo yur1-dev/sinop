@@ -1,16 +1,18 @@
 // Pure HTML/CSS product preview: tablet cashier screen + owner phone.
 // aria-hidden because it's decorative; the real content is in the copy.
+import { Search } from "lucide-react";
+import { ItemArt } from "./item-art";
 
 const items = [
-  { n: "Spanish Latte", p: 160, c: "#c9a27a" },
-  { n: "Americano", p: 120, c: "#5a3b26" },
-  { n: "Matcha Latte", p: 170, c: "#9cc47a" },
-  { n: "Ube Pandesal", p: 65, c: "#8b6bd6" },
-  { n: "Iced Mocha", p: 165, c: "#7a4a2e" },
-  { n: "Cold Brew", p: 150, c: "#3d2a1d" },
-  { n: "Ensaymada", p: 85, c: "#f0c27a" },
-  { n: "Calamansi Soda", p: 110, c: "#d8f36a" },
-  { n: "Croissant", p: 95, c: "#e0a458" },
+  { n: "Spanish Latte", k: "latte" as const, p: 160, c: "#c9a27a" },
+  { n: "Americano", k: "mug" as const, p: 120, c: "#5a3b26" },
+  { n: "Matcha Latte", k: "latte" as const, p: 170, c: "#9cc47a" },
+  { n: "Ube Pandesal", k: "bun" as const, p: 65, c: "#8b6bd6" },
+  { n: "Iced Mocha", k: "glass" as const, p: 165, c: "#7a4a2e" },
+  { n: "Cold Brew", k: "glass" as const, p: 150, c: "#3d2a1d" },
+  { n: "Ensaymada", k: "swirl" as const, p: 85, c: "#f0c27a" },
+  { n: "Calamansi Soda", k: "glass" as const, p: 110, c: "#d8f36a" },
+  { n: "Croissant", k: "croissant" as const, p: 95, c: "#e0a458" },
 ];
 
 export function ProductMock() {
@@ -21,7 +23,9 @@ export function ProductMock() {
         <div className="grid grid-cols-1 overflow-hidden rounded-[18px] bg-paper sm:grid-cols-[1fr_38%]">
           <div className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div className="h-6 w-28 rounded-full bg-mist sm:w-40" />
+              <div className="flex h-6 w-28 items-center gap-1.5 rounded-full bg-mist px-2 text-[8px] text-muted sm:w-40 sm:text-[10px]">
+                <Search className="size-2.5" /> Search items
+              </div>
               <div className="flex gap-1.5">
                 {["All", "Coffee", "Bakery"].map((t, i) => (
                   <span
@@ -43,7 +47,7 @@ export function ProductMock() {
                     i === 0 ? "border-pandan-600 ring-2 ring-pandan-50" : "border-line"
                   }`}
                 >
-                  <div className="aspect-[4/3] rounded-lg" style={{ background: `radial-gradient(circle at 50% 60%, ${it.c} 0 34%, var(--color-mist) 35%)` }} />
+                  <ItemArt kind={it.k} color={it.c} />
                   <p className="mt-1 truncate text-[7px] font-semibold sm:text-[9px]">{it.n}</p>
                   <p className="tnum text-[7px] text-muted sm:text-[9px]">₱{it.p}</p>
                 </div>

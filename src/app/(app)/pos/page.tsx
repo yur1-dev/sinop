@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Lock, MonitorSmartphone } from "lucide-react";
+import { LayoutDashboard, Lock, MonitorSmartphone } from "lucide-react";
 import { db, oid, type ShiftDoc } from "@/server/models";
 import { getMenu } from "@/server/menu";
 import { getOpenShift, peekNextSeq } from "@/server/register";
@@ -90,6 +90,11 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
               <OpenShiftForm />
             </div>
             {lock("Lock register")}
+            {staff.role === "owner" && (
+              <Link href="/app" className="inline-flex min-h-11 items-center gap-2 px-4 text-[14px] font-semibold text-white/70 hover:text-white">
+                <LayoutDashboard className="size-4" aria-hidden /> Back office
+              </Link>
+            )}
           </div>
         </Frame>
       );
@@ -128,20 +133,24 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
             staffName={staff.name}
             shiftSince={shift.openedAt.toISOString()}
             registerId={device.registerId}
+            isOwner={staff.role === "owner"}
           />
         }
       />
     );
   }
 
-  const { Staff, User } = await db();
-  const [team, owner] = await Promise.all([
+  const { Staff, User, Business } = await db();
+  const [team, owner, shop] = await Promise.all([
     Staff.find({ businessId: oid(device.businessId), active: true }).sort({ name: 1 }).lean<{ _id: unknown; name: string }[]>(),
     User.findOne({ businessId: oid(device.businessId), role: "owner", pinHash: { $exists: true } }).lean<{ name: string }>(),
+    Business.findById(device.businessId).lean<{ plan?: string }>(),
   ]);
+  const ownerHere = !!user && user.businessId === device.businessId && user.role === "owner";
+  const max = limitsFor(shop?.plan ?? "starter").staff;
   const people = team.map((s) => ({ id: String(s._id), name: s.name }));
   if (owner) people.push({ id: "owner", name: `${owner.name.split(" ")[0]} (owner)` });
-  const ownerNeedsPin = !owner && !!user && user.businessId === device.businessId && user.role === "owner";
+  const ownerNeedsPin = !owner && ownerHere;
 
   return (
     <Frame>
@@ -149,6 +158,16 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
       {ownerNeedsPin && (
         <Link href="/unlock?next=/pos" className="mt-6 inline-flex min-h-11 items-center px-4 text-[14px] font-semibold text-white/70 hover:text-white">
           Owner? Create your PIN
+        </Link>
+      )}
+      {ownerHere && (
+        <Link href="/unlock?next=/app" className={buttonClass("ghost", "lg", "mt-6 gap-2 border-white/15 bg-transparent text-white hover:bg-white/[0.06]")}>
+          <LayoutDashboard className="size-4" aria-hidden /> Back office
+        </Link>
+      )}
+      {ownerHere && (
+        <Link href="/unlock?next=/app/staff" className="mt-4 inline-flex min-h-11 items-center px-4 text-center text-[13px] text-white/55 hover:text-white">
+          {team.length} of {max === Infinity ? "unlimited" : max} staff · Manage
         </Link>
       )}
     </Frame>

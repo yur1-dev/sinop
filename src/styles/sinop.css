@@ -317,3 +317,12 @@ html[data-theme="dark"] .bg-umaga {
     animation: none;
   }
 }
+
+/* Artwork that needs a different file on light and dark screens. */
+.on-dark { display: none; }
+html[data-theme="dark"] .on-dark { display: block; }
+html[data-theme="dark"] .on-light { display: none; }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] .on-dark { display: block; }
+  html[data-theme="auto"] .on-light { display: none; }
+}
