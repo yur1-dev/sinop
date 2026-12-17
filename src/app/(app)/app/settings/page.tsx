@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Building2, ChevronRight, Globe, History, MonitorSmartphone, Store, Ticket, Users } from "lucide-react";
+import { Building2, ChevronRight, Globe, History, LogOut, MonitorSmartphone, Store, Ticket, Users } from "lucide-react";
 import { requireUser } from "@/server/guards";
-import { Panel } from "@/components/app/ui/form";
+import { logout } from "@/server/actions/auth";
+import { Panel, SubmitButton } from "@/components/app/ui/form";
 import { AppDownload } from "@/components/app/office/app-download";
 import { ThemeToggle } from "@/components/app/office/theme-toggle";
 import { LanguageToggle } from "@/components/app/office/language-toggle";
@@ -56,6 +57,11 @@ export default async function SettingsPage() {
       <Panel title="Get the app">
         <AppDownload />
       </Panel>
+      <form action={logout}>
+        <SubmitButton variant="ghost" size="lg" className="w-full">
+          <LogOut className="size-4" aria-hidden /> Log out
+        </SubmitButton>
+      </form>
     </div>
   );
 }

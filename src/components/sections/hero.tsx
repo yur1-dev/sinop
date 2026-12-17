@@ -58,13 +58,13 @@ export function Hero() {
 
           <div className="relative min-w-0 pb-12 lg:pb-8 lg:pl-6 lg:pt-10">
             <ProductMock />
-            <Callout dir="r" len={70} className="absolute -top-1 right-[8%] hidden lg:flex">
+            <Callout dir="d" len={40} className="absolute -top-6 left-[24%] hidden lg:flex">
               {notes[0]}
             </Callout>
             <Callout dir="l" len={64} className="absolute right-[2%] top-[46%] hidden xl:flex">
               {notes[1]}
             </Callout>
-            <Callout dir="l" len={50} className="absolute -bottom-2 left-[2%] hidden lg:flex">
+            <Callout dir="r" len={56} className="absolute -bottom-4 right-[158px] hidden lg:flex">
               {notes[2]}
             </Callout>
           </div>

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function OfficeLayout({ children }: { children: React.ReactNode }) {
   const u = await requireUser();
   return (
-    <OfficeShell businessName={u.business.name} planLabel={limitsFor(u.business.plan).label} userName={u.name} isHq={u.isHq}>
+    <OfficeShell businessName={u.business.name} planLabel={limitsFor(u.business.plan).label} userName={u.name} userEmail={u.email} isHq={u.isHq}>
       {u.business.status !== "active" && (
         <div className="mb-6">
           <Banner status="warning" title="Your account is on hold">

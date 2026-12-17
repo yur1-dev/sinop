@@ -2,12 +2,13 @@
 
 import { useActionState, useState } from "react";
 import Image from "next/image";
-import { Lock, Power } from "lucide-react";
+import Link from "next/link";
+import { LayoutDashboard, Lock, Power } from "lucide-react";
 import { closeShift } from "@/server/actions/register";
 import { useOfflineQueue } from "./use-offline-queue";
 import { Banner } from "@/components/app/ui/feedback";
 import { lockRegister } from "@/server/actions/pos";
-import { Button } from "@/components/app/ui/button";
+import { buttonClass, Button } from "@/components/app/ui/button";
 import { Field, FormMessage, inputClass, SubmitButton } from "@/components/app/ui/form";
 import { Sheet } from "@/components/app/ui/sheet";
 import { PrinterButton } from "./printer-sheet";
@@ -22,20 +23,22 @@ export function RegisterBar({
   staffName,
   shiftSince,
   registerId,
+  isOwner,
 }: {
   business: string;
   registerName: string;
   staffName: string;
   shiftSince: string;
   registerId: string;
+  isOwner: boolean;
 }) {
   const [closing, setClosing] = useState(false);
   const queue = useOfflineQueue(registerId);
   return (
     <>
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-xl sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-line bg-paper/90 px-3 backdrop-blur-xl sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
-        <Image src="/brand/icon-light.svg" alt="Sinop" width={36} height={36} className="shrink-0 rounded-[9px]" />
+        <Image src="/brand/icon-light.svg" alt="Sinop" width={36} height={36} className="hidden shrink-0 rounded-[9px] min-[440px]:block" />
         <div className="min-w-0">
           <h1 className="truncate font-display text-[18px] font-semibold leading-tight tracking-[-0.02em]">{business}</h1>
           <p className="truncate text-[12px] text-muted">
@@ -43,7 +46,12 @@ export function RegisterBar({
           </p>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        {isOwner && (
+          <Link href="/app" aria-label="Back office" className={buttonClass("ghost", "md", "min-h-11")}>
+            <LayoutDashboard className="size-4" aria-hidden /> <span className="hidden sm:inline">Back office</span>
+          </Link>
+        )}
         <PrinterButton />
         <Button variant="ghost" size="md" onClick={() => setClosing(true)} className="min-h-11">
           <Power className="size-4" aria-hidden /> <span className="hidden sm:inline">Close shift</span>
