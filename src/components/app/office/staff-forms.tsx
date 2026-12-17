@@ -10,9 +10,9 @@ const pinProps = {
   type: "password",
   inputMode: "numeric" as const,
   "data-kind": "pin",
-  pattern: "\\d{4,6}",
+  pattern: "\\d{4}",
   minLength: 4,
-  maxLength: 6,
+  maxLength: 4,
   autoComplete: "off",
   required: true,
 };
@@ -39,7 +39,7 @@ export function AddStaffForm() {
             <option value="manager">Manager</option>
           </Select>
         </Field>
-        <Field label="PIN" hint="4 to 6 digits. Not 1234 or 0000.">
+        <Field label="PIN" hint="4 digits. Not 1234 or 0000.">
           <input name="pin" {...pinProps} className={inputClass} />
         </Field>
       </div>

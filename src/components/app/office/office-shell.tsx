@@ -125,10 +125,10 @@ export function OfficeShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col pb-[104px] lg:pb-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-xl sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-xl sm:px-6">
           <Link href="/app" aria-label="Sinop home" className="inline-flex min-h-11 items-center">
-            <Image src="/brand/lockup-light.svg" alt="Sinop" width={104} height={30} priority className="on-light" />
-            <Image src="/brand/lockup-dark.svg" alt="Sinop" width={104} height={30} priority className="on-dark" />
+            <Image src="/brand/lockup-light.svg" alt="Sinop" width={90} height={26} priority className="on-light" />
+            <Image src="/brand/lockup-dark.svg" alt="Sinop" width={90} height={26} priority className="on-dark" />
           </Link>
           <ProfileMenu avatarUrl={avatarUrl} userName={userName} userEmail={userEmail} businessName={businessName} planLabel={planLabel} isHq={isHq} />
         </header>
@@ -150,8 +150,8 @@ export function OfficeShell({
       {/* Phones and tablets: a floating pill, icons only, so it barely covers the page. The active tab shows its name. */}
       <nav aria-label="Back office" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-[480px] items-center gap-2 px-3">
-          <div className="pointer-events-auto relative flex h-16 min-w-0 flex-1 items-center justify-between gap-1 rounded-full glass-nav p-1.5">
-            <span ref={dot} aria-hidden className="absolute left-0 top-1.5 h-12 rounded-full bg-white/15 opacity-0 transition-[translate,width,opacity] duration-300 ease-out-soft" />
+          <div className="pointer-events-auto relative flex h-16 min-w-0 flex-1 items-center justify-between rounded-full glass-nav p-1.5">
+            <span ref={dot} aria-hidden className="absolute left-0 top-1.5 h-[52px] rounded-full bg-white/15 opacity-0 transition-[translate,width,opacity] duration-300 ease-out-soft" />
             {[...NAV.filter((i) => PILL.includes(i.href)), { href: "/pos", label: "nav.register" as Key, Icon: LayoutGrid }].map(({ href, label: key, Icon }) => {
               const label = t(key);
               const on = href !== "/pos" && isOn(href);
@@ -162,12 +162,12 @@ export function OfficeShell({
                   onClick={() => href !== "/pos" && setPending(href)}
                   aria-label={label}
                   aria-current={on ? "page" : undefined}
-                  className={`relative flex h-12 min-w-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[13px] font-semibold transition-colors ${
-                    on ? "text-white sm:flex-[1.8]" : "text-white/60 hover:text-white"
+                  className={`relative flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-colors ${
+                    on ? "text-white" : "text-white/60 hover:text-white"
                   }`}
                 >
-                  <Icon className="size-[22px] shrink-0" aria-hidden />
-                  {on && <span className="hidden sm:inline">{label}</span>}
+                  <Icon className="size-[21px] shrink-0" aria-hidden />
+                  <span className="max-w-full truncate">{label}</span>
                 </Link>
               );
             })}
@@ -177,11 +177,12 @@ export function OfficeShell({
             onClick={() => setPending("/app/settings")}
             aria-label={t("nav.settings")}
             aria-current={inSettings || isOn("/app/online") ? "page" : undefined}
-            className={`pointer-events-auto inline-flex size-16 shrink-0 items-center justify-center rounded-full transition ${
+            className={`pointer-events-auto inline-flex size-16 shrink-0 flex-col gap-0.5 text-[10px] font-semibold items-center justify-center rounded-full transition ${
               inSettings || isOn("/app/online") ? "bg-pandan-600 text-white ring-1 ring-white/20" : "glass-nav text-white"
             }`}
           >
-            <Settings className="size-6" aria-hidden />
+            <Settings className="size-[22px]" aria-hidden />
+            {t("nav.settings") === "Settings" ? "Settings" : "Setting"}
           </Link>
         </div>
       </nav>

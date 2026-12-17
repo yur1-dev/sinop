@@ -20,6 +20,12 @@ export function pin(v: FormDataEntryValue | null): string | null {
   return /^\d{4,6}$/.test(s) ? s : null;
 }
 
+/** A PIN being set now: exactly 4 digits. `pin` above still reads older, longer ones at sign-in. */
+export function newPin(v: FormDataEntryValue | null): string | null {
+  const s = pin(v);
+  return s?.length === 4 ? s : null;
+}
+
 /** Rejects PINs like 0000, 1234, 4321 that anyone would try first. */
 export function weakPin(p: string): boolean {
   if (/^(\d)\1+$/.test(p)) return true;

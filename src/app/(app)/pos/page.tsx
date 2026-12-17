@@ -10,6 +10,7 @@ import { lockRegister } from "@/server/actions/pos";
 import { buttonClass } from "@/components/app/ui/button";
 import { SubmitButton } from "@/components/app/ui/form";
 import { PinLock } from "@/components/app/pos/pin-lock";
+import { LockOffice } from "@/components/app/pos/lock-office";
 import { RegisterBar } from "@/components/app/pos/register-bar";
 import { limitsFor } from "@/server/plans";
 import { planState, type PlanFields } from "@/server/plan-state";
@@ -24,6 +25,7 @@ export const dynamic = "force-dynamic";
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-night px-4 py-10 text-white">
+      <LockOffice />
       <Image src="/brand/lockup-dark.svg" alt="Sinop" width={120} height={34} className="mb-10" priority />
       {children}
     </main>
@@ -127,6 +129,8 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
       Branch.findOne({ businessId: oid(device.businessId), _id: oid(device.branchId) }).lean<{ name: string }>(),
     ]);
     return (
+      <>
+      <LockOffice />
       <RegisterScreen
         menu={menu}
         nextSeq={nextSeq}
@@ -156,6 +160,7 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
           />
         }
       />
+      </>
     );
   }
 

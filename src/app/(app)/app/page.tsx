@@ -6,6 +6,7 @@ import { fmtLimit, limitsFor } from "@/server/plans";
 import { countActiveItems } from "@/server/menu";
 import { getReport } from "@/server/reports";
 import { resolveRange } from "@/lib/report-range";
+import { PlanBadge } from "@/components/app/ui/plan-badge";
 import { CountUp } from "@/components/app/ui/count-up";
 import { peso } from "@/lib/money";
 import { getT } from "@/server/lang";
@@ -20,16 +21,18 @@ const ACTIONS = [
 ];
 
 function Usage({ label, used, max }: { label: string; used: number; max: number }) {
-  const pct = Number.isFinite(max) ? Math.min(100, Math.round((used / max) * 100)) : 8;
+  const limited = Number.isFinite(max);
+  const full = limited && used >= max;
   return (
-    <div>
-      <p className="text-[12px] text-muted">{label}</p>
-      <p className="tnum text-[15px] font-semibold">
-        {used} <span className="font-normal text-subtle">/ {fmtLimit(max)}</span>
-      </p>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-mist" role="progressbar" aria-label={label} aria-valuenow={used} aria-valuemax={Number.isFinite(max) ? max : undefined}>
-        <div className={`h-full rounded-full ${Number.isFinite(max) && used >= max ? "bg-warning" : "bg-pandan-500"}`} style={{ width: `${pct}%` }} />
-      </div>
+    <div className="rounded-2xl bg-mist p-3">
+      <p className="tnum font-display text-[24px] font-semibold leading-none">{used}</p>
+      <p className="mt-1 text-[13px] font-semibold">{label}</p>
+      <p className="text-[12px] text-muted">{limited ? `of ${fmtLimit(max)}` : "No limit"}</p>
+      {limited && (
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label} aria-valuenow={used} aria-valuemax={max}>
+          <div className={`h-full rounded-full ${full ? "bg-warning" : "bg-pandan-500"}`} style={{ width: `${Math.min(100, Math.round((used / max) * 100))}%` }} />
+        </div>
+      )}
     </div>
   );
 }
@@ -182,8 +185,15 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
       )}
 
       <section aria-label={`${limits.label} plan`} className="rounded-[28px] border border-line bg-paper p-5">
-        <p className="mb-3 text-[13px] font-semibold text-muted">{limits.label} plan</p>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <span className="flex items-center gap-2 font-display text-[18px] font-semibold">
+            Your plan <PlanBadge label={limits.label} />
+          </span>
+          <Link href="/app/billing" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-pandan-500">
+            Manage <ChevronRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
           <Usage label="Registers" used={registers} max={limits.registers} />
           <Usage label="Staff" used={staff} max={limits.staff} />
           <Usage label="Items" used={items} max={limits.items} />

@@ -13,7 +13,7 @@ const en = {
   "nav.menu": "Menu",
   "nav.online": "Online",
   "nav.reports": "Reports",
-  "nav.stock": "Stock",
+  "nav.stock": "Inventory",
   "nav.settings": "Settings",
   "nav.register": "Register",
   "home.greeting": "Good day, {name}.",

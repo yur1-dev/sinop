@@ -2,24 +2,8 @@
 
 import { useActionState } from "react";
 import { saveOwnerPin, unlockOwner } from "@/server/actions/owner-pin";
-import { Field, FormMessage, inputClass, SubmitButton } from "@/components/app/ui/form";
-
-function PinInput({ name, autoFocus }: { name: string; autoFocus?: boolean }) {
-  return (
-    <input
-      name={name}
-      type="password"
-      inputMode="numeric"
-      data-kind="digits"
-      pattern="\d{4,6}"
-      maxLength={6}
-      autoComplete="off"
-      required
-      autoFocus={autoFocus}
-      className={`${inputClass} tnum text-center text-[24px] tracking-[0.4em]`}
-    />
-  );
-}
+import { FormMessage, SubmitButton } from "@/components/app/ui/form";
+import { PinBoxes } from "@/components/app/auth/pin-boxes";
 
 export function UnlockForm({ next }: { next: string }) {
   const [state, action] = useActionState(unlockOwner, {});
@@ -27,9 +11,7 @@ export function UnlockForm({ next }: { next: string }) {
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       <FormMessage state={state} />
-      <Field label="Owner PIN">
-        <PinInput name="pin" autoFocus />
-      </Field>
+      <PinBoxes name="pin" label="Owner PIN" autoFocus submitWhenFull />
       <SubmitButton className="w-full">Unlock</SubmitButton>
     </form>
   );
@@ -41,12 +23,8 @@ export function OwnerPinForm({ next }: { next?: string }) {
     <form action={action} className="space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
       <FormMessage state={state} />
-      <Field label="New owner PIN" hint="4 to 6 digits. Don't share it with staff.">
-        <PinInput name="pin" />
-      </Field>
-      <Field label="Type it again">
-        <PinInput name="confirm" />
-      </Field>
+      <PinBoxes name="pin" label="New 4-digit PIN" />
+      <PinBoxes name="confirm" label="Type it again" />
       <SubmitButton className="w-full">Save PIN</SubmitButton>
     </form>
   );
