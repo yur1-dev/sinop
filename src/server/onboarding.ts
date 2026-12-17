@@ -15,7 +15,7 @@ export async function createBusinessWithOwner(p: {
   businessName: string;
   type: string;
   phone?: string;
-  owner: { email: string; name: string; passwordHash?: string; googleSub?: string };
+  owner: { email: string; name: string; passwordHash?: string; googleSub?: string; avatarUrl?: string };
 }) {
   const { Business, User, Branch, Register } = await db();
   if (await User.exists({ email: p.owner.email })) throw new UserError(DUPLICATE);
@@ -74,7 +74,8 @@ export async function resolveGoogleProfile(p: GoogleProfile): Promise<GoogleOutc
     }
   }
   if (user) {
-    await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
+    // Keep the Google photo fresh, unless they uploaded their own.
+    await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date(), ...(p.picture && !user.avatarKey ? { avatarUrl: p.picture } : {}) } });
     return { kind: "login", user: { _id: user._id, businessId: user.businessId } };
   }
   return { kind: "new", token: await parkGoogleProfile(p), profile: p };
@@ -84,7 +85,7 @@ export async function resolveGoogleProfile(p: GoogleProfile): Promise<GoogleOutc
 export async function parkGoogleProfile(p: GoogleProfile): Promise<string> {
   const { GoogleSignup } = await db();
   const token = randomToken();
-  await GoogleSignup.create({ tokenHash: hashToken(token), sub: p.sub, email: p.email, name: p.name, expiresAt: new Date(Date.now() + GOOGLE_SIGNUP_TTL_MS) });
+  await GoogleSignup.create({ tokenHash: hashToken(token), sub: p.sub, email: p.email, name: p.name, picture: p.picture ?? "", expiresAt: new Date(Date.now() + GOOGLE_SIGNUP_TTL_MS) });
   return token;
 }
 
@@ -123,5 +124,5 @@ export async function claimAppHandoff(code: string, verifier: string): Promise<H
 export async function getPendingGoogle(token: string | undefined) {
   if (!token) return null;
   const { GoogleSignup } = await db();
-  return GoogleSignup.findOne({ tokenHash: hashToken(token), expiresAt: { $gt: new Date() } }).lean<{ sub: string; email: string; name: string }>();
+  return GoogleSignup.findOne({ tokenHash: hashToken(token), expiresAt: { $gt: new Date() } }).lean<{ sub: string; email: string; name: string; picture?: string }>();
 }

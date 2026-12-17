@@ -35,7 +35,7 @@ export function MenuTile({
           item.stockLow && <span className="mt-auto text-[12px] font-semibold text-warning">Running low</span>
         )}
       </span>
-      <span className={`bone relative size-[104px] shrink-0 overflow-hidden rounded-2xl sm:aspect-[4/3] sm:size-auto sm:w-full ${soldOut ? "grayscale" : ""}`} aria-hidden>
+      <span className={`bone relative size-[104px] shrink-0 overflow-hidden rounded-2xl sm:aspect-square sm:size-auto sm:w-full ${soldOut ? "grayscale" : ""}`} aria-hidden>
         <span className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 55%, ${item.swatch} 0 30%, var(--color-mist) 31%)` }} />
         {item.imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element

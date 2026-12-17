@@ -25,6 +25,21 @@ export function Sheet({
   width?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const drag = useRef<number | null>(null);
+
+  // Pull the header down to close, like a native sheet (phones only).
+  const move = (y: number) => {
+    if (drag.current === null || !panel.current) return;
+    panel.current.style.translate = `0 ${Math.max(0, y - drag.current)}px`;
+  };
+  const release = (y: number) => {
+    if (drag.current === null || !panel.current) return;
+    const far = y - drag.current > 90;
+    drag.current = null;
+    panel.current.style.transition = "translate 200ms ease-out";
+    panel.current.style.translate = "";
+    if (far) onClose();
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -54,7 +69,17 @@ export function Sheet({
         tabIndex={-1}
         className={`relative flex max-h-[92dvh] w-full ${width} flex-col overflow-hidden rounded-t-[28px] bg-paper shadow-[0_40px_100px_-30px_rgba(14,17,22,0.5)] outline-none animate-[sheet_260ms_cubic-bezier(0.22,1,0.36,1)] sm:rounded-[28px]`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 pb-4 pt-5 sm:px-6">
+        <div
+          className="relative flex touch-none items-start justify-between gap-4 border-b border-line px-5 pb-4 pt-6 sm:touch-auto sm:px-6 sm:pt-5"
+          onTouchStart={(e) => {
+            if (window.innerWidth >= 640 || !panel.current) return;
+            panel.current.style.transition = "none";
+            drag.current = e.touches[0].clientY;
+          }}
+          onTouchMove={(e) => move(e.touches[0].clientY)}
+          onTouchEnd={(e) => release(e.changedTouches[0].clientY)}
+        >
+          <span className="absolute left-1/2 top-2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-line sm:hidden" aria-hidden />
           <div className="min-w-0">
             <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.02em]">{title}</h2>
             {subtitle && <div className="mt-1 text-[14px] text-muted">{subtitle}</div>}

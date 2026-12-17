@@ -42,7 +42,7 @@ export function OnlineSettingsForm({ slug, origin, canOrder, canEdit, s }: { slu
         </div>
       </Panel>
       {canOrder && (
-        <Panel title="Ordering">
+        <Panel title="Ordering" intro="Customers order with just their name and number. No account needed.">
           <form action={action} className="space-y-4">
             <Toggle name="enabled" label="Take online orders" defaultChecked={s.enabled} />
             <Toggle name="accepting" label="Accepting orders right now" hint="Turn off when you're closed or too busy. The menu stays visible." defaultChecked={s.accepting} />

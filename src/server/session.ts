@@ -53,6 +53,8 @@ export type UserContext = {
   name: string;
   email: string;
   role: "owner" | "manager";
+  title: string;
+  avatarUrl: string;
   isHq: boolean;
   unlockedUntil: number;
   business: { id: string; name: string; slug: string; plan: string; status: string; billingPeriod: string; source: PlanState["source"]; endsAt: Date | null; daysLeft: number | null };
@@ -89,6 +91,8 @@ export const getUser = cache(async (): Promise<UserContext | null> => {
     name: u.name,
     email: u.email,
     role: (u.role ?? "owner") as "owner" | "manager",
+    title: u.title ?? "",
+    avatarUrl: u.avatarUrl ?? "",
     isHq: hqEmails().includes(u.email),
     unlockedUntil: s.unlockedUntil?.getTime() ?? 0,
     business: {

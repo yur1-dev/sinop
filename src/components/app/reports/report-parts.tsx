@@ -22,7 +22,7 @@ export function Bars({ data, unit = "peso" }: { data: { label: string; value: nu
         {data.map((d, i) => (
           <div key={i} className="group relative flex h-full min-w-0 flex-1 items-end" title={d.tip}>
             <div
-              className="w-full rounded-t-[4px] bg-pandan-600 transition-colors group-hover:bg-pandan-700"
+              className="grow-up w-full rounded-t-[4px] bg-pandan-600 transition-colors group-hover:bg-pandan-700"
               style={{ height: `${d.value > 0 ? Math.max(2, (d.value / max) * 100) : 0}%` }}
             />
             <span className="sr-only">{d.tip}</span>

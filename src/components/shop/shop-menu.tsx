@@ -2,12 +2,13 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, ShoppingBag } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { CartLine, MenuItem, OptionChoice, OptionGroup } from "@/types/pos";
 import type { MenuData } from "@/server/menu";
 import { placeOnlineOrder } from "@/server/actions/online";
 import { lineTotal, peso } from "@/lib/money";
 import { ItemThumb } from "@/components/app/menu/item-thumb";
+import { MenuBoard } from "@/components/app/pos/menu-board";
 import { ModifierSheet } from "@/components/app/pos/modifier-sheet";
 import { Sheet } from "@/components/app/ui/sheet";
 import { Button } from "@/components/app/ui/button";
@@ -39,7 +40,6 @@ export function ShopMenu({ shop, menu }: { shop: Shop; menu: MenuData }) {
     return names;
   }, [menu.categories, items]);
 
-  const [cat, setCat] = useState("All");
   const [lines, setLines] = useState<CartLine[]>([]);
   const [picking, setPicking] = useState<MenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -57,61 +57,56 @@ export function ShopMenu({ shop, menu }: { shop: Shop; menu: MenuData }) {
 
   const count = lines.reduce((s, l) => s + l.qty, 0);
   const subtotal = lines.reduce((s, l) => s + lineTotal(l), 0);
-  const shown = cat === "All" ? items : items.filter((i) => i.category === cat);
+  const sections = useMemo(() => cats.map((name) => ({ name, items: items.filter((i) => i.category === name) })), [cats, items]);
+  const countFor = (id: string) => lines.filter((l) => l.item.id === id).reduce((s, l) => s + l.qty, 0);
 
   return (
     <>
-      {cats.length > 1 && (
-        <div className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto bg-mist/95 px-4 py-3 backdrop-blur sm:px-6">
-          {["All", ...cats].map((c) => (
-            <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold ${cat === c ? "bg-ink text-on-ink" : "bg-paper text-ink-2"}`}>
-              {c}
-            </button>
-          ))}
-        </div>
-      )}
-
       {items.length === 0 ? (
         <p className="px-4 py-16 text-center text-[15px] text-muted sm:px-6">The menu is being set up. Please check back soon.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 px-4 sm:px-6 md:grid-cols-2">
-          {shown.map((i) => {
+        <MenuBoard
+          sections={sections}
+          tabsClass="top-0"
+          headingClass="scroll-mt-[-32px]"
+          gridClass="grid-cols-1 md:grid-cols-2"
+          render={(i) => {
             const sold = !i.available;
             const desc = (i as MenuItem & { description?: string }).description;
+            const inCart = countFor(i.id);
             return (
-              <li key={i.id}>
-                <button
-                  type="button"
-                  disabled={!canBuy || sold}
-                  onClick={() => select(i)}
-                  className={`flex w-full items-center gap-3 rounded-2xl border border-line bg-paper p-3 text-left ${canBuy && !sold ? "active:scale-[0.99]" : "cursor-default"} ${sold ? "opacity-60" : ""}`}
-                >
-                  <ItemThumb url={i.imageUrl ?? ""} swatch={i.swatch} name={i.name} className="size-20 shrink-0 rounded-xl" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] font-semibold">{i.name}</span>
-                    {desc && <span className="mt-0.5 line-clamp-2 block text-[13px] text-muted">{desc}</span>}
-                    <span className="tnum mt-1 block text-[15px] font-semibold text-pandan-700">{peso(i.price, { decimals: i.price % 100 !== 0 })}</span>
-                    {sold && <span className="text-[12px] font-semibold text-muted">Sold out</span>}
-                  </span>
+              <button
+                type="button"
+                disabled={!canBuy || sold}
+                onClick={() => select(i)}
+                className={`flex h-full w-full gap-3 rounded-3xl border bg-paper p-3 text-left transition ${inCart ? "border-pandan-600 ring-2 ring-pandan-600/20" : "border-line"} ${canBuy && !sold ? "active:scale-[0.98]" : "cursor-default"} ${sold ? "opacity-60" : ""}`}
+              >
+                <span className="flex min-w-0 flex-1 flex-col py-1">
+                  <span className="line-clamp-2 text-[16px] font-semibold leading-snug">{i.name}</span>
+                  {desc && <span className="mt-1 line-clamp-2 text-[13px] text-muted">{desc}</span>}
+                  <span className="tnum mt-auto pt-2 text-[16px] font-semibold text-pandan-700">{peso(i.price, { decimals: i.price % 100 !== 0 })}</span>
+                  {sold && <span className="text-[12px] font-semibold text-muted">Sold out</span>}
+                </span>
+                <span className="relative size-[104px] shrink-0">
+                  <ItemThumb url={i.imageUrl ?? ""} swatch={i.swatch} name={i.name} className="size-full rounded-2xl" />
                   {canBuy && !sold && (
-                    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-pandan-600 text-white" aria-hidden>
-                      <Plus className="size-5" />
+                    <span key={inCart} className={`tnum absolute bottom-1.5 right-1.5 inline-flex size-9 items-center justify-center rounded-full text-[14px] font-bold shadow-lg ${inCart ? "animate-[pop_260ms_ease-out] bg-pandan-600 text-white" : "bg-paper text-pandan-700"}`} aria-hidden>
+                      {inCart || <Plus className="size-5" strokeWidth={2.75} />}
                     </span>
                   )}
-                </button>
-              </li>
+                </span>
+              </button>
             );
-          })}
-        </ul>
+          }}
+        />
       )}
 
       {canBuy && count > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={() => setCartOpen(true)} className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between rounded-full bg-ink px-6 text-on-ink shadow-[0_20px_40px_-16px_rgba(14,17,22,0.6)]">
-            <span className="flex items-center gap-2 text-[15px] font-semibold">
-              <ShoppingBag className="size-5" /> View order · {count}
-            </span>
-            <span className="tnum text-[17px] font-semibold">{peso(subtotal)}</span>
+        <div className="fixed inset-x-0 bottom-0 z-30 animate-[rise_240ms_ease-out] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button type="button" onClick={() => setCartOpen(true)} className="mx-auto flex h-16 w-full max-w-3xl items-center gap-3 rounded-full bg-pandan-600 pl-3 pr-6 text-white shadow-[0_18px_40px_-14px_rgba(14,17,22,0.55)]">
+            <span key={count} className="tnum inline-flex size-10 shrink-0 animate-[pop_260ms_ease-out] items-center justify-center rounded-full bg-white text-[16px] font-bold text-pandan-700">{count}</span>
+            <span className="min-w-0 flex-1 text-left text-[16px] font-semibold">View order</span>
+            <span className="tnum text-[18px] font-semibold">{peso(subtotal)}</span>
           </button>
         </div>
       )}

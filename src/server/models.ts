@@ -73,10 +73,17 @@ const BusinessSchema = new Schema(
     },
     themeColor: { type: String, default: "#0F7A65", match: /^#[0-9a-fA-F]{6}$/ },
     logoUrl: { type: String, default: "" },
+    logoKey: { type: String, default: "" },
+    coverUrl: { type: String, default: "" },
+    coverKey: { type: String, default: "" },
+    tagline: { type: String, default: "", maxlength: 120 },
     hqNote: { type: String, default: "", maxlength: 500 },
   },
   { timestamps: true },
 );
+
+/** Pictures kept in the database (logos, covers, item and profile photos). Looked up by their random key. */
+const MediaSchema = new Schema({ key: { type: String, required: true, unique: true }, body: { type: Buffer, required: true } }, { timestamps: true });
 
 const UserSchema = new Schema(
   {
@@ -90,6 +97,10 @@ const UserSchema = new Schema(
     name: { type: String, required: true, trim: true, maxlength: 80 },
     businessId: { type: ObjectId, ref: "Business", required: true, index: true },
     role: { type: String, enum: ["owner", "manager"], default: "owner" },
+    /** Job title shown to people, e.g. "Head barista". Access still comes from role. */
+    title: { type: String, default: "", maxlength: 40 },
+    avatarUrl: { type: String, default: "", maxlength: 700 },
+    avatarKey: { type: String, default: "" },
     lastLoginAt: { type: Date },
   },
   { timestamps: true },
@@ -102,6 +113,7 @@ const GoogleSignupSchema = new Schema(
     sub: { type: String, required: true, maxlength: 64 },
     email: { type: String, required: true, lowercase: true, maxlength: 254 },
     name: { type: String, default: "", maxlength: 120 },
+    picture: { type: String, default: "", maxlength: 700 },
     expiresAt: { type: Date, required: true },
   },
   { timestamps: true },
@@ -118,7 +130,7 @@ const AppHandoffSchema = new Schema(
     challenge: { type: String, required: true, maxlength: 64 }, // sha256 of the app's secret
     userId: { type: Schema.Types.ObjectId },
     businessId: { type: Schema.Types.ObjectId },
-    profile: { sub: String, email: String, name: String }, // set when the person still has to set up a business
+    profile: { sub: String, email: String, name: String, picture: String }, // set when the person still has to set up a business
     expiresAt: { type: Date, required: true },
   },
   { timestamps: true },
@@ -157,6 +169,7 @@ const StaffSchema = new Schema(
     businessId: { type: ObjectId, required: true, index: true },
     name: { type: String, required: true, trim: true, maxlength: 40 },
     role: { type: String, enum: ["cashier", "manager"], default: "cashier" },
+    title: { type: String, default: "", maxlength: 40 },
     pinHash: { type: String, required: true, select: false },
     active: { type: Boolean, default: true },
   },
@@ -453,7 +466,7 @@ type Id = Types.ObjectId;
 export type BusinessDoc = {
   _id: Id; name: string; slug: string; plan: "starter" | "growth" | "pro"; billingPeriod: "weekly" | "monthly" | "yearly";
   status: "active" | "suspended"; type: string;
-  paidUntil?: Date | null; trialEndsAt?: Date | null; upgradeRequest?: { plan: string; period: "weekly" | "monthly" | "yearly"; phone: string; ref: string; at: Date } | null; themeColor: string; logoUrl: string; hqNote: string;
+  paidUntil?: Date | null; trialEndsAt?: Date | null; upgradeRequest?: { plan: string; period: "weekly" | "monthly" | "yearly"; phone: string; ref: string; at: Date } | null; themeColor: string; logoUrl: string; logoKey?: string; coverUrl?: string; coverKey?: string; tagline?: string; hqNote: string;
   profile: { registeredName: string; tin: string; address: string; vatRegistered: boolean; phone: string };
   online: { enabled: boolean; accepting: boolean; pickup: boolean; delivery: boolean; deliveryFee: number; minOrder: number; note: string };
   createdAt: Date; updatedAt: Date;
@@ -465,12 +478,13 @@ export type OnlineOrderDoc = {
   subtotal: number; fee: number; total: number; payMethod: "cash" | "gcash" | "maya";
   history: { status: string; at: Date; by: string }[]; cancelReason: string; saleOrderId: Id | null; createdAt: Date; updatedAt: Date;
 };
-export type AppHandoffDoc = { _id: Id; codeHash: string; challenge: string; userId?: Id; businessId?: Id; profile?: { sub: string; email: string; name: string }; expiresAt: Date };
-export type GoogleSignupDoc = { _id: Id; tokenHash: string; sub: string; email: string; name: string; expiresAt: Date };
-export type UserDoc = { _id: Id; email: string; passwordHash?: string; googleSub?: string; name: string; businessId: Id; role: "owner" | "manager"; lastLoginAt?: Date; createdAt: Date };
-export type StaffDoc = { _id: Id; businessId: Id; name: string; role: "cashier" | "manager"; pinHash: string; active: boolean; createdAt: Date };
+export type AppHandoffDoc = { _id: Id; codeHash: string; challenge: string; userId?: Id; businessId?: Id; profile?: { sub: string; email: string; name: string; picture?: string }; expiresAt: Date };
+export type GoogleSignupDoc = { _id: Id; tokenHash: string; sub: string; email: string; name: string; picture?: string; expiresAt: Date };
+export type UserDoc = { _id: Id; email: string; passwordHash?: string; googleSub?: string; name: string; businessId: Id; role: "owner" | "manager"; title?: string; avatarUrl?: string; avatarKey?: string; lastLoginAt?: Date; createdAt: Date };
+export type StaffDoc = { _id: Id; businessId: Id; name: string; role: "cashier" | "manager"; title?: string; pinHash: string; active: boolean; createdAt: Date };
 export type BranchDoc = { _id: Id; businessId: Id; name: string; address: string };
 export type RegisterDoc = { _id: Id; businessId: Id; branchId: Id; name: string; deviceTokenHash: string | null; pairedAt: Date | null; lastSeenAt: Date | null; createdAt: Date };
+export type MediaDoc = { _id: Id; key: string; body: Buffer };
 export type CategoryDoc = { _id: Id; businessId: Id; name: string; sort: number };
 export type OptionGroupDoc = {
   _id: Id; businessId: Id; name: string; type: "single" | "multi"; required: boolean; max: number | null;
@@ -520,6 +534,7 @@ export async function db() {
   return {
     Business: model<BusinessDoc>(conn, "Business", BusinessSchema),
     User: model<UserDoc>(conn, "User", UserSchema),
+    Media: model<MediaDoc>(conn, "Media", MediaSchema),
     GoogleSignup: model<GoogleSignupDoc>(conn, "GoogleSignup", GoogleSignupSchema),
     AppHandoff: model<AppHandoffDoc>(conn, "AppHandoff", AppHandoffSchema),
     Session: model<Record<string, unknown>>(conn, "Session", SessionSchema),

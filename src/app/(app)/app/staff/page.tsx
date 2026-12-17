@@ -3,17 +3,11 @@ import { ChevronRight } from "lucide-react";
 import { requireUser } from "@/server/guards";
 import { db, oid, type StaffDoc } from "@/server/models";
 import { fmtLimit, limitsFor } from "@/server/plans";
+import { Avatar } from "@/components/app/ui/avatar";
 import { Panel } from "@/components/app/ui/form";
-import { AddStaffForm, ResetPinForm, ToggleStaff } from "@/components/app/office/staff-forms";
+import { AddStaffForm, EditStaffForm, ResetPinForm, ToggleStaff } from "@/components/app/office/staff-forms";
 
 export const metadata = { title: "Staff" };
-
-const COLORS = ["bg-pandan-600", "bg-ube", "bg-sinag", "bg-pandan-900"];
-const colorFor = (name: string) => COLORS[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % COLORS.length];
-
-function Face({ name }: { name: string }) {
-  return <span className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl font-display text-[22px] font-semibold text-white ${colorFor(name)}`}>{name.slice(0, 1).toUpperCase()}</span>;
-}
 
 export default async function StaffPage() {
   const u = await requireUser();
@@ -39,10 +33,10 @@ export default async function StaffPage() {
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <li>
           <Link href="/app/settings/account" prefetch className="flex h-full min-h-[88px] items-center gap-4 rounded-3xl border border-pandan-600/50 bg-paper p-4 transition">
-            <Face name={u.name} />
+            <Avatar name={u.name} url={u.avatarUrl} className="size-14 text-[22px]" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[17px] font-semibold">{u.name} (you)</span>
-              <span className="block text-[13px] text-muted">Owner. Tap to edit your profile</span>
+              <span className="block text-[13px] text-muted">{u.title || "Owner"}. Tap to edit your profile</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-subtle" aria-hidden />
           </Link>
@@ -50,14 +44,19 @@ export default async function StaffPage() {
         {staff.map((s) => (
           <li key={String(s._id)} className="rounded-3xl border border-line bg-paper p-4">
             <div className={`flex items-center gap-4 ${s.active ? "" : "opacity-60"}`}>
-              <Face name={s.name} />
+              <Avatar name={s.name} className="size-14 text-[22px]" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[17px] font-semibold">{s.name}</p>
-                <p className="text-[13px] capitalize text-muted">{s.active ? s.role : `${s.role}, turned off`}</p>
+                <p className="truncate text-[13px] text-muted">
+                  {s.title || (s.role === "manager" ? "Manager" : "Cashier")}
+                  {s.title ? ` · ${s.role} access` : ""}
+                  {s.active ? "" : ", turned off"}
+                </p>
               </div>
             </div>
             {canEdit && (
               <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                <EditStaffForm staffId={String(s._id)} name={s.name} title={s.title ?? ""} role={s.role} />
                 {s.active && <ResetPinForm staffId={String(s._id)} name={s.name} />}
                 <ToggleStaff staffId={String(s._id)} active={s.active} />
               </div>

@@ -4,17 +4,20 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 import { Building2, ChevronRight, Settings, Store, UserRound, Users } from "lucide-react";
+import { Avatar } from "@/components/app/ui/avatar";
 import { Sheet } from "@/components/app/ui/sheet";
 
 /** The owner's avatar at the top right: who's signed in, and the way to manage it. */
 export function ProfileMenu({
   userName,
+  avatarUrl,
   userEmail,
   businessName,
   planLabel,
   isHq,
 }: {
   userName: string;
+  avatarUrl: string;
   userEmail: string;
   businessName: string;
   planLabel: string;
@@ -22,7 +25,6 @@ export function ProfileMenu({
 }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  const initial = userName.trim().slice(0, 1).toUpperCase() || "?";
   const links = [
     { href: "/app/settings/account", label: "Edit my profile", Icon: UserRound },
     { href: "/app/settings/profile", label: "Business profile", Icon: Store },
@@ -30,20 +32,17 @@ export function ProfileMenu({
     { href: "/app/settings", label: "Settings and log out", Icon: Settings },
     ...(isHq ? [{ href: "/hq", label: "HQ", Icon: Building2 }] : []),
   ];
-  const avatar = "inline-flex shrink-0 items-center justify-center rounded-full bg-pandan-600 font-display font-semibold text-white";
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Your account" aria-haspopup="dialog" className={`${avatar} size-11 text-[17px] transition active:scale-95`}>
-        {initial}
+      <button type="button" onClick={() => setOpen(true)} aria-label="Your account" aria-haspopup="dialog" className="rounded-full transition active:scale-95">
+        <Avatar name={userName} url={avatarUrl} />
       </button>
       {/* On the body: the header's backdrop blur would trap a fixed sheet inside the 64px bar. */}
       {open && createPortal(
       <Sheet open={open} onClose={close} title="Your account" width="max-w-md">
         <div className="flex items-center gap-4">
-          <span className={`${avatar} size-14 text-[22px]`} aria-hidden>
-            {initial}
-          </span>
+          <Avatar name={userName} url={avatarUrl} className="size-14 text-[22px]" />
           <div className="min-w-0">
             <p className="truncate text-[17px] font-semibold">{userName}</p>
             <p className="truncate text-[13px] text-muted">{userEmail}</p>
