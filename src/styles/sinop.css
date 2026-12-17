@@ -350,3 +350,13 @@ main { animation: fade 180ms ease-out; }
   .logo3d-spin { animation: none; transform: rotateY(-18deg) rotateX(8deg); }
   main, .auth-card { animation: none; }
 }
+
+/* ---- Loading shine and tap feedback ---- */
+.bone { background: linear-gradient(100deg, var(--color-line) 40%, color-mix(in srgb, var(--color-line) 40%, var(--color-paper)) 50%, var(--color-line) 60%) 0 0 / 300% 100%; animation: shine 1.3s linear infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes pop { 0% { scale: 0.6; } 60% { scale: 1.18; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }
+
+/* ---- Home cards ---- */
+.hero-card { background: radial-gradient(120% 140% at 100% 0%, #1a8a70 0%, #0d5a4b 40%, #062b25 100%); }
+.promo-card { background: linear-gradient(120deg, #ffd66b 0%, #ffa45c 100%); }

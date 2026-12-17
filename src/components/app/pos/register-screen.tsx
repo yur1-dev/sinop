@@ -3,7 +3,7 @@
 import { useT } from "@/components/app/lang-provider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, ShoppingBag } from "lucide-react";
+import { Search } from "lucide-react";
 import type { CartLine, DiscountKind, MenuItem, OptionChoice, OptionGroup, OrderType, PlaceOrderInput, PlaceOrderResult, ReceiptData } from "@/types/pos";
 import type { MenuData } from "@/server/menu";
 import { placeOrder } from "@/server/actions/register";
@@ -12,9 +12,8 @@ import { UserError } from "@/server/validate";
 import { nextLocalNo, putQueued } from "@/lib/offline-queue";
 import { computeTotals, peso, type VoucherDef } from "@/lib/money";
 import { canBluetoothPrint, getSavedPrinter, printReceiptBluetooth } from "@/lib/native";
-import { Chip } from "@/components/app/ui/controls";
 import { Sheet } from "@/components/app/ui/sheet";
-import { MenuTile } from "./menu-tile";
+import { MenuBoard } from "./menu-board";
 import { ModifierSheet } from "./modifier-sheet";
 import { CartPanel } from "./cart-panel";
 import { PaySheet, type PayInput } from "./pay-sheet";
@@ -81,10 +80,9 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
   const cats = useMemo(() => {
     const names = menu.categories.map((c) => c.name);
     if (items.some((i) => i.category === OTHER)) names.push(OTHER);
-    return ["All", ...names];
+    return names;
   }, [menu.categories, items]);
 
-  const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [lines, setLines] = useState<CartLine[]>([]);
   const [picking, setPicking] = useState<MenuItem | null>(null);
@@ -102,10 +100,13 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
   // Another register may have sold meanwhile; follow the server's number.
   useEffect(() => setSeq((s) => Math.max(s, nextSeq)), [nextSeq]);
 
-  const visible = useMemo(() => {
+  // One section per category, in menu order; searching narrows each.
+  const sections = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return items.filter((m) => (cat === "All" || m.category === cat) && m.name.toLowerCase().includes(needle));
-  }, [items, cat, q]);
+    return cats
+      .map((name) => ({ name, items: items.filter((m) => m.category === name && m.name.toLowerCase().includes(needle)) }))
+      .filter((s) => s.items.length > 0);
+  }, [cats, items, q]);
   const countFor = (id: string) => lines.filter((l) => l.item.id === id).reduce((s, l) => s + l.qty, 0);
   const count = lines.reduce((s, l) => s + l.qty, 0);
   // A voucher only counts while the order still meets its minimum spend (the server checks again).
@@ -258,7 +259,7 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
         <SyncStatus online={online} q={queue} />
         <div className="grid grid-cols-1 lg:min-h-0 lg:flex-1 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_420px]">
           <section aria-label="Menu" className="flex min-h-0 min-w-0 flex-col">
-            <div className="space-y-3 border-b border-line bg-paper px-4 py-3 sm:px-6">
+            <div className="bg-paper px-4 pb-2 pt-3 sm:px-6">
               <label className="relative block">
                 <span className="sr-only">Search menu</span>
                 <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-subtle" />
@@ -269,23 +270,10 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
                   className="h-12 w-full rounded-full border border-line bg-mist pl-12 pr-4 text-[16px] placeholder:text-subtle focus:border-pandan-600 focus:bg-paper focus:outline-none focus:ring-4 focus:ring-pandan-50"
                 />
               </label>
-              <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
-                {cats.map((c) => (
-                  <Chip key={c} active={cat === c} onClick={() => setCat(c)} count={c === "All" ? items.length : items.filter((m) => m.category === c).length}>
-                    {c}
-                  </Chip>
-                ))}
-              </div>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-28 sm:p-6 sm:pb-28 lg:pb-6">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-                {visible.map((m) => (
-                  <MenuTile key={m.id} item={m} inCart={countFor(m.id)} onSelect={select} />
-                ))}
-              </div>
-              {items.length === 0 && <p className="py-16 text-center text-[15px] text-muted">{t("register.noMenu")}</p>}
-              {items.length > 0 && visible.length === 0 && <p className="py-16 text-center text-[15px] text-muted">Walang item na &ldquo;{q}&rdquo;.</p>}
-            </div>
+            <MenuBoard sections={sections} countFor={countFor} onSelect={select} />
+            {items.length === 0 && <p className="px-4 pb-32 text-center text-[15px] text-muted">{t("register.noMenu")}</p>}
+            {items.length > 0 && sections.length === 0 && <p className="px-4 pb-32 text-center text-[15px] text-muted">Walang item na &ldquo;{q}&rdquo;.</p>}
           </section>
 
           <aside aria-label="Current order" className="hidden min-h-0 border-l border-line bg-paper lg:block">
@@ -293,18 +281,17 @@ export function RegisterScreen({ menu, nextSeq, canPromo, canVoucher, header, ba
           </aside>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="flex h-16 w-full items-center justify-between rounded-full bg-ink px-6 text-on-ink shadow-[0_20px_40px_-16px_rgba(14,17,22,0.6)]"
-          >
-            <span className="flex items-center gap-2 text-[15px] font-semibold">
-              <ShoppingBag className="size-5" /> {count ? `View order · ${count}` : "No items yet"}
-            </span>
-            <span className="tnum text-[17px] font-semibold">{peso(total)}</span>
-          </button>
-        </div>
+        {count > 0 && (
+          <div className="fixed inset-x-0 bottom-0 z-30 animate-[rise_240ms_ease-out] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+            <button type="button" onClick={() => setCartOpen(true)} className="flex h-16 w-full items-center gap-3 rounded-full bg-pandan-600 pl-3 pr-6 text-white shadow-[0_18px_40px_-14px_rgba(15,122,101,0.9)]">
+              <span key={count} className="tnum inline-flex size-10 shrink-0 animate-[pop_260ms_ease-out] items-center justify-center rounded-full bg-white text-[16px] font-bold text-pandan-700">
+                {count}
+              </span>
+              <span className="min-w-0 flex-1 text-left text-[16px] font-semibold">View order</span>
+              <span className="tnum text-[18px] font-semibold">{peso(total)}</span>
+            </button>
+          </div>
+        )}
         <Sheet open={cartOpen && !checkout} onClose={() => setCartOpen(false)} title="Current order">
           <div className="-mx-5 -my-5 h-[70dvh] sm:-mx-6">{cart}</div>
         </Sheet>
