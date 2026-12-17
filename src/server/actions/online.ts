@@ -135,7 +135,7 @@ export async function setOnlineStatus(id: string, to: OnlineStatus, reason = "")
 }
 
 /** The customer has the food and has paid: record it as a normal sale in the open shift, so reports and the drawer include it. */
-export async function completeOnlineOrder(id: string, method: "cash" | "gcash" | "maya", ref: string): Promise<ActionState> {
+export async function completeOnlineOrder(id: string, method: "cash" | "gcash" | "maya", ref: string, shiftId = ""): Promise<ActionState> {
   return safeAction(async () => {
     const u = await requireActiveEditor();
     if (!isObjectId(id) || !["cash", "gcash", "maya"].includes(method)) throw new UserError("That didn't work. Refresh and try again.");
@@ -146,8 +146,10 @@ export async function completeOnlineOrder(id: string, method: "cash" | "gcash" |
     if (cur.status === "completed" && cur.saleOrderId) return { ok: true };
     if (!nextStatuses(cur.status, cur.fulfilment).includes("completed")) throw new UserError("Mark it ready (or out for delivery) first.");
 
-    const shift = await Shift.findOne({ businessId: bid, status: "open" }).sort({ openedAt: -1 }).lean<ShiftDoc>();
-    if (!shift) throw new UserError("Open a shift on a register first, so this sale goes in the right drawer.");
+    const open = await Shift.find({ businessId: bid, status: "open" }).lean<ShiftDoc[]>();
+    if (!open.length) throw new UserError("Open a shift on a register first, so this sale goes in the right drawer.");
+    const shift = open.length === 1 ? open[0] : open.find((s) => String(s._id) === shiftId);
+    if (!shift) throw new UserError("Choose which register took the money.");
 
     let cleanRef = "";
     if (method !== "cash") {

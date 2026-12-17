@@ -1,17 +1,17 @@
 "use server";
 
-import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { audit, type Actor } from "../audit";
 import { requireActiveEditor } from "../guards";
 import { db, oid, type OrderDoc, type ShiftDoc } from "../models";
 import { receiptNo } from "../pricing";
-import { clear, fail, isLocked } from "../rate-limit";
-import { getOpenShift, summarizeShift } from "../register";
+import { approvedBy } from "../approval";
+import { drawerExpected, getOpenShift, mayUseShift, summarizeShift } from "../register";
 import { voidPaidOrder } from "../sales";
 import { getDevice, getStaff } from "../session";
-import { isObjectId, pesos, pin as vPin, safeAction, safeCall, str, UserError, type ActionState } from "../validate";
+import { isObjectId, pesos, safeAction, safeCall, str, UserError, type ActionState } from "../validate";
 
+export type ShiftMove = { type: "in" | "out"; amount: number; reason: string; by: string; when: string };
 export type ShiftSale = { id: string; receiptNo: string; when: string; total: number; method: string; items: string; voided: boolean };
 
 async function counter() {
@@ -19,17 +19,19 @@ async function counter() {
   if (!device || !staff) throw new UserError("The register is locked. Enter your PIN.");
   const shift = await getOpenShift(staff.businessId, staff.registerId);
   if (!shift) throw new UserError("No shift is open.");
+  if (!mayUseShift(staff, shift)) throw new UserError(`This is ${shift.openedBy.name}'s shift.`);
   return { staff, shift };
 }
 
 /** The sales rung up on this register's open shift, newest first. */
-export async function shiftSales(): Promise<{ ok: true; sales: ShiftSale[]; needsPin: boolean } | { ok: false; error: string }> {
+export async function shiftSales(): Promise<{ ok: true; sales: ShiftSale[]; moves: ShiftMove[]; needsPin: boolean } | { ok: false; error: string }> {
   return safeCall(async () => {
     const { staff, shift } = await counter();
     const { Order } = await db();
     const rows = await Order.find({ businessId: oid(staff.businessId), shiftId: shift._id }).sort({ createdAt: -1 }).limit(200).lean<OrderDoc[]>();
     return {
       needsPin: staff.role === "cashier",
+      moves: [...(shift.moves ?? [])].reverse().map((m) => ({ type: m.type, amount: m.amount, reason: m.reason, by: m.by.name, when: new Date(m.at).toISOString() })),
       sales: rows.map((o) => ({
         id: String(o._id),
         receiptNo: receiptNo(o.seq),
@@ -53,36 +55,34 @@ export async function voidSale(orderId: string, reason: string, approverPin: str
     const bid = oid(staff.businessId);
     const me: Actor = staff.staffId ? { kind: "staff", id: staff.staffId, name: staff.name } : { kind: "user", id: staff.userId ?? "", name: staff.name };
 
-    let approvedBy = me.name;
-    if (staff.role === "cashier") {
-      const key = `voidpin:${staff.registerId}`;
-      if (await isLocked(key, 5)) throw new UserError("Too many wrong PINs. Wait 5 minutes.");
-      const p = vPin(approverPin);
-      const { Staff, User } = await db();
-      type Person = { name: string; pinHash?: string };
-      const [managers, owner] = await Promise.all([
-        Staff.find({ businessId: bid, role: "manager", active: true }).select("+pinHash").lean<Person[]>(),
-        User.findOne({ businessId: bid, role: "owner" }).select("+pinHash").lean<Person>(),
-      ]);
-      let found: Person | undefined;
-      for (const person of [...managers, ...(owner ? [owner] : [])]) {
-        if (p && person.pinHash && (await bcrypt.compare(p, person.pinHash))) {
-          found = person;
-          break;
-        }
-      }
-      if (!found) {
-        await fail(key, 5 * 60_000);
-        throw new UserError("That isn't a manager or owner PIN.");
-      }
-      await clear(key);
-      approvedBy = found.name;
-    }
+    const approver = await approvedBy(staff, approverPin);
 
     const order = await voidPaidOrder(staff.businessId, String(shift._id), orderId, me, why);
     if (!order) throw new UserError("That sale is already voided, or it's from another shift.");
-    await audit(staff.businessId, me, "order.void", receiptNo(order.seq), { total: order.total, reason: why, approvedBy });
+    await audit(staff.businessId, me, "order.void", receiptNo(order.seq), { total: order.total, reason: why, approvedBy: approver });
     revalidatePath("/pos");
+    return {};
+  });
+}
+
+/** Cash put into or taken out of the drawer. Taking cash out needs a manager or owner for cashiers. */
+export async function moveCash(type: "in" | "out", amount: string, reason: string, approverPin: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  return safeCall(async () => {
+    const { staff, shift } = await counter();
+    const cents = pesos(amount, 1_000_000);
+    const why = String(reason ?? "").trim().slice(0, 120);
+    if (type !== "in" && type !== "out") throw new UserError("Choose cash in or cash out.");
+    if (!cents) throw new UserError("Enter the amount.");
+    if (why.length < 3) throw new UserError("Say what it's for.");
+    const me: Actor = staff.staffId ? { kind: "staff", id: staff.staffId, name: staff.name } : { kind: "user", id: staff.userId ?? "", name: staff.name };
+    const approver = type === "out" ? await approvedBy(staff, approverPin) : me.name;
+    const { Shift } = await db();
+    const res = await Shift.updateOne(
+      { businessId: oid(staff.businessId), _id: shift._id, status: "open" },
+      { $push: { moves: { type, amount: cents, reason: why, by: me, approvedBy: approver, at: new Date() } } },
+    );
+    if (res.matchedCount !== 1) throw new UserError("This shift was already closed.");
+    await audit(staff.businessId, me, `cash.${type}`, String(shift._id), { amount: cents, reason: why, approvedBy: approver });
     return {};
   });
 }
@@ -100,7 +100,7 @@ export async function closeShiftFromOffice(_prev: ActionState, form: FormData): 
     const shift = await Shift.findOne({ businessId: bid, _id: oid(id), status: "open" }).lean<ShiftDoc>();
     if (!shift) throw new UserError("This shift is already closed.");
     const summary = await summarizeShift(u.businessId, id);
-    const expected = shift.openingCash + summary.cashSales;
+    const expected = drawerExpected(shift, summary.cashSales);
     const actor = { kind: "user", id: u.userId, name: u.name } as const;
     const done = await Shift.findOneAndUpdate(
       { businessId: bid, _id: shift._id, status: "open" },

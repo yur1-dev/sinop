@@ -420,6 +420,18 @@ await t("voiding a sale: out of the drawer, stock and voucher returned, only onc
   assert.equal(((await m.StockItem.findOne({ businessId: A._id, _id: stock._id }).lean()) as unknown as { qty: number }).qty, 100);
   assert.equal(((await m.Voucher.findOne({ businessId: A._id, _id: v._id }).lean()) as unknown as { uses: number }).uses, 0);
 });
+await t("drawer: cash in and out change what is expected, and a cashier only uses their own shift", async () => {
+  const { drawerExpected, mayUseShift } = await import("../src/server/register");
+  const by = { kind: "staff" as const, id: "s1", name: "Ana" };
+  const move = (type: "in" | "out", amount: number) => ({ type, amount, reason: "test", by, at: new Date() });
+  assert.equal(drawerExpected({ openingCash: 50000, moves: [move("in", 2000), move("out", 7500)] }, 10000), 54500);
+  assert.equal(drawerExpected({ openingCash: 50000 }, 0), 50000);
+  const shift = { openedBy: by };
+  assert.equal(mayUseShift({ role: "cashier", staffId: "s1" }, shift), true);
+  assert.equal(mayUseShift({ role: "cashier", staffId: "s2" }, shift), false);
+  assert.equal(mayUseShift({ role: "manager", staffId: "s2" }, shift), true);
+  assert.equal(mayUseShift({ role: "owner", userId: "u1" }, shift), true);
+});
 await t("ordering is on until the owner saves it off", async () => {
   const { onlineSettings } = await import("../src/server/online-rules");
   assert.equal(onlineSettings({ enabled: false }).enabled, true);

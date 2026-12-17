@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LayoutDashboard, Lock, MonitorSmartphone } from "lucide-react";
 import { db, oid, type ShiftDoc } from "@/server/models";
 import { getMenu } from "@/server/menu";
-import { getOpenShift, peekNextSeq } from "@/server/register";
+import { getOpenShift, mayUseShift, peekNextSeq } from "@/server/register";
 import { getDevice, getStaff, getUser } from "@/server/session";
 import { isObjectId } from "@/server/validate";
 import { lockRegister } from "@/server/actions/pos";
@@ -122,6 +122,22 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
     }
 
     const { Business, Branch } = await db();
+    if (!mayUseShift(staff, shift)) {
+      return (
+        <Frame>
+          <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-7 text-center text-ink">
+            <h1 className="font-display text-[24px] font-semibold tracking-[-0.02em]">{shift.openedBy.name}&apos;s shift is still open</h1>
+            <p className="mt-2 text-[14px] text-muted">
+              Each drawer belongs to one cashier. Ask {shift.openedBy.name} to close it, or have a manager or the owner unlock the register.
+            </p>
+            <form action={lockRegister} className="mt-5">
+              <SubmitButton variant="primary" size="lg" className="w-full">Lock register</SubmitButton>
+            </form>
+          </div>
+        </Frame>
+      );
+    }
+
     const [menu, nextSeq, business, branch] = await Promise.all([
       getMenu(device.businessId),
       peekNextSeq(device.businessId),

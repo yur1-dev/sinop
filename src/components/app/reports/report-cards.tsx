@@ -97,6 +97,7 @@ type Shift = {
   openedAt: string;
   closedAt?: string | null;
   openingCash: number;
+  moved: number;
   expected: number;
   counted: number | null;
   variance: number | null;
@@ -122,6 +123,7 @@ export function ShiftCards({ shifts }: { shifts: Shift[] }) {
         const rows = [
           { label: `Sales (${s.summary.orders} ${s.summary.orders === 1 ? "order" : "orders"})`, value: peso(s.summary.sales) },
           { label: "Starting cash", value: peso(s.openingCash) },
+          ...(s.moved ? [{ label: s.moved > 0 ? "Cash added" : "Cash taken out", value: peso(Math.abs(s.moved)) }] : []),
           { label: "Should be in drawer", value: peso(s.expected) },
           ...(s.counted === null ? [] : [{ label: "Counted", value: peso(s.counted) }]),
         ];

@@ -35,6 +35,9 @@ export function ShiftReport({ shift }: { shift: ShiftDoc }) {
       </dl>
       <dl className="mt-4 rounded-xl bg-mist px-4 py-2 text-[14px]">
         <Row l="Starting cash" r={peso(shift.openingCash)} />
+        {(shift.moves ?? []).map((m, i) => (
+          <Row key={i} l={`${m.type === "in" ? "Cash in" : "Cash out"}: ${m.reason}`} r={`${m.type === "in" ? "+" : "−"}${peso(m.amount)}`} />
+        ))}
         <Row l="Expected in drawer" r={peso(expected)} />
         <Row l="Counted" r={peso(counted)} />
         <div className={`flex justify-between gap-3 py-1.5 font-semibold ${variance === 0 ? "text-pandan-700" : "text-danger"}`}>

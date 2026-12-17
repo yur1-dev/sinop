@@ -94,6 +94,8 @@ const UserSchema = new Schema(
     passwordHash: { type: String, select: false },
     /** Asked before the owner can use a device that staff also use. */
     pinHash: { type: String, select: false },
+    /** Hashes of the secrets kept behind a phone's fingerprint reader. Cleared when the PIN changes. */
+    bioKeys: { type: [String], select: false },
     /** Google's permanent account id (the "sub" claim). Never match people by email alone. */
     googleSub: { type: String, unique: true, sparse: true, maxlength: 64 },
     name: { type: String, required: true, trim: true, maxlength: 80 },
@@ -369,6 +371,11 @@ const ShiftSchema = new Schema(
     expectedCash: { type: Number, default: null },
     countedCash: { type: Number, default: null },
     summary: { type: Schema.Types.Mixed, default: null },
+    /** Cash put into or taken out of the drawer during the shift (expenses, extra change). */
+    moves: {
+      type: [{ _id: false, type: { type: String, enum: ["in", "out"] }, amount: Number, reason: String, by: ActorSchema, approvedBy: String, at: { type: Date, default: Date.now } }],
+      default: [],
+    },
   },
   { timestamps: true },
 );
@@ -517,7 +524,9 @@ export type ShiftDoc = {
   _id: Id; businessId: Id; branchId: Id; registerId: Id; status: "open" | "closed"; openedBy: ActorDoc; openedAt: Date;
   openingCash: number; closedBy: ActorDoc | null; closedAt: Date | null; expectedCash: number | null; countedCash: number | null;
   summary: ShiftSummary | null;
+  moves?: CashMove[];
 };
+export type CashMove = { type: "in" | "out"; amount: number; reason: string; by: ActorDoc; approvedBy?: string; at: Date };
 export type OrderDoc = {
   _id: Id; businessId: Id; branchId: Id; registerId: Id; shiftId: Id; seq: number; clientId: string; status: "paid" | "voided";
   orderType: "dine-in" | "takeout" | "delivery"; table: string;

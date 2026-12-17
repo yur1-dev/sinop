@@ -94,7 +94,9 @@ function beep() {
   } catch { /* no sound available */ }
 }
 
-export function OrderInbox({ open, recent, canEdit }: { open: InboxOrder[]; recent: InboxOrder[]; canEdit: boolean }) {
+type Drawer = { value: string; label: string };
+
+export function OrderInbox({ open, recent, canEdit, drawers }: { open: InboxOrder[]; recent: InboxOrder[]; canEdit: boolean; drawers: Drawer[] }) {
   const router = useRouter();
   // A brand-new order (not one already seen) beeps and shows in the tab title, so it's noticed on a counter tablet.
   const seen = useRef<Set<string> | null>(null);
@@ -117,7 +119,7 @@ export function OrderInbox({ open, recent, canEdit }: { open: InboxOrder[]; rece
   return (
     <div className="space-y-6">
       <Panel title={`Open orders${open.length ? ` (${open.length})` : ""}`} intro="Updates by itself every few seconds.">
-        {open.length === 0 ? <EmptyState title="No open orders" body="New orders from your page show up here." /> : <ul className="space-y-4">{open.map((o) => <OrderCard key={o.id} o={o} canEdit={canEdit} />)}</ul>}
+        {open.length === 0 ? <EmptyState title="No open orders" body="New orders from your page show up here." /> : <ul className="space-y-4">{open.map((o) => <OrderCard key={o.id} o={o} canEdit={canEdit} drawers={drawers} />)}</ul>}
       </Panel>
       {recent.length > 0 && (
         <Panel title="Recently finished">
@@ -128,7 +130,8 @@ export function OrderInbox({ open, recent, canEdit }: { open: InboxOrder[]; rece
   );
 }
 
-function OrderCard({ o, canEdit, compact }: { o: InboxOrder; canEdit: boolean; compact?: boolean }) {
+function OrderCard({ o, canEdit, compact, drawers = [] }: { o: InboxOrder; canEdit: boolean; compact?: boolean; drawers?: Drawer[] }) {
+  const [drawer, setDrawer] = useState("");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
@@ -172,11 +175,19 @@ function OrderCard({ o, canEdit, compact }: { o: InboxOrder; canEdit: boolean; c
       )}
       {paying && (
         <div className="mt-4 space-y-3 rounded-xl bg-mist p-4">
-          <p className="text-[14px] font-medium">How did they pay? This records a sale in your open shift.</p>
+          <p className="text-[14px] font-medium">How did they pay? This records a sale in the open shift.</p>
+          {drawers.length > 1 && (
+            <Field label="Which drawer took the money?">
+              <select value={drawer} onChange={(e) => setDrawer(e.target.value)} className={inputClass}>
+                <option value="">Choose a register</option>
+                {drawers.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+              </select>
+            </Field>
+          )}
           <Segmented label="Payment" value={method} onChange={setMethod} options={[{ value: "cash", label: "Cash" }, { value: "gcash", label: "GCash" }, { value: "maya", label: "Maya" }]} />
           {method !== "cash" && <Field label="Reference number"><input value={ref} onChange={(e) => setRef(e.target.value)} inputMode="numeric" placeholder="6 to 13 digits" className={inputClass} /></Field>}
           <div className="flex gap-2">
-            <Button disabled={pending} onClick={() => run(() => completeOnlineOrder(o.id, method, ref))}>Record {peso(o.total)}</Button>
+            <Button disabled={pending} onClick={() => run(() => completeOnlineOrder(o.id, method, ref, drawer))}>Record {peso(o.total)}</Button>
             <Button variant="soft" onClick={() => setPaying(false)}>Back</Button>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { db } from "@/server/models";
 import { getDevice, getUser, ownerLocked } from "@/server/session";
 import { logout } from "@/server/actions/auth";
 import { OwnerPinForm, UnlockForm } from "@/components/app/auth/owner-pin-forms";
+import { FingerprintUnlock } from "@/components/app/auth/fingerprint";
 import { SubmitButton } from "@/components/app/ui/form";
 
 export const metadata = { title: "Owner PIN" };
@@ -30,7 +31,14 @@ export default async function UnlockPage({ searchParams }: { searchParams: Promi
             ? "Staff can use this device, so your reports and settings need your PIN. Forgot it? Log in on a phone or computer that isn't a register and change it in Settings."
             : "Staff can use this device. This PIN keeps them out of your reports, settings and the owner register."}
         </p>
-        {hasPin ? <UnlockForm next={next} /> : <OwnerPinForm next={next} />}
+        {hasPin ? (
+          <>
+            <FingerprintUnlock next={next} />
+            <UnlockForm next={next} />
+          </>
+        ) : (
+          <OwnerPinForm next={next} />
+        )}
       </div>
       <div className="mt-6 flex flex-col items-center gap-2">
         {device && (

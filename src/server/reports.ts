@@ -1,5 +1,5 @@
 import { db, oid, type ShiftDoc, type ShiftSummary } from "./models";
-import { summarizeShift } from "./register";
+import { drawerExpected, netMoves, summarizeShift } from "./register";
 import type { Range } from "../lib/report-range";
 
 export type Sales = { orders: number; sales: number };
@@ -82,6 +82,7 @@ export type ShiftRow = {
   openedBy: string;
   closedBy: string;
   openingCash: number;
+  moved: number;
   summary: ShiftSummary;
   expected: number;
   counted: number | null;
@@ -104,7 +105,7 @@ export async function getShifts(businessId: string, range: Range): Promise<Shift
   return Promise.all(
     shifts.map(async (s) => {
       const summary = s.status === "open" ? await summarizeShift(businessId, String(s._id)) : (s.summary ?? zero);
-      const expected = s.status === "open" ? s.openingCash + summary.cashSales : (s.expectedCash ?? s.openingCash + summary.cashSales);
+      const expected = s.status === "open" ? drawerExpected(s, summary.cashSales) : (s.expectedCash ?? drawerExpected(s, summary.cashSales));
       const counted = s.status === "closed" ? (s.countedCash ?? null) : null;
       return {
         id: String(s._id),
@@ -115,6 +116,7 @@ export async function getShifts(businessId: string, range: Range): Promise<Shift
         openedBy: s.openedBy?.name ?? "",
         closedBy: s.closedBy?.name ?? "",
         openingCash: s.openingCash,
+        moved: netMoves(s),
         summary,
         expected,
         counted,

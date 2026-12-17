@@ -9,6 +9,7 @@ import { LanguageToggle } from "@/components/app/office/language-toggle";
 import { hasDemoData } from "@/server/demo-data";
 import { DemoPanel } from "@/components/app/office/demo-panel";
 import { getT } from "@/server/lang";
+import { FingerprintSetting } from "@/components/app/auth/fingerprint";
 import { OwnerPinForm } from "@/components/app/auth/owner-pin-forms";
 
 export const metadata = { title: "Settings" };
@@ -56,6 +57,7 @@ export default async function SettingsPage() {
         <div className="max-w-sm">
           <OwnerPinForm />
         </div>
+        <FingerprintSetting />
       </Panel>
       <Panel title={t("settings.appearance")} intro={t("settings.appearance.intro")}>
         <ThemeToggle />

@@ -57,7 +57,7 @@ export async function saveOwnerPin(_prev: ActionState, form: FormData): Promise<
     if (!p) throw new UserError("Use 4 digits.");
     if (weakPin(p)) throw new UserError("That PIN is too easy to guess. Try another.");
     if (p !== vPin(form.get("confirm"))) throw new UserError("The two PINs don't match.");
-    await User.updateOne({ _id: oid(u.userId), businessId: oid(u.businessId) }, { $set: { pinHash: await bcrypt.hash(p, 10) } });
+    await User.updateOne({ _id: oid(u.userId), businessId: oid(u.businessId) }, { $set: { pinHash: await bcrypt.hash(p, 10), bioKeys: [] } });
     const device = await getDevice();
     if (device?.businessId === u.businessId) await setOwnerUnlock(true);
     await audit(u.businessId, { kind: "user", id: u.userId, name: u.name }, "owner.pin_saved", u.name);

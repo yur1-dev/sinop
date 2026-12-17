@@ -10,7 +10,7 @@ import { planState, type PlanFields } from "../plan-state";
 import { deductForSale } from "../inventory";
 import { claimVoucher, findVoucher, releaseVoucher, toDef, voucherProblem, normCode } from "../vouchers";
 import { parseOrderInput, priceOrder, receiptNo } from "../pricing";
-import { getOpenShift, peekNextSeq, summarizeShift } from "../register";
+import { drawerExpected, getOpenShift, mayUseShift, peekNextSeq, summarizeShift } from "../register";
 import { getDevice, getStaff, type StaffContext } from "../session";
 import { pesos, safeAction, safeCall, UserError, type ActionState } from "../validate";
 import type { PlaceOrderResult, ReceiptData } from "@/types/pos";
@@ -74,6 +74,8 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
 
     const shift = await getOpenShift(staff.businessId, staff.registerId);
     if (!shift) throw new UserError("No shift is open. Open a shift first.");
+    // The word PIN keeps offline sales waiting on the device instead of marking them refused.
+    if (!mayUseShift(staff, shift)) throw new UserError(`This is ${shift.openedBy.name}'s shift. They or a manager need to enter their PIN.`);
 
     const menu = await getMenu(staff.businessId);
     // Voucher: the server looks the code up and decides the amount. The browser's idea of it is never trusted.
@@ -184,9 +186,10 @@ export async function closeShift(_prev: ActionState, form: FormData): Promise<Ac
     if (counted === null) throw new UserError("Enter the cash you counted in the drawer.");
     const shift = await getOpenShift(staff.businessId, staff.registerId);
     if (!shift) throw new UserError("There is no open shift.");
+    if (!mayUseShift(staff, shift)) throw new UserError(`Only ${shift.openedBy.name}, a manager or the owner can close this shift.`);
 
     const summary = await summarizeShift(staff.businessId, String(shift._id));
-    const expected = shift.openingCash + summary.cashSales;
+    const expected = drawerExpected(shift, summary.cashSales);
     const { Shift } = await db();
     const done = await Shift.findOneAndUpdate(
       { businessId: oid(staff.businessId), _id: shift._id, status: "open" },
