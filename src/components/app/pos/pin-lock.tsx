@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Delete } from "lucide-react";
 import { pinLogin } from "@/server/actions/pos";
 import { SubmitButton } from "@/components/app/ui/form";
@@ -11,7 +11,13 @@ type Member = { id: string; name: string };
 export function PinLock({ registerName, staff }: { registerName: string; staff: Member[] }) {
   const [who, setWho] = useState<Member | null>(staff.length === 1 ? staff[0] : null);
   const [pin, setPin] = useState("");
-  const [state, action] = useActionState(pinLogin, {});
+  const [state, action, checking] = useActionState(pinLogin, {});
+  const [long, setLong] = useState(false); // PINs made before the 4-digit rule
+  const max = long ? 6 : 4;
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!long && pin.length === 4) form.current?.requestSubmit();
+  }, [pin, long]);
 
   useEffect(() => {
     if (state.error) setPin("");
@@ -20,12 +26,12 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
   useEffect(() => {
     if (!who) return;
     const onKey = (e: KeyboardEvent) => {
-      if (/^\d$/.test(e.key)) setPin((p) => (p.length < 6 ? p + e.key : p));
+      if (/^\d$/.test(e.key)) setPin((p) => (p.length < max ? p + e.key : p));
       if (e.key === "Backspace") setPin((p) => p.slice(0, -1));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [who]);
+  }, [who, max]);
 
   if (staff.length === 0) {
     return (
@@ -61,14 +67,14 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
 
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
   return (
-    <form action={action} className="w-full max-w-[340px]">
+    <form ref={form} action={action} className="w-full max-w-[340px]">
       <input type="hidden" name="staffId" value={who.id} />
       <input type="hidden" name="pin" value={pin} />
       <p className="text-center font-mono text-[12px] uppercase tracking-[0.08em] text-mint">{registerName}</p>
       <h1 className="mt-2 text-center font-display text-[26px] font-semibold tracking-[-0.03em]">Hi, {who.name.split(" ")[0]}. Enter your PIN</h1>
 
       <div className="mt-6 flex h-6 justify-center gap-3" aria-live="polite" aria-label={`${pin.length} digits entered`}>
-        {Array.from({ length: Math.max(4, pin.length) }).map((_, i) => (
+        {Array.from({ length: max }).map((_, i) => (
           <span key={i} className={`size-3.5 rounded-full transition ${i < pin.length ? "bg-mint" : "bg-white/15"}`} />
         ))}
       </div>
@@ -81,7 +87,7 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
           <button
             key={k}
             type="button"
-            onClick={() => setPin((p) => (p.length < 6 ? p + k : p))}
+            onClick={() => setPin((p) => (p.length < max ? p + k : p))}
             className="h-[72px] rounded-2xl bg-night-2 font-display text-[26px] font-semibold transition hover:bg-night-3 active:scale-95"
           >
             {k}
@@ -99,7 +105,7 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
         </button>
         <button
           type="button"
-          onClick={() => setPin((p) => (p.length < 6 ? p + "0" : p))}
+          onClick={() => setPin((p) => (p.length < max ? p + "0" : p))}
           className="h-[72px] rounded-2xl bg-night-2 font-display text-[26px] font-semibold transition hover:bg-night-3 active:scale-95"
         >
           0
@@ -113,11 +119,16 @@ export function PinLock({ registerName, staff }: { registerName: string; staff: 
           <Delete className="size-6" />
         </button>
       </div>
-      <div className={pin.length >= 4 ? "" : "pointer-events-none opacity-40"}>
-        <SubmitButton size="xl" className="mt-4 w-full">
-          Unlock
-        </SubmitButton>
-      </div>
+      {long && (
+        <div className={pin.length >= 4 ? "" : "pointer-events-none opacity-40"}>
+          <SubmitButton size="xl" className="mt-4 w-full">
+            Unlock
+          </SubmitButton>
+        </div>
+      )}
+      <button type="button" onClick={() => { setLong(!long); setPin(""); }} className="mx-auto mt-3 block min-h-11 px-4 text-[13px] text-white/55 underline">
+        {checking ? "Checking…" : long ? "My PIN has 4 digits" : "My old PIN is longer"}
+      </button>
     </form>
   );
 }

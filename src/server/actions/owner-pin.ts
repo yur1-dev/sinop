@@ -7,9 +7,17 @@ import { audit } from "../audit";
 import { db, oid } from "../models";
 import { clear, fail, isLocked } from "../rate-limit";
 import { getDevice, getUser, ownerLocked, setOwnerUnlock } from "../session";
-import { pin as vPin, safeAction, UserError, weakPin, type ActionState } from "../validate";
+import { newPin, pin as vPin, safeAction, UserError, weakPin, type ActionState } from "../validate";
 
 const backTo = (v: FormDataEntryValue | null) => (v === "/pos" || v === "/app/staff" || v === "/app/billing" ? v : "/app");
+
+/** Called when the register is opened: the next trip to the back office asks for the PIN again. */
+export async function closeBackOffice(): Promise<void> {
+  const [u, device] = await Promise.all([getUser(), getDevice()]);
+  if (!u || device?.businessId !== u.businessId || !u.unlockedUntil) return;
+  await setOwnerUnlock(false);
+  revalidatePath("/app", "layout"); // drop any back office screens kept on the phone
+}
 
 /** The owner types their PIN to use the back office on a register. */
 export async function unlockOwner(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -45,8 +53,8 @@ export async function saveOwnerPin(_prev: ActionState, form: FormData): Promise<
     const { User } = await db();
     const row = await User.findById(u.userId).select("+pinHash").lean<{ pinHash?: string }>();
     if (row?.pinHash && (await ownerLocked(u))) throw new UserError("Enter your current PIN first.");
-    const p = vPin(form.get("pin"));
-    if (!p) throw new UserError("Use 4 to 6 digits.");
+    const p = newPin(form.get("pin"));
+    if (!p) throw new UserError("Use 4 digits.");
     if (weakPin(p)) throw new UserError("That PIN is too easy to guess. Try another.");
     if (p !== vPin(form.get("confirm"))) throw new UserError("The two PINs don't match.");
     await User.updateOne({ _id: oid(u.userId), businessId: oid(u.businessId) }, { $set: { pinHash: await bcrypt.hash(p, 10) } });

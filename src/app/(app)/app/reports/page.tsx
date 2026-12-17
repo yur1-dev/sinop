@@ -4,8 +4,9 @@ import { getReport, getShifts } from "@/server/reports";
 import { dayLabel, resolveRange } from "@/lib/report-range";
 import { peso } from "@/lib/money";
 import { Panel } from "@/components/app/ui/form";
-import { Banner, EmptyState, StatusBadge } from "@/components/app/ui/feedback";
+import { Banner, EmptyState } from "@/components/app/ui/feedback";
 import { Bars, Kpi, ShareRows } from "@/components/app/reports/report-parts";
+import { DailyClose, DiscountRows, ShiftCards } from "@/components/app/reports/report-cards";
 import { RangeBar } from "@/components/app/reports/range-bar";
 
 export const metadata = { title: "Reports" };
@@ -13,9 +14,13 @@ export const dynamic = "force-dynamic";
 
 const METHOD = { cash: "Cash", gcash: "GCash", maya: "Maya" } as const;
 const TYPE = { "dine-in": "Dine-in", takeout: "Takeout", delivery: "Delivery" } as const;
-const DISCOUNT = { sc: "Senior Citizen 20%", pwd: "PWD 20%", promo10: "Promo 10%", voucher: "Vouchers" } as const;
+const DISCOUNT = {
+  sc: { label: "Senior Citizen", off: "20% off" },
+  pwd: { label: "PWD", off: "20% off" },
+  promo10: { label: "Promo", off: "10% off" },
+  voucher: { label: "Vouchers", off: "" },
+} as const;
 const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const timeText = (iso: string) => new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [u, sp] = await Promise.all([requireUser(), searchParams]);
@@ -107,19 +112,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             </Panel>
             <div className="space-y-6">
               <Panel title="Discounts" intro="For your records and BIR. Each Senior/PWD sale keeps the ID number on its receipt.">
-                {r.discounts.length === 0 ? (
-                  <p className="text-[14px] text-muted">No discounts given.</p>
-                ) : (
-                  <ul className="divide-y divide-line">
-                    {r.discounts.map((d) => (
-                      <li key={d.kind} className="flex items-center justify-between gap-3 py-2.5 text-[15px]">
-                        <span className="font-medium">{DISCOUNT[d.kind]}</span>
-                        <span className="tnum text-muted">{d.orders} {d.orders === 1 ? "order" : "orders"}</span>
-                        <span className="tnum w-24 text-right font-semibold">{peso(d.amount)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <DiscountRows rows={r.discounts.map((d) => ({ ...d, ...DISCOUNT[d.kind] }))} />
               </Panel>
               <Panel title="By cashier">
                 <ShareRows rows={r.byCashier.map((c) => ({ label: c.name, orders: c.orders, sales: c.sales }))} />
@@ -128,76 +121,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </div>
 
           {!single && (
-            <Panel title="Daily close" intro="One line per day, ready to compare with your drawer and e-wallet.">
-              <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
-                <table className="w-full min-w-[640px] text-left text-[14px]">
-                  <thead className="text-[12px] uppercase tracking-wide text-muted">
-                    <tr>
-                      <th className="py-2 pr-3 font-semibold">Day</th>
-                      <th className="px-3 py-2 text-right font-semibold">Orders</th>
-                      <th className="px-3 py-2 text-right font-semibold">Cash</th>
-                      <th className="px-3 py-2 text-right font-semibold">GCash</th>
-                      <th className="px-3 py-2 text-right font-semibold">Maya</th>
-                      <th className="px-3 py-2 text-right font-semibold">Discounts</th>
-                      <th className="py-2 pl-3 text-right font-semibold">Sales</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {[...r.byDay].reverse().map((d) => (
-                      <tr key={d.day} className={d.orders === 0 ? "text-subtle" : ""}>
-                        <td className="py-2.5 pr-3 font-medium">{dayLabel(d.day, "long")}</td>
-                        <td className="tnum px-3 py-2.5 text-right">{d.orders}</td>
-                        <td className="tnum px-3 py-2.5 text-right">{peso(d.cash)}</td>
-                        <td className="tnum px-3 py-2.5 text-right">{peso(d.gcash)}</td>
-                        <td className="tnum px-3 py-2.5 text-right">{peso(d.maya)}</td>
-                        <td className="tnum px-3 py-2.5 text-right">{peso(d.discounts)}</td>
-                        <td className="tnum py-2.5 pl-3 text-right font-semibold">{peso(d.sales)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <Panel title="Daily close" intro="What came in each day. Tap a day to see cash and e-wallet totals.">
+              <DailyClose days={[...r.byDay].reverse()} />
             </Panel>
           )}
         </>
       )}
 
-      <Panel title="Shifts" intro="Closed shifts are frozen (Z reading). An open shift shows live totals so far (X reading).">
-        {shifts.length === 0 ? (
-          <p className="text-[14px] text-muted">No shifts in this period.</p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {shifts.map((s) => (
-              <li key={s.id} className="py-4">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <p className="font-semibold">{s.register}</p>
-                  {s.status === "open" ? <StatusBadge status="success">Open now</StatusBadge> : <StatusBadge status="neutral">Closed</StatusBadge>}
-                  <p className="text-[13px] text-muted">
-                    {timeText(s.openedAt)} → {s.closedAt ? timeText(s.closedAt) : "now"} · {s.openedBy}
-                  </p>
-                </div>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[14px] sm:grid-cols-4">
-                  <div><dt className="text-[12px] text-muted">Sales</dt><dd className="tnum font-semibold">{peso(s.summary.sales)} <span className="font-normal text-muted">· {s.summary.orders}</span></dd></div>
-                  <div><dt className="text-[12px] text-muted">Starting cash</dt><dd className="tnum">{peso(s.openingCash)}</dd></div>
-                  <div><dt className="text-[12px] text-muted">{s.status === "open" ? "Expected in drawer" : "Expected"}</dt><dd className="tnum">{peso(s.expected)}</dd></div>
-                  <div>
-                    <dt className="text-[12px] text-muted">{s.status === "open" ? "Counted" : "Counted · over/short"}</dt>
-                    <dd className="tnum">
-                      {s.counted === null ? "—" : peso(s.counted)}
-                      {s.variance !== null && s.variance !== 0 && (
-                        <span className={`ml-1.5 font-semibold ${s.variance < 0 ? "text-danger" : "text-pandan-700"}`}>
-                          {s.variance < 0 ? "short " : "over "}
-                          {peso(Math.abs(s.variance))}
-                        </span>
-                      )}
-                      {s.variance === 0 && <span className="ml-1.5 font-semibold text-pandan-700">exact</span>}
-                    </dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ul>
-        )}
+      <Panel title="Shifts" intro="Did the cash drawer match? One card for each shift.">
+        <ShiftCards shifts={shifts} />
       </Panel>
     </div>
   );

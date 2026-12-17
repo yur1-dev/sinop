@@ -330,11 +330,11 @@ await t("input rules: typing filters junk, PH phone numbers validated", async ()
   const r = await import("../src/lib/input-rules");
   assert.equal(r.sanitize("phone", "+639564651113ddd"), "+639564651113");
   assert.equal(r.sanitize("phone", "09+17"), "0917");
-  assert.equal(r.sanitize("pin", "12a34567"), "123456");
+  assert.equal(r.sanitize("pin", "12a34567"), "1234");
   assert.equal(r.sanitize("decimal", "12.345.6"), "12.34");
   for (const ok of ["09171234567", "0917 123 4567", "+63 917 123 4567", "9171234567", "(02) 8123 4567", "8123 4567"]) assert.equal(r.isValidPhPhone(ok), true, ok);
   for (const bad of ["123", "0917123456", "+6391", "abc", "+63917123456789"]) assert.equal(r.isValidPhPhone(bad), false, bad);
-  assert.equal(r.validate("pin", "123"), "A PIN is 4 to 6 digits.");
+  assert.equal(r.validate("pin", "123"), "A PIN is 4 digits.");
   assert.equal(r.validate("tin", "123-456-789-000"), null);
 });
 await t("phone formats normalize; junk rejected", () => {
@@ -383,7 +383,7 @@ await t("status flow differs for pickup and delivery", () => {
 await t("public shop exposes no account data; unknown/suspended slugs are 404", async () => {
   const shop: any = await getPublicShop("KAPE-A");
   assert.equal(shop.name, "Kape A");
-  assert.deepEqual(Object.keys(shop).sort(), ["address", "canOrder", "id", "name", "phone", "settings", "slug"]);
+  assert.deepEqual(Object.keys(shop).sort(), ["address", "canOrder", "color", "coverUrl", "id", "logoUrl", "name", "phone", "settings", "slug", "tagline"]);
   assert.equal(shop.canOrder, false, "starter plan + not enabled = view-only");
   assert.equal(await getPublicShop("nope-nope"), null);
   assert.equal(await getPublicShop("a/../b"), null);

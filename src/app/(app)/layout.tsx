@@ -3,7 +3,6 @@ import "@/styles/sinop.css";
 import { fontVariables } from "@/lib/fonts";
 import { FormEnhancer } from "@/components/app/ui/form-enhancer";
 import { LangProvider } from "@/components/app/lang-provider";
-import { TopProgress } from "@/components/app/top-progress";
 import { NativeBars } from "@/components/app/native-bars";
 import { LanguagePrompt } from "@/components/app/lang-prompt";
 import { getLang, shouldAskLanguage } from "@/server/lang";
@@ -37,7 +36,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </head>
       <body className="min-h-dvh bg-mist font-sans text-ink antialiased"><LangProvider lang={lang}>{children}</LangProvider>
         {ask && <LanguagePrompt />}
-        <TopProgress />
         <FormEnhancer />
         <NativeBars /></body>
     </html>

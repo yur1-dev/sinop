@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
-import { Building2, ChevronRight, Settings, Store, UserRound, Users } from "lucide-react";
+import { Building2, ChevronRight, LogOut, Store, UserRound, Users } from "lucide-react";
+import { logout } from "@/server/actions/auth";
+import { SubmitButton } from "@/components/app/ui/form";
+import { PlanBadge } from "@/components/app/ui/plan-badge";
 import { Avatar } from "@/components/app/ui/avatar";
 import { Sheet } from "@/components/app/ui/sheet";
 
@@ -29,7 +32,6 @@ export function ProfileMenu({
     { href: "/app/settings/account", label: "Edit my profile", Icon: UserRound },
     { href: "/app/settings/profile", label: "Business profile", Icon: Store },
     { href: "/app/staff", label: "Staff and PINs", Icon: Users },
-    { href: "/app/settings", label: "Settings and log out", Icon: Settings },
     ...(isHq ? [{ href: "/hq", label: "HQ", Icon: Building2 }] : []),
   ];
 
@@ -46,8 +48,9 @@ export function ProfileMenu({
           <div className="min-w-0">
             <p className="truncate text-[17px] font-semibold">{userName}</p>
             <p className="truncate text-[13px] text-muted">{userEmail}</p>
-            <p className="truncate text-[13px] text-muted">
-              {businessName} · {planLabel} plan
+            <p className="mt-1.5 flex items-center gap-2 text-[13px] text-muted">
+              <PlanBadge label={planLabel} />
+              <span className="truncate">{businessName}</span>
             </p>
           </div>
         </div>
@@ -62,6 +65,11 @@ export function ProfileMenu({
             </li>
           ))}
         </ul>
+        <form action={logout} className="mt-3">
+          <SubmitButton variant="ghost" size="lg" className="w-full">
+            <LogOut className="size-4" aria-hidden /> Log out
+          </SubmitButton>
+        </form>
       </Sheet>,
       document.body,
       )}

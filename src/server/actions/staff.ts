@@ -6,11 +6,11 @@ import { audit } from "../audit";
 import { requireActiveOwner } from "../guards";
 import { db, oid } from "../models";
 import { fmtLimit, limitsFor } from "../plans";
-import { isObjectId, keep, pin as vPin, safeAction, str, UserError, weakPin, type ActionState } from "../validate";
+import { isObjectId, keep, newPin as vPin, safeAction, str, UserError, weakPin, type ActionState } from "../validate";
 
 function checkPin(raw: FormDataEntryValue | null): string {
   const p = vPin(raw);
-  if (!p) throw new UserError("PIN must be 4 to 6 digits.");
+  if (!p) throw new UserError("PIN must be 4 digits.");
   if (weakPin(p)) throw new UserError("That PIN is too easy to guess. Avoid 1234, 0000 and the like.");
   return p;
 }

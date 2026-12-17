@@ -3,7 +3,7 @@
 
 export type InputKind = "phone" | "digits" | "pin" | "decimal" | "tin";
 
-const MAX: Record<InputKind, number> = { phone: 20, digits: 9, pin: 6, decimal: 12, tin: 20 };
+const MAX: Record<InputKind, number> = { phone: 20, digits: 9, pin: 4, decimal: 12, tin: 20 };
 
 /** Removes characters that can never be valid for this kind of field. Runs on every keystroke and paste. */
 export function sanitize(kind: InputKind, raw: string): string {
@@ -60,7 +60,7 @@ export function validate(kind: InputKind, value: string): string | null {
     case "phone":
       return isValidPhPhone(v) ? null : "Enter a Philippine number, like 0917 123 4567.";
     case "pin":
-      return /^\d{4,6}$/.test(v) ? null : "A PIN is 4 to 6 digits.";
+      return /^\d{4}$/.test(v) ? null : "A PIN is 4 digits.";
     case "tin":
       return /^\d{3}-?\d{3}-?\d{3}(-?\d{3,5})?$/.test(v) ? null : "A TIN looks like 123-456-789-000.";
     case "decimal":
